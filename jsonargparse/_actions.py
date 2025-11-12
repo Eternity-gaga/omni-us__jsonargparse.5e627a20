@@ -381,9 +381,9 @@ class _ActionHelpClassPath(Action):
         except Exception as ex:
             raise TypeError(f"{option_string}: {ex}") from ex
         if get_typehint_origin(self._baseclass) == Union:
-            baseclasses = self._baseclass.__args__
-        else:
             baseclasses = [baseclass]
+        else:
+            baseclasses = self._baseclass.__args__
         if not any(is_subclass(val_class, b) for b in baseclasses):
             raise TypeError(f'{option_string}: Class "{value}" is not a subclass of {self._basename}')
         dest += ".init_args"
