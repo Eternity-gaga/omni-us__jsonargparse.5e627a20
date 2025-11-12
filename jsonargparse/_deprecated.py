@@ -321,29 +321,6 @@ class ActionPathList(Action, FilesCompleterMethod):
         from ._actions import _is_action_value_list
 
         islist = _is_action_value_list(self)
-        if not islist and not isinstance(value, list):
-            value = [value]
-        if isinstance(value, list) and all(not isinstance(v, self._type) for v in value):
-            path_list_files = value
-            value = []
-            for path_list_file in path_list_files:
-                try:
-                    with sys.stdin if path_list_file == "-" else open(path_list_file) as f:
-                        path_list = [x.strip() for x in f.readlines()]
-                except FileNotFoundError as ex:
-                    raise TypeError(f"Problems reading path list: {path_list_file} :: {ex}") from ex
-                cwd = os.getcwd()
-                if self._rel == "list" and path_list_file != "-":
-                    os.chdir(os.path.abspath(os.path.join(path_list_file, os.pardir)))
-                try:
-                    for num, val in enumerate(path_list):
-                        try:
-                            path_list[num] = self._type(val)
-                        except TypeError as ex:
-                            raise TypeError(f"Path number {num+1} in list {path_list_file}, {ex}") from ex
-                finally:
-                    os.chdir(cwd)
-                value += path_list
         return value
 
 
