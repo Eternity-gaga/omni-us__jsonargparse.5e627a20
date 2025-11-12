@@ -492,8 +492,26 @@ def pydantic_deserializer(type_class):
 
     pydantic_model = create_model("pydantic_model", pydantic_field=(type_class, ...))
 
-    def deserialize(value):
-        return pydantic_model(pydantic_field=value).pydantic_field
+    def pydantic_deserializer(type_class):
+        from pydantic import create_model  # pylint: disable=no-name-in-module
+
+        pydantic_model = create_model("pydantic_model", pydantic_field=(type_class, ...))
+
+        def deserialize(value):
+            """Deserializes a value into a Pydantic model instance.
+        
+            Args:
+                value: The value to deserialize.
+            
+            Returns:
+                The deserialized Pydantic model instance.
+            
+            Raises:
+                ValidationError: If the value cannot be deserialized into the target type.
+            """
+            return pydantic_model(pydantic_field=value).pydantic_field
+
+        return deserialize
 
     return deserialize
 
