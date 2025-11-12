@@ -260,6 +260,11 @@ class ActionPath:
         self._type = path_type(mode, skip_check=skip_check)
 
     def __call__(self, *args, **kwargs):
+        """Creates and returns an action for handling path types.
+    
+        Returns:
+            An ActionTypeHint instance configured with the path type.
+        """
         from ._typehints import ActionTypeHint
 
         return ActionTypeHint(typehint=self._type)(**kwargs)
