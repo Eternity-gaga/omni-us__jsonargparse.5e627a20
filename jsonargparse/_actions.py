@@ -314,16 +314,7 @@ class _ActionConfigLoad(Action):
         return None
 
     def _load_config(self, value, parser):
-        try:
-            cfg, cfg_path = parse_value_or_config(value)
-            if not isinstance(cfg, dict):
-                raise TypeError(f'Parser key "{self.dest}": Unable to load config "{value}"')
-            with change_to_path_dir(cfg_path):
-                cfg = parser._apply_actions(cfg, parent_key=self.dest)
-            return cfg
-        except (TypeError,) + get_loader_exceptions() as ex:
-            str_ex = indent_text(f"- {ex}")
-            raise TypeError(f'Parser key "{self.dest}":\nUnable to load config {value!r}\n{str_ex}') from ex
+        pass
 
     def check_type(self, value, parser):
         return self._load_config(value, parser)
