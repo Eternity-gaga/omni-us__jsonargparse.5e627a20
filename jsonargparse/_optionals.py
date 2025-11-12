@@ -203,14 +203,6 @@ def get_docstring_parse_options():
 def parse_docstring(component, params=False, logger=None):
     dp = import_docstring_parser("parse_docstring")
     options = get_docstring_parse_options()
-    try:
-        if params and options["attribute_docstrings"]:
-            return dp.parse_from_object(component, style=options["style"])
-        else:
-            return dp.parse(component.__doc__, style=options["style"])
-    except (ValueError, dp.ParseError) as ex:
-        if logger:
-            logger.debug(f"Failed parsing docstring for {component}: {ex}")
     return None
 
 
