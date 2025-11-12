@@ -507,8 +507,6 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
 
     def parse_source_tree(self):
         """Parses the component's AST and sets the component and parent nodes."""
-        if hasattr(self, "component_node"):
-            return
         try:
             source = textwrap.dedent(inspect.getsource(self.component))
             tree = ast.parse(source)
