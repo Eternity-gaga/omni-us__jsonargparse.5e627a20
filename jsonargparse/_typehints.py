@@ -447,13 +447,22 @@ class ActionTypeHint(Action):
 
     @staticmethod
     def apply_appends(parser, cfg):
-        for key in [k for k in cfg.keys() if k.endswith("+")]:
-            action = _find_action(parser, key[:-1])
-            if ActionTypeHint.supports_append(action):
-                with parser_context(load_value_mode=parser.parser_mode):
-                    val = action._check_type_(cfg[key], append=True, cfg=cfg)
-                cfg[key[:-1]] = val
-                cfg.pop(key)
+        """Applies append operations to list-type arguments in the configuration."""
+        append_keys = [k for k in cfg.keys() if k.endswith('+')]
+        for append_key in append_keys:
+            base_key = append_key[:-1]
+            append_value = cfg[append_key]
+            if base_key in cfg:
+                if not isinstance(cfg[base_key], list):
+                    cfg[base_key] = [cfg[base_key]]
+                if isinstance(append_value, list):
+                    cfg[base_key].extend(append_value)
+                else:
+                    cfg[base_key].append(append_value)
+            else:
+                cfg[base_key] = [append_value] if not isinstance(append_value, list) else append_value
+            del cfg[append_key]
+        return cfg
 
     def serialize(self, value, dump_kwargs=None):
         sub_add_kwargs = getattr(self, "sub_add_kwargs", {})
