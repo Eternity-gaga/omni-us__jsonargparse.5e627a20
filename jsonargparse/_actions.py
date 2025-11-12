@@ -348,30 +348,6 @@ class _ActionHelpClassPath(Action):
             self.update_init_kwargs(kwargs)
             super().__init__(**kwargs)
 
-    def update_init_kwargs(self, kwargs):
-        if get_typehint_origin(self._baseclass) == Union:
-            from ._typehints import ActionTypeHint
-
-            self._basename = iter_to_set_str(
-                c.__name__ for c in self._baseclass.__args__ if ActionTypeHint.is_subclass_typehint(c)
-            )
-        else:
-            self._basename = self._baseclass.__name__
-        kwargs.update(
-            {
-                "metavar": "CLASS_PATH_OR_NAME",
-                "default": SUPPRESS,
-                "help": f"Show the help for the given subclass of {self._basename} and exit.",
-            }
-        )
-
-    def __call__(self, *args, **kwargs):
-        if len(args) == 0:
-            kwargs["_baseclass"] = self._baseclass
-            return type(self)(**kwargs)
-        dest = re.sub("\\.help$", "", self.dest)
-        return self.print_help(args, self._baseclass, dest)
-
     def print_help(self, call_args, baseclass, dest):
         from ._typehints import resolve_class_path_by_name
 
@@ -398,6 +374,23 @@ class _ActionHelpClassPath(Action):
             subparser.print_help()
             parser.exit()
 
+    def update_init_kwargs(self, kwargs):
+        if get_typehint_origin(self._baseclass) == Union:
+            from ._typehints import ActionTypeHint
+
+            self._basename = iter_to_set_str(
+                c.__name__ for c in self._baseclass.__args__ if ActionTypeHint.is_subclass_typehint(c)
+            )
+        else:
+            self._basename = self._baseclass.__name__
+        kwargs.update(
+            {
+                "metavar": "CLASS_PATH_OR_NAME",
+                "default": SUPPRESS,
+                "help": f"Show the help for the given subclass of {self._basename} and exit.",
+            }
+        )
+
     def get_args_after_opt(self, args):
         opt_str = self.option_strings[0]
         for num, arg in enumerate(args):
@@ -407,6 +400,13 @@ class _ActionHelpClassPath(Action):
                     num += 1
                 break
         return args[num + 1 :]
+
+    def __call__(self, *args, **kwargs):
+        if len(args) == 0:
+            kwargs["_baseclass"] = self._baseclass
+            return type(self)(**kwargs)
+        dest = re.sub("\\.help$", "", self.dest)
+        return self.print_help(args, self._baseclass, dest)
 
 
 class ActionYesNo(Action):
