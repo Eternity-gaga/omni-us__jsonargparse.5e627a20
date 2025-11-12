@@ -837,24 +837,48 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
         return params
 
 
-def get_parameters_by_assumptions(
-    function_or_class: Union[Callable, Type],
-    method_name: Optional[str] = None,
-    logger: Union[bool, str, dict, logging.Logger] = True,
-) -> ParamList:
+def get_parameters_by_assumptions(function_or_class: Union[Callable, Type],
+    method_name: Optional[str]=None, logger: Union[bool, str, dict, logging
+    .Logger]=True) ->ParamList:
+    """Get parameters by making reasonable assumptions when source code is not available."""
+    logger = parse_logger(logger, "get_parameters_by_assumptions")
     component, parent, method_name = get_component_and_parent(function_or_class, method_name)
-    params, args_idx, kwargs_idx, _, stubs = get_signature_parameters_and_indexes(component, parent, logger)
+    if component is None:
+        return []
 
-    if parent and (args_idx >= 0 or kwargs_idx >= 0):
-        with mro_context(parent):
-            subparams = get_mro_parameters(method_name, get_parameters_by_assumptions, logger)
-        if subparams:
-            args, kwargs = split_args_and_kwargs(subparams)
-            params = replace_args_and_kwargs(params, args, kwargs)
+    try:
+        signature_source = component
+        if is_classmethod(parent, component):
+            signature_source = component.__func__
+        elif is_staticmethod(inspect.getattr_static(parent or type(function_or_class), method_name or "__init__")):
+            signature_source = component
 
-    params = replace_args_and_kwargs(params, [], [])
-    add_stub_types(stubs, params, component)
-    return params
+        sig = inspect.signature(signature_source)
+        params = list(sig.parameters.values())
+        if parent and (method_name == "__init__" or is_method(component)):
+            params = params[1:]  # Skip self/cls parameter
+
+        doc_params = parse_docs(component, parent, logger)
+        param_list = []
+        for param in params:
+            param_list.append(ParamData(
+                name=param.name,
+                annotation=param.annotation,
+                default=param.default,
+                kind=param.kind,
+                doc=doc_params.get(param.name),
+                component=component,
+                parent=parent,
+            ))
+
+        evaluate_postponed_annotations(param_list, signature_source, parent, logger)
+        stubs = get_stub_types(param_list, signature_source, parent, logger)
+        add_stub_types(stubs, param_list, component)
+        return param_list
+
+    except Exception as ex:
+        logger.debug(f"Failed to get parameters by assumptions: {ex}")
+        return []
 
 
 def get_field_data_pydantic1_model(field, name, doc_params):
