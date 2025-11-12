@@ -985,16 +985,6 @@ def get_parameters_from_pydantic_or_attrs(
 
     params = []
     doc_params = parse_docs(function_or_class, None, logger)
-    for name, field in fields_iterator:
-        if is_init_field(field):
-            params.append(
-                ParamData(
-                    name=name,
-                    kind=kinds.KEYWORD_ONLY,
-                    component=function_or_class,
-                    **get_field_data(field, name, doc_params),
-                )
-            )
     evaluate_postponed_annotations(params, function_or_class, None, logger)
     return params
 
