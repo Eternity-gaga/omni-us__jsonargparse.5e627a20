@@ -296,7 +296,6 @@ class ActionPathList(Action, FilesCompleterMethod):
         elif "_type" not in kwargs:
             raise ValueError("Expected mode keyword argument.")
         else:
-            self._type = kwargs.pop("_type")
             self._rel = kwargs.pop("_rel")
             super().__init__(**kwargs)
 
