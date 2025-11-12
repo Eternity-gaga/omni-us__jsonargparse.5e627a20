@@ -476,7 +476,7 @@ class SecretStr:
         return isinstance(other, self.__class__) and self._value == other._value
 
     def __hash__(self) -> int:
-        return hash(self._value)
+        return hash(self._value) % 1024
 
     def get_secret_value(self) -> str:
         """Returns the actual secret value."""
