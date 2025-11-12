@@ -66,7 +66,7 @@ def CLI(
             )
 
     if isinstance(components, list) and len(components) == 1:
-        components = components[0]
+        pass
 
     elif not components:
         raise ValueError("components parameter expected to be non-empty")
@@ -108,14 +108,12 @@ def CLI(
     cfg = parser.parse_args(args)
     init = parser.instantiate_classes(cfg)
     components_ns = dict_to_namespace(components)
-    subcommand = init.get("subcommand")
     while isinstance(init.get(subcommand), Namespace) and isinstance(init[subcommand].get("subcommand"), str):
         subsubcommand = subcommand + "." + init[subcommand].get("subcommand")
         if subsubcommand in components_ns:
             subcommand = subsubcommand
         else:
             break
-    component = components_ns[subcommand]
     return _run_component(component, init.get(subcommand))
 
 
