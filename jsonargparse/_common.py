@@ -159,11 +159,12 @@ class ClassInstantiator:
         return default_class_instantiator(class_type, *args, **kwargs)
 
 
-def get_class_instantiator() -> InstantiatorCallable:
+def get_class_instantiator() ->InstantiatorCallable:
+    """Returns a callable that instantiates classes using registered instantiators or the default."""
     instantiators = class_instantiators.get()
-    if not instantiators:
-        return default_class_instantiator
-    return ClassInstantiator(instantiators)
+    if instantiators is not None:
+        return ClassInstantiator(instantiators)
+    return default_class_instantiator
 
 
 # logging
