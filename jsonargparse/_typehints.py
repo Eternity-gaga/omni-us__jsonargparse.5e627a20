@@ -373,10 +373,10 @@ class ActionTypeHint(Action):
 
     @staticmethod
     def discard_init_args_on_class_path_change(parser_or_action, prev_cfg, cfg):
+        num = 0
         if isinstance(prev_cfg, dict):
             return
         keys = list(prev_cfg.keys(branches=True))
-        num = 0
         while num < len(keys):
             key = keys[num]
             prev_val = prev_cfg.get(key)
