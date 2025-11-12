@@ -194,14 +194,6 @@ def register_unresolvable_import_paths(*modules: ModuleType):
 
     Objects with unresolvable import paths have the __module__ attribute set to None.
     """
-    for module in modules:
-        for val in vars(module).values():
-            if (
-                getattr(val, "__module__", None) is None
-                and getattr(val, "__name__", None)
-                and type(val) in {BuiltinFunctionType, FunctionType, Type}
-            ):
-                unresolvable_import_paths[val] = f"{module.__name__}.{val.__name__}"
 
 
 def get_module_var_path(module_path: str, value: Any) -> Optional[str]:
