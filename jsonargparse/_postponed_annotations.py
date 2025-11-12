@@ -98,6 +98,10 @@ class NamesVisitor(ast.NodeVisitor):
 class TypeCheckingVisitor(ast.NodeVisitor):
     type_checking_names: List[str] = []
 
+    def generic_visit(self, node: ast.AST) -> None:
+        if isinstance(node, (ast.If, ast.Module)):
+            super().generic_visit(node)
+
     def visit_Import(self, node: ast.Import) -> None:
         for alias in node.names:
             if alias.name == "typing":
@@ -135,10 +139,6 @@ class TypeCheckingVisitor(ast.NodeVisitor):
             except Exception as ex:
                 if self.logger:
                     self.logger.debug(f"Failed to execute 'TYPE_CHECKING' block in '{self.module}'", exc_info=ex)
-
-    def generic_visit(self, node: ast.AST) -> None:
-        if isinstance(node, (ast.If, ast.Module)):
-            super().generic_visit(node)
 
     def update_aliases(
         self, module_source: str, module: str, aliases: dict, logger: Optional[logging.Logger] = None
