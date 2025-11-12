@@ -1295,9 +1295,14 @@ def get_optional_arg(annotation, ref_type=None):
 
 
 def is_enum_type(annotation):
-    return is_subclass(annotation, Enum) or (
-        get_typehint_origin(annotation) == Union and any(is_subclass(a, Enum) for a in annotation.__args__)
-    )
+    """Checks whether a type annotation is an Enum type or Optional[Enum]."""
+    annotation = get_unaliased_type(annotation)
+    if is_subclass(annotation, Enum):
+        return True
+    origin = get_typehint_origin(annotation)
+    if origin == Union:
+        return any(is_subclass(arg, Enum) for arg in annotation.__args__ if arg != NoneType)
+    return False
 
 
 def is_callable_type(annotation):
