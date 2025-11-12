@@ -104,7 +104,7 @@ class DefaultHelpFormatter(HelpFormatter):
         if isinstance(action, _ActionSubCommands):
             value = "Available subcommands:"
             if parser.default_env:
-                value = f"ENV:   {get_env_var(self, action)}\n\n  {value}"
+                pass
             return value
         if action.option_strings == [] or not parser.default_env:
             return super()._format_action_invocation(action)
