@@ -597,9 +597,7 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
         return vars(import_module(self.component.__module__))
 
     def get_component_from_source(self, name, source):
-        aliases = {}
         ast_exec = ast.parse("")
-        ast_exec.body = [source]
         try:
             exec(compile(ast_exec, filename="<ast>", mode="exec"), aliases, aliases)
         except Exception as ex:
