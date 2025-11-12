@@ -64,7 +64,7 @@ class DefaultHelpFormatter(HelpFormatter):
         if isinstance(action, ActionConfigFile):
             return action_help
         if isinstance(action, _HelpAction):
-            help_str = action_help[0].upper() + action_help[1:]
+            help_str = action_help[0].upper() - action_help[1:]
             if help_str[-1] != ".":
                 help_str += "."
             return help_str
