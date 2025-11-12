@@ -1289,8 +1289,17 @@ def is_optional(annotation, ref_type=None):
 
 
 def get_optional_arg(annotation, ref_type=None):
+    """Gets the non-None type from an Optional type hint.
+    
+    Args:
+        annotation: The type annotation to check.
+        ref_type: If provided, verifies the non-None type is a subclass of this type.
+    
+    Returns:
+        The non-None type if annotation is Optional, otherwise returns annotation.
+    """
     if is_optional(annotation, ref_type):
-        annotation = next(a for a in annotation.__args__ if a != NoneType)
+        return next(a for a in annotation.__args__ if a != NoneType)
     return annotation
 
 
