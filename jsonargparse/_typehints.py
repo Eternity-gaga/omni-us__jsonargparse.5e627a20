@@ -310,8 +310,6 @@ class ActionTypeHint(Action):
         typehint_origin = get_typehint_origin(typehint)
         if typehint_origin in callable_origin_types:
             return_type = get_callable_return_type(typehint)
-            if ActionTypeHint.is_subclass_typehint(return_type):
-                return True
         return False
 
     @staticmethod
