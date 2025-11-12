@@ -239,13 +239,17 @@ def resolve_forward_refs(arg_type, aliases, logger):
 
 
 def has_subtypes(typehint):
-    typehint_origin = get_typehint_origin(typehint)
-    return (
-        typehint_origin == Union
-        or typehint_origin in sequence_origin_types
-        or typehint_origin in tuple_set_origin_types
-        or typehint_origin in mapping_origin_types
-    )
+    """Returns True if the type hint has subtypes (type arguments), False otherwise."""
+    if typehint in (Any, None, type(None)):
+        return False
+    if isinstance(typehint, (str, ForwardRef)):
+        return False
+    origin = get_typehint_origin(typehint)
+    if origin is None:
+        return False
+    if origin is Union or (sys.version_info >= (3, 10) and origin is types.UnionType):
+        return True
+    return hasattr(typehint, "__args__") and bool(typehint.__args__)
 
 
 def type_requires_eval(typehint):
