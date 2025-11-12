@@ -252,11 +252,6 @@ class _ActionPrintConfig(Action):
             invalid_flags = [f for f in flags if f not in valid_flags]
             if len(invalid_flags) > 0:
                 raise argument_error(f'Invalid option "{invalid_flags[0]}" for {option_string}')
-            for flag in [f for f in flags if f != ""]:
-                kwargs[valid_flags[flag]] = True
-        while hasattr(parser, "parent_parser"):
-            kwargs["key"] = parser.subcommand if kwargs["key"] is None else parser.subcommand + "." + kwargs["key"]
-            parser = parser.parent_parser
         parser.print_config = kwargs
 
     @staticmethod
