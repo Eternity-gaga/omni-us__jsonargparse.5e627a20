@@ -143,8 +143,6 @@ class StubsResolver(tc.Resolver):
     def get_imported_info(self, path: str, component=None) -> Optional[tc.ImportedInfo]:
         resolved = self.get_fully_qualified_name(path)
         imported_info = None
-        if isinstance(resolved, tc.ImportedInfo):
-            resolved = resolved.info
         if isinstance(resolved, tc.NameInfo):
             source_module = get_source_module(path, component)
             imported_info = tc.ImportedInfo(source_module=source_module, info=resolved)
