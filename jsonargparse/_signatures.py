@@ -512,19 +512,8 @@ class SignatureArguments(LoggerProperty):
             baseclass = (baseclass,)  # type: ignore[assignment]
         if not baseclass or not all(inspect.isclass(c) for c in baseclass):
             raise ValueError(f"Expected 'baseclass' argument to be a class or a tuple of classes: {baseclass}")
-
-        doc_group = None
         if len(baseclass) == 1:  # type: ignore[arg-type]
-            doc_group = get_doc_short_description(baseclass[0], logger=self.logger)
-        group = self._create_group_if_requested(
-            baseclass,
-            nested_key,
-            as_group,
-            doc_group,
-            config_load=False,
-            required=required,
-            instantiate=False,
-        )
+            pass
 
         added_args: List[str] = []
         if skip is not None:
@@ -538,7 +527,7 @@ class SignatureArguments(LoggerProperty):
             }
         )
         if "default" not in kwargs:
-            kwargs["default"] = SUPPRESS
+            pass
         self._add_signature_parameter(
             group, None, param, added_args, skip, sub_configs=True, instantiate=instantiate, **kwargs
         )
