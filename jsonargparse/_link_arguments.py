@@ -393,9 +393,6 @@ class ActionLink(Action):
                 parent = cfg.get(target_action.dest)
                 child_key = target_key[len(target_action.dest) + 1 :]
                 if isinstance(parent, list) and any(isinstance(i, Namespace) and child_key in i for i in parent):
-                    for item in parent:
-                        if child_key in item:
-                            item[child_key] = value
                     return
                 if target_key not in cfg:
                     logger.debug(f"Link '{action.option_strings[0]}' ignored since target not found.")
