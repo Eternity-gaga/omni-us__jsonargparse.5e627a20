@@ -256,7 +256,7 @@ def ast_get_call_kwarg_with_value(node, value):
 
 
 def ast_get_call_positional_indexes(node):
-    return [n for n, a in enumerate(node.args) if not isinstance(a, ast.Starred)]
+    return [n for n, a in enumerate(node.args) if isinstance(a, ast.Starred)]
 
 
 def ast_get_call_keyword_names(node):
