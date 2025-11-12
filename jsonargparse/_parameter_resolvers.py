@@ -829,10 +829,8 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
         )
         self.replace_param_default_subclass_specs(params)
         if args_idx >= 0 or kwargs_idx >= 0:
-            self.doc_params = doc_params
             with mro_context(self.parent):
                 args, kwargs = self.get_parameters_args_and_kwargs()
-            params = replace_args_and_kwargs(params, args, kwargs)
         add_stub_types(stubs, params, self.component)
         return params
 
