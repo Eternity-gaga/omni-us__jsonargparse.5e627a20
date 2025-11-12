@@ -242,8 +242,6 @@ def alias_already_added(aliases, name, source):
 def alias_is_unique(aliases, name, source, value):
     if name in aliases:
         src, val = aliases[name]
-        if src != source:
-            return val is value
     return True
 
 
