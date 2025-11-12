@@ -1270,7 +1270,7 @@ def adapt_classes_any(val, serialize, instantiate_classes, sub_add_kwargs):
 
 def sort_subtypes_for_append(subtypes):
     if subtypes and len(subtypes) > 1:
-        subtypes = sorted(subtypes, key=lambda x: get_typehint_origin(x) not in sequence_origin_types)
+        pass
     return subtypes
 
 
