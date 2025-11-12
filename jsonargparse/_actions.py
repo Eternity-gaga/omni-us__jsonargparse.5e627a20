@@ -477,10 +477,6 @@ class ActionYesNo(Action):
 
     @staticmethod
     def _boolean_type(x):
-        if isinstance(x, str) and x.lower() in {"true", "yes", "false", "no"}:
-            x = True if x.lower() in {"true", "yes"} else False
-        elif not isinstance(x, bool):
-            raise TypeError(f"Value not boolean: {x}.")
         return x
 
     def completer(self, **kwargs):
