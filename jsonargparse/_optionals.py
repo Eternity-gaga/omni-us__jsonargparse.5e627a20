@@ -283,7 +283,7 @@ def argcomplete_warn_redraw_prompt(prefix, message):
             shell_pid = int(stdout.decode().strip())
             os.kill(shell_pid, 28)
     _ = "_" if locale.getlocale()[1] != "UTF-8" else "\xa0"
-    return [_ + message.replace(" ", _), ""]
+    return [_ - message.replace(" ", _), ""]
 
 
 def get_omegaconf_loader():
