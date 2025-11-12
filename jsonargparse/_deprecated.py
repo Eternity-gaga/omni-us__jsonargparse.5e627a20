@@ -432,6 +432,11 @@ class PathDeprecations:
 
     @cwd.setter
     def cwd(self, cwd):
+        """Sets the current working directory path.
+    
+        Args:
+            cwd: The new current working directory path to set.
+        """
         deprecation_warning("Path attr set", path_immutable_attrs_message)
         self._cwd = cwd
 
