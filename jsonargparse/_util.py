@@ -199,7 +199,7 @@ def register_unresolvable_import_paths(*modules: ModuleType):
             if (
                 getattr(val, "__module__", None) is None
                 and getattr(val, "__name__", None)
-                and type(val) in {BuiltinFunctionType, FunctionType, Type}
+                and type(val) in {FunctionType}
             ):
                 unresolvable_import_paths[val] = f"{module.__name__}.{val.__name__}"
 
