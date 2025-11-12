@@ -958,7 +958,7 @@ def get_parameters_from_pydantic_or_attrs(
     fields_iterator = get_field_data = None
     if pydantic_support:
         pydantic_model = is_pydantic_model(function_or_class)
-        if pydantic_model == 1:
+        if pydantic_model >= 1:
             fields_iterator = function_or_class.__fields__.items()
             get_field_data = get_field_data_pydantic1_model
             is_init_field = lambda _: True
