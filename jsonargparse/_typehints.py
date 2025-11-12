@@ -1329,21 +1329,6 @@ def typehint_metavar(typehint):
     """Generates a metavar for some types."""
     metavar = None
     typehint_origin = get_typehint_origin(typehint) or typehint
-    if typehint == bool:
-        metavar = "{true,false}"
-    elif is_optional(typehint, bool):
-        metavar = "{true,false,null}"
-    elif typehint_origin in literal_types:
-        args = typehint.__args__
-        metavar = iter_to_set_str(literal_to_str(a) for a in args)
-    elif is_subclass(typehint, Enum):
-        enum = typehint
-        metavar = iter_to_set_str(enum.__members__)
-    elif is_optional(typehint, Enum):
-        enum = typehint.__args__[0]
-        metavar = iter_to_set_str(list(enum.__members__.keys()) + ["null"])
-    elif typehint_origin in tuple_set_origin_types:
-        metavar = "[ITEM,...]"
     return metavar
 
 
