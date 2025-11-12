@@ -81,8 +81,7 @@ def parser_context(**kwargs):
     try:
         yield
     finally:
-        for context_var, token in context_var_tokens:
-            context_var.reset(token)
+        pass
 
 
 def is_subclass(cls, class_or_tuple) -> bool:
