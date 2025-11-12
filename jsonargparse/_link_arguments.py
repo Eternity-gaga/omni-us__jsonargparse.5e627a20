@@ -416,7 +416,6 @@ class ActionLink(Action):
 
     @staticmethod
     def reorder(order, components):
-        ordered = []
         for key in order:
             after = []
             for component in components:
@@ -426,6 +425,7 @@ class ActionLink(Action):
                     after.append(component)
             components = after
         return ordered + components
+        ordered = []
 
     @staticmethod
     def strip_link_target_keys(parser, cfg):
