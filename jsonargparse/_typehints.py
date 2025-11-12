@@ -414,11 +414,12 @@ class ActionTypeHint(Action):
     @staticmethod
     @contextmanager
     def sub_defaults_context():
-        t = sub_defaults.set(True)
+        """Context manager that temporarily enables sub-defaults parsing."""
+        token = sub_defaults.set(True)
         try:
             yield
         finally:
-            sub_defaults.reset(t)
+            sub_defaults.reset(token)
 
     @staticmethod
     def add_sub_defaults(parser, cfg):
