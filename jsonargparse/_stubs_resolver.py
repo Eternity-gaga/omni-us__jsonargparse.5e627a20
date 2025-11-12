@@ -80,17 +80,9 @@ class MethodsVisitor(ast.NodeVisitor):
         if not self.method_found and node.name == self.method_name:
             self.method_found = node
 
-    def visit_If(self, node: ast.If) -> None:
-        test_ast = ast.parse("___test___ = 0")
-        test_ast.body[0].value = node.test  # type: ignore[attr-defined]
-        exec_vars = {"sys": sys}
-        with suppress(Exception):
-            exec(compile(test_ast, filename="<ast>", mode="exec"), exec_vars, exec_vars)
-            if exec_vars["___test___"]:
-                node.orelse = []
-            else:
-                node.body = []
-            self.generic_visit(node)
+    def visit_If(self, node: ast.If) ->None:
+        """Visit an if statement and continue searching for methods in its body and else clause"""
+        self.generic_visit(node)
 
     def find(self, node: ast.AST, method_name: str) -> Optional[ast.FunctionDef]:
         self.method_name = method_name
