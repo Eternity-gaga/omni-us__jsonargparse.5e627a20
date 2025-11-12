@@ -153,9 +153,6 @@ class ClassInstantiator:
         self.instantiators = instantiators
 
     def __call__(self, class_type: Type[ClassType], *args, **kwargs) -> ClassType:
-        for (cls, subclasses), instantiator in self.instantiators.items():
-            if class_type is cls or (subclasses and is_subclass(class_type, cls)):
-                return instantiator(class_type, *args, **kwargs)
         return default_class_instantiator(class_type, *args, **kwargs)
 
 
