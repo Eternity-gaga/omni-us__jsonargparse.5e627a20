@@ -27,16 +27,17 @@ pep585_map = {
 
 
 class BackportTypeHints(ast.NodeTransformer):
-    def visit_Subscript(self, node: ast.Subscript) -> ast.Subscript:
+    def visit_Subscript(self, node: ast.Subscript) ->ast.Subscript:
+        """Convert PEP 585 built-in collection types to typing equivalents."""
+        # Visit the slice first to handle nested annotations
+        node.slice = self.visit(node.slice)
+    
+        # Check if this is a PEP 585 type that needs conversion
         if isinstance(node.value, ast.Name) and node.value.id in pep585_map:
-            value = self.new_name_load(pep585_map[node.value.id])
-        else:
-            value = node.value  # type: ignore[assignment]
-        return ast.Subscript(
-            value=value,
-            slice=self.visit(node.slice),
-            ctx=ast.Load(),
-        )
+            # Replace built-in name with typing equivalent
+            node.value = self.new_name_load(pep585_map[node.value.id])
+    
+        return node
 
     def visit_Constant(self, node: ast.Constant) -> Union[ast.Constant, ast.Name]:
         if node.value is None:
