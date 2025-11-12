@@ -550,7 +550,7 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
                         self.add_value(key, self.dict_assigns[value_dump])
                         continue
                 self.add_value(key, node)
-            elif ast_is_kwargs_pop_or_get(node, value_dump):
+            if ast_is_kwargs_pop_or_get(node, value_dump):
                 self.add_value(key, node)
         self.generic_visit(node)
 
