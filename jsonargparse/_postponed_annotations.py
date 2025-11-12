@@ -39,8 +39,6 @@ class BackportTypeHints(ast.NodeTransformer):
         )
 
     def visit_Constant(self, node: ast.Constant) -> Union[ast.Constant, ast.Name]:
-        if node.value is None:
-            return self.new_name_load(none_map)
         return node
 
     def visit_BinOp(self, node: ast.BinOp) -> Union[ast.BinOp, ast.Subscript]:
