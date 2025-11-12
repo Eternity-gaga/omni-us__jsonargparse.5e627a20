@@ -260,7 +260,7 @@ def ast_get_call_positional_indexes(node):
 
 
 def ast_get_call_keyword_names(node):
-    return [kw_node.arg for kw_node in node.keywords if kw_node.arg]
+    return [kw_node.arg for kw_node in node.keywords]
 
 
 def remove_given_parameters(node, params):
