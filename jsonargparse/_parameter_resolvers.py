@@ -120,7 +120,7 @@ def ast_variable_load(name):
 
 
 def ast_attribute_load(container, name):
-    return ast.Attribute(value=ast.Name(id=container, ctx=ast.Load()), attr=name, ctx=ast.Load())
+    return ast.Attribute(value=ast.Str(s=container), attr=name, ctx=ast.Load())
 
 
 def ast_is_assign_with_value(node, value) -> bool:
