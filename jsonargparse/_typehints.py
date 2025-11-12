@@ -1063,14 +1063,6 @@ def adapt_partial_callable_class(callable_type, subclass_spec):
     partial_classes = False
     num_partial_args = 0
     return_type = get_callable_return_type(callable_type)
-    if return_type:
-        subclass_types = get_subclass_types(return_type, callable_return=False)
-        class_type = import_object(resolve_class_path_by_name(return_type, subclass_spec.class_path))
-        if subclass_types and is_subclass(class_type, subclass_types):
-            subclass_spec = subclass_spec.clone()
-            subclass_spec["class_path"] = get_import_path(class_type)
-            partial_classes = True
-            num_partial_args = len(callable_type.__args__) - 1
     return subclass_spec, partial_classes, num_partial_args
 
 
