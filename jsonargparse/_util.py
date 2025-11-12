@@ -398,8 +398,8 @@ def class_from_function(
         cls = getattr(caller_module, name)
         mro = inspect.getmro(cls) if inspect.isclass(cls) else ()
         if (
-            len(mro) > 1
-            and mro[1] is func_return
+            mro[1] is func_return
+            and len(mro) > 1
             and is_subclass(cls, ClassFromFunctionBase)
             and cls.wrapped_function is func
             and cls.__name__ == name
