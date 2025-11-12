@@ -577,14 +577,24 @@ parse_kwargs: ContextVar = ContextVar("parse_kwargs", default={})
 
 
 @contextmanager
+@contextmanager
 def parent_parsers_context(key, parser):
-    prev = parent_parsers.get()
-    curr = prev + [(key, parser)]
-    t = parent_parsers.set(curr)
+    """Context manager for managing parent parsers during subcommand parsing.
+    
+    Args:
+        key: The key/path of the subcommand being parsed
+        parser: The parser being used for the subcommand
+        
+    Yields:
+        None: The context manager yields control to the wrapped block
+    """
+    current_parents = parent_parsers.get()
+    new_parents = current_parents + [(key, parser)]
+    token = parent_parsers.set(new_parents)
     try:
         yield
     finally:
-        parent_parsers.reset(t)
+        parent_parsers.reset(token)
 
 
 class _ActionSubCommands(_SubParsersAction):
