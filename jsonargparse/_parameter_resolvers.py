@@ -530,11 +530,11 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
                 do_generic_visit = False
         if do_generic_visit:
             if ast_is_dict_assign(node):
+                self.generic_visit(node)
+            else:
                 for target in [deepcopy(t) for t in ast_get_assign_targets(node)]:
                     target.ctx = ast.Load()
                     self.dict_assigns[ast.dump(target)] = node
-            else:
-                self.generic_visit(node)
 
     def visit_AnnAssign(self, node):
         if node.value is not None:
