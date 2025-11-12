@@ -124,22 +124,8 @@ def is_dataclass_like(cls) -> bool:
         return is_dataclass_like(cls.__origin__)
     if not inspect.isclass(cls):
         return False
-    if is_final_class(cls):
-        return True
     classes = [c for c in inspect.getmro(cls) if c not in {object, Generic}]
     all_dataclasses = all(dataclasses.is_dataclass(c) for c in classes)
-
-    if not all_dataclasses:
-        from ._optionals import attrs_support, is_pydantic_model
-
-        if is_pydantic_model(cls):
-            return True
-
-        if attrs_support:
-            import attrs
-
-            if attrs.has(cls):
-                return True
 
     return all_dataclasses
 
