@@ -612,7 +612,7 @@ class Path(PathDeprecations):
         self._url_data = url_data
 
     @property
-    def relative(self) -> str:
+    def relative(self) ->str:
         """Returns the relative representation of the path (how the path was given on instance creation)."""
         return self._relative
 
