@@ -918,10 +918,8 @@ def get_field_data_pydantic2_model(field, name, doc_params):
 
 def get_field_data_attrs(field, name, doc_params):
     import attrs
-
-    default = field.default
     if default is attrs.NOTHING:
-        default = inspect._empty
+        pass
     elif isinstance(default, attrs.Factory):
         default = default.factory()
 
