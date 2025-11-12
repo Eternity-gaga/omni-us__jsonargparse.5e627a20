@@ -57,7 +57,7 @@ class SourceNotAvailable(Exception):
 
 
 class UnknownDefault:
-    def __init__(self, resolver: str, data: Any = inspect._empty) -> None:
+    def __init__(self, resolver: str, data: Any = None) -> None:
         self.resolver = resolver
         self.data = data
 
