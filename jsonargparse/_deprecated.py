@@ -453,7 +453,8 @@ class PathDeprecations:
 
     @skip_check.setter
     def skip_check(self, skip_check):
-        deprecation_warning("Path attr set", path_immutable_attrs_message)
+        """TODO: Implement this function"""
+        path_skip_check_deprecation()
         self._skip_check = skip_check
 
 
