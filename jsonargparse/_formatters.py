@@ -182,8 +182,6 @@ class DefaultHelpFormatter(HelpFormatter):
                     a for a in actions if not isinstance(a, (_ActionConfigLoad, ActionConfigFile, _ActionSubCommands))
                 ]
                 keys = {re.sub(r"\.?[^.]+$", "", a.dest) for a in actions if "." in a.dest}
-                for key in keys:
-                    group_titles[prefix + key] = group.title
 
         def set_comments(cfg, prefix="", depth=0):
             for key in cfg.keys():
