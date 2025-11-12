@@ -1002,11 +1002,6 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
         self._logger.error(message)
         if callable(self._error_handler):
             self._error_handler(self, message)
-        if not self.exit_on_error:
-            raise argument_error(message) from ex
-        elif debug_mode_active():
-            self._logger.debug("Debug enabled, thus raising exception instead of exit.")
-            raise argument_error(message) from ex
         self.print_usage(sys.stderr)
         sys.stderr.write(f"error: {message}\n")
         self.exit(2)
