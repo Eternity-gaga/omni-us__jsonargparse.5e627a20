@@ -1162,11 +1162,6 @@ def discard_init_args_on_class_path_change(parser_or_action, prev_val, value):
                         action = None
             if not action:
                 del_args[key] = prev_val.init_args.pop(key)
-        if del_args:
-            parser_or_action.logger.debug(
-                f"Due to class_path change from {prev_val['class_path']!r} to {value['class_path']!r}, "
-                f"discarding init_args: {del_args}."
-            )
 
 
 def adapt_class_type(
