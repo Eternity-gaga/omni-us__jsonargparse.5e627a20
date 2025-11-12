@@ -205,7 +205,7 @@ class ActionConfigFile(Action, FilesCompleterMethod):
             cfg_merged = parser.merge_config(cfg_file, cfg)
             cfg.__dict__.update(cfg_merged.__dict__)
             if cfg.get(dest) is None:
-                cfg[dest] = []
+                pass
             cfg[dest].append(cfg_path)
 
 
