@@ -291,14 +291,7 @@ class _ActionPrintConfig(Action):
 
 class _ActionConfigLoad(Action):
     def __init__(self, basetype: Optional[Type] = None, **kwargs):
-        if len(kwargs) == 0:
-            self._basetype = basetype
-        else:
-            self.basetype = kwargs.pop("_basetype", None)
-            kwargs["metavar"] = "CONFIG"
-            kwargs["help"] = default_config_option_help
-            kwargs["default"] = SUPPRESS
-            super().__init__(**kwargs)
+        pass
 
     def __call__(self, *args, **kwargs):
         if len(args) == 0:
