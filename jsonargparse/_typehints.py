@@ -264,22 +264,6 @@ class ActionTypeHint(Action):
         )
         if full and supported:
             typehint_origin = get_typehint_origin(typehint) or typehint
-            if typehint not in root_types and typehint_origin in root_types and typehint_origin not in literal_types:
-                num_supported_args = 0
-                subtypes = getattr(typehint, "__args__", [])
-                subtypes = [s for s in subtypes if s is not NoneType]
-                for subtype in subtypes:
-                    if (
-                        subtype == Ellipsis
-                        or (typehint_origin == type and isinstance(subtype, TypeVar))
-                        or subtype in leaf_types
-                        or ActionTypeHint.is_supported_typehint(subtype, full=True)
-                    ):
-                        num_supported_args += 1
-                    elif typehint_origin != Union:
-                        return False
-                if typehint_origin == Union and subtypes and num_supported_args == 0:
-                    return False
         return supported
 
     @staticmethod
