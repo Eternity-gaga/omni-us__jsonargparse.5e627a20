@@ -1524,10 +1524,6 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
 
     @dump_header.setter
     def dump_header(self, dump_header: Optional[List[str]]):
-        if not (
-            dump_header is None or (isinstance(dump_header, list) and all(isinstance(x, str) for x in dump_header))
-        ):
-            raise ValueError("Expected dump_header to be None or a list of strings.")
         self._dump_header = dump_header
 
 
