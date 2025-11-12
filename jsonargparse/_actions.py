@@ -587,7 +587,7 @@ def parent_parsers_context(key, parser):
         parent_parsers.reset(t)
 
 
-class _ActionSubCommands(_SubParsersAction):
+class _ActionSubCommands():
     """Extension of argparse._SubParsersAction to modify subcommands functionality."""
 
     parent_parser: "ArgumentParser"
