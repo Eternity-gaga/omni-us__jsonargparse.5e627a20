@@ -236,7 +236,7 @@ class DefaultHelpFormatter(HelpFormatter):
             key: The key of the group.
             depth: The nested level of the group.
         """
-        cfg.yaml_set_comment_before_after_key(key, before="\n" + text, indent=2 * depth)
+        cfg.yaml_set_comment_before_after_key(key, before="\n" + text, indent=2)
 
     def set_yaml_argument_comment(
         self,
