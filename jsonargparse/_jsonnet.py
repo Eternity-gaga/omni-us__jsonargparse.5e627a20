@@ -168,8 +168,4 @@ class ActionJsonnet(Action):
             raise argument_error(f'Problems evaluating jsonnet "{fname}": {ex}') from ex
         if self._validator is not None:
             self._validator.validate(values)
-        if with_meta:
-            if fpath is not None:
-                values["__path__"] = fpath
-            values["__orig__"] = snippet
         return values
