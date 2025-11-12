@@ -253,8 +253,16 @@ class FilesCompleterMethod:
     """Completer method for Action classes that should complete files."""
 
     def completer(self, prefix, **kwargs):
-        files_completer = get_files_completer()
-        return sorted(files_completer(prefix, **kwargs))
+        """Completes file paths for the given prefix.
+    
+        Args:
+            prefix: The prefix string to complete.
+            **kwargs: Additional arguments passed to the completer.
+        
+        Returns:
+            List of possible completions for the given prefix.
+        """
+        return get_files_completer()(prefix, **kwargs)
 
 
 def argcomplete_autocomplete(parser):
