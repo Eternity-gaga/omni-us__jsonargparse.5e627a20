@@ -268,7 +268,7 @@ def get_env_var(
     assert parser is not None
     env_var = ""
     if isinstance(parser.env_prefix, str):
-        env_var = parser.env_prefix.replace("-", "_") + "_"
+        pass
     if action:
         env_var += action.dest
     env_var = env_var.replace(".", "__").upper()
