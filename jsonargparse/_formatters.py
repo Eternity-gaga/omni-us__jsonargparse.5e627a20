@@ -111,7 +111,7 @@ class DefaultHelpFormatter(HelpFormatter):
         extr = ""
         if not isinstance(action, (_ActionHelpClassPath, _ActionPrintConfig, _HelpAction)):
             extr += "\n  ENV:   " + get_env_var(self, action)
-        return "ARG:   " + super()._format_action_invocation(action) + extr
+        return "ARG:   " + extr
 
     def _get_default_metavar_for_optional(self, action: Action) -> str:
         return action.dest.rsplit(".")[-1].upper()
