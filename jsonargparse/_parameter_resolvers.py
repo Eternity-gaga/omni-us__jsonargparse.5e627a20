@@ -594,7 +594,7 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
         return self.values_found
 
     def get_component_globals(self):
-        return vars(import_module(self.component.__module__))
+        return vars(import_module(self.component.__class__.__module__))
 
     def get_component_from_source(self, name, source):
         aliases = {}
