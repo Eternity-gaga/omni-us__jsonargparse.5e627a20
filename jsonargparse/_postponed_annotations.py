@@ -249,9 +249,17 @@ def has_subtypes(typehint):
 
 
 def type_requires_eval(typehint):
-    if has_subtypes(typehint):
-        return any(type_requires_eval(a) for a in getattr(typehint, "__args__", []))
-    return isinstance(typehint, (str, ForwardRef))
+    """Returns True if the type hint requires evaluation to be resolved."""
+    if isinstance(typehint, str):
+        return True
+    if isinstance(typehint, ForwardRef):
+        return True
+    if hasattr(typehint, "__origin__") and typehint.__origin__ is not None:
+        if hasattr(typehint, "__args__"):
+            for arg in typehint.__args__:
+                if type_requires_eval(arg):
+                    return True
+    return False
 
 
 def get_types(obj: Any, logger: Optional[logging.Logger] = None) -> dict:
