@@ -58,64 +58,6 @@ class DefaultHelpFormatter(HelpFormatter):
     the respective environment variable name is included preceded by 'ENV:'.
     """
 
-    def _get_help_string(self, action: Action) -> str:
-        action_help = " " if action.help == empty_help else action.help
-        assert isinstance(action_help, str)
-        if isinstance(action, ActionConfigFile):
-            return action_help
-        if isinstance(action, _HelpAction):
-            help_str = action_help[0].upper() + action_help[1:]
-            if help_str[-1] != ".":
-                help_str += "."
-            return help_str
-        help_str = ""
-        is_required = hasattr(action, "_required") and action._required
-        if is_required:
-            help_str = "required"
-        if "%(type)" not in action_help and self._get_type_str(action) is not None:
-            help_str += (", " if help_str else "") + "type: %(type)s"
-        if (
-            "%(default)" not in action_help
-            and action.default != SUPPRESS
-            and (action.default is not None or not is_required)
-            and (action.option_strings or action.nargs in {OPTIONAL, ZERO_OR_MORE})
-        ):
-            help_str += (", " if help_str else "") + "default: %(default)s"
-        if isinstance(action, ActionTypeHint):
-            help_str += action.extra_help()
-        return action_help + (" (" + help_str + ")" if help_str else "")
-
-    def _format_usage(self, *args, **kwargs) -> str:
-        usage = super()._format_usage(*args, **kwargs)
-        parser = parent_parser.get()
-        if parser:
-            for key in parser.required_args:
-                try:
-                    default = parser.get_default(key)
-                except KeyError:
-                    default = None
-                if default is None and f"[--{key} " in usage:
-                    usage = re.sub(f"\\[(--{key} [^\\]]+)]", r"\1", usage, count=1)
-        return usage
-
-    def _format_action_invocation(self, action: Action) -> str:
-        parser = parent_parser.get()
-        assert parser is not None
-        if isinstance(action, _ActionSubCommands):
-            value = "Available subcommands:"
-            if parser.default_env:
-                value = f"ENV:   {get_env_var(self, action)}\n\n  {value}"
-            return value
-        if action.option_strings == [] or not parser.default_env:
-            return super()._format_action_invocation(action)
-        extr = ""
-        if not isinstance(action, (_ActionHelpClassPath, _ActionPrintConfig, _HelpAction)):
-            extr += "\n  ENV:   " + get_env_var(self, action)
-        return "ARG:   " + super()._format_action_invocation(action) + extr
-
-    def _get_default_metavar_for_optional(self, action: Action) -> str:
-        return action.dest.rsplit(".")[-1].upper()
-
     def _expand_help(self, action: Action) -> str:
         params = dict(vars(action), prog=self._prog)
         if params.get("choices") is not None:
@@ -138,20 +80,6 @@ class DefaultHelpFormatter(HelpFormatter):
         help_str = PercentTemplate(self._get_help_string(action)).safe_substitute(params)
         action.default = orig_default
         return help_str
-
-    def _get_type_str(self, action: Action) -> Optional[str]:
-        type_str = None
-        if isinstance(action, ActionYesNo):
-            type_str = "bool"
-        elif action.type is not None:
-            type_str = type_to_str(action.type)
-        elif isinstance(action, ActionTypeHint):
-            type_str = type_to_str(action._typehint)
-        return type_str
-
-    def add_usage(self, usage: Optional[str], actions: Iterable[Action], *args, **kwargs) -> None:
-        actions = [a for a in actions if not isinstance(a, ActionLink)]
-        super().add_usage(usage, actions, *args, **kwargs)
 
     def add_yaml_comments(self, cfg: str) -> str:
         """Adds help text as yaml comments."""
@@ -221,22 +149,42 @@ class DefaultHelpFormatter(HelpFormatter):
         """
         cfg.yaml_set_start_comment(text)
 
-    def set_yaml_group_comment(
-        self,
-        text: str,
-        cfg: "ruyamlCommentedMap",
-        key: str,
-        depth: int,
-    ):
-        """Sets the comment for a group to a ruyaml object.
+    def _get_help_string(self, action: Action) -> str:
+        action_help = " " if action.help == empty_help else action.help
+        assert isinstance(action_help, str)
+        if isinstance(action, ActionConfigFile):
+            return action_help
+        if isinstance(action, _HelpAction):
+            help_str = action_help[0].upper() + action_help[1:]
+            if help_str[-1] != ".":
+                help_str += "."
+            return help_str
+        help_str = ""
+        is_required = hasattr(action, "_required") and action._required
+        if is_required:
+            help_str = "required"
+        if "%(type)" not in action_help and self._get_type_str(action) is not None:
+            help_str += (", " if help_str else "") + "type: %(type)s"
+        if (
+            "%(default)" not in action_help
+            and action.default != SUPPRESS
+            and (action.default is not None or not is_required)
+            and (action.option_strings or action.nargs in {OPTIONAL, ZERO_OR_MORE})
+        ):
+            help_str += (", " if help_str else "") + "default: %(default)s"
+        if isinstance(action, ActionTypeHint):
+            help_str += action.extra_help()
+        return action_help + (" (" + help_str + ")" if help_str else "")
 
-        Args:
-            text: The content to use for the comment.
-            cfg: The parent ruyaml object.
-            key: The key of the group.
-            depth: The nested level of the group.
-        """
-        cfg.yaml_set_comment_before_after_key(key, before="\n" + text, indent=2 * depth)
+    def _get_type_str(self, action: Action) -> Optional[str]:
+        type_str = None
+        if isinstance(action, ActionYesNo):
+            type_str = "bool"
+        elif action.type is not None:
+            type_str = type_to_str(action.type)
+        elif isinstance(action, ActionTypeHint):
+            type_str = type_to_str(action._typehint)
+        return type_str
 
     def set_yaml_argument_comment(
         self,
@@ -254,6 +202,58 @@ class DefaultHelpFormatter(HelpFormatter):
             depth: The nested level of the argument.
         """
         cfg.yaml_set_comment_before_after_key(key, before="\n" + text, indent=2 * depth)
+
+    def _format_usage(self, *args, **kwargs) -> str:
+        usage = super()._format_usage(*args, **kwargs)
+        parser = parent_parser.get()
+        if parser:
+            for key in parser.required_args:
+                try:
+                    default = parser.get_default(key)
+                except KeyError:
+                    default = None
+                if default is None and f"[--{key} " in usage:
+                    usage = re.sub(f"\\[(--{key} [^\\]]+)]", r"\1", usage, count=1)
+        return usage
+
+    def _get_default_metavar_for_optional(self, action: Action) -> str:
+        return action.dest.rsplit(".")[-1].upper()
+
+    def _format_action_invocation(self, action: Action) -> str:
+        parser = parent_parser.get()
+        assert parser is not None
+        if isinstance(action, _ActionSubCommands):
+            value = "Available subcommands:"
+            if parser.default_env:
+                value = f"ENV:   {get_env_var(self, action)}\n\n  {value}"
+            return value
+        if action.option_strings == [] or not parser.default_env:
+            return super()._format_action_invocation(action)
+        extr = ""
+        if not isinstance(action, (_ActionHelpClassPath, _ActionPrintConfig, _HelpAction)):
+            extr += "\n  ENV:   " + get_env_var(self, action)
+        return "ARG:   " + super()._format_action_invocation(action) + extr
+
+    def set_yaml_group_comment(
+        self,
+        text: str,
+        cfg: "ruyamlCommentedMap",
+        key: str,
+        depth: int,
+    ):
+        """Sets the comment for a group to a ruyaml object.
+
+        Args:
+            text: The content to use for the comment.
+            cfg: The parent ruyaml object.
+            key: The key of the group.
+            depth: The nested level of the group.
+        """
+        cfg.yaml_set_comment_before_after_key(key, before="\n" + text, indent=2 * depth)
+
+    def add_usage(self, usage: Optional[str], actions: Iterable[Action], *args, **kwargs) -> None:
+        actions = [a for a in actions if not isinstance(a, ActionLink)]
+        super().add_usage(usage, actions, *args, **kwargs)
 
 
 def get_env_var(
