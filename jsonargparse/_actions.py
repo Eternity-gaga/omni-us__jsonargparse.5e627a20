@@ -721,20 +721,16 @@ class _ActionSubCommands(_SubParsersAction):
         return subcommand_keys, [action._name_parser_map.get(s) for s in subcommand_keys]  # type: ignore[misc]
 
     @staticmethod
-    def get_subcommand(
-        parser: "ArgumentParser",
-        cfg: Namespace,
-        prefix: str = "",
-        fail_no_subcommand: bool = True,
-    ) -> Tuple[Optional[str], Optional["ArgumentParser"]]:
+    def get_subcommand(parser: 'ArgumentParser', cfg: Namespace, prefix: str='',
+        fail_no_subcommand: bool=True) ->Tuple[Optional[str], Optional[
+        'ArgumentParser']]:
         """Returns a single subcommand name and corresponding subparser."""
         subcommands, subparsers = _ActionSubCommands.get_subcommands(
-            parser,
-            cfg,
-            prefix=prefix,
-            fail_no_subcommand=fail_no_subcommand,
+            parser, cfg, prefix=prefix, fail_no_subcommand=fail_no_subcommand
         )
-        return subcommands[0] if subcommands else None, subparsers[0] if subparsers else None
+        if not subcommands or not subparsers:
+            return None, None
+        return subcommands[0], subparsers[0]
 
     @staticmethod
     def handle_subcommands(
