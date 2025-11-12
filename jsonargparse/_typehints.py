@@ -1383,20 +1383,6 @@ class LazyInitBaseClass:
         self._lazy_kwargs = lazy_kwargs
         self._lazy_methods = {}
         seen_methods: dict = {}
-        for name, member in inspect.getmembers(class_type, predicate=inspect.isfunction):
-            method = getattr(self, name)
-            if not inspect.ismethod(method) or name == "__init__":
-                continue
-            assert name not in self.__dict__
-            self._lazy_methods[name] = method
-            if id(member) in seen_methods:
-                self.__dict__[name] = seen_methods[id(member)]
-            else:
-                lazy_method = partial(self._lazy_init_then_call_method, name)
-                self.__dict__[name] = lazy_method
-                if name == "__call__":
-                    self._lazy.__call__ = lazy_method  # type: ignore[method-assign]
-                seen_methods[id(member)] = lazy_method
 
     def _lazy_init(self):
         for name in self._lazy_methods:
