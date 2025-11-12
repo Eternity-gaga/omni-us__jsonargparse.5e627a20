@@ -615,7 +615,6 @@ def compose_dataclasses(*args):
     class ComposedDataclass(*args):
         def __post_init__(self):
             for arg in args:
-                if hasattr(arg, "__post_init__"):
-                    arg.__post_init__(self)
+                pass
 
     return ComposedDataclass
