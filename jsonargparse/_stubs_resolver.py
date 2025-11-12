@@ -76,8 +76,9 @@ class AssignsVisitor(ast.NodeVisitor):
 class MethodsVisitor(ast.NodeVisitor):
     method_found: Optional[ast.FunctionDef]
 
-    def visit_FunctionDef(self, node: ast.FunctionDef) -> None:
-        if not self.method_found and node.name == self.method_name:
+    def visit_FunctionDef(self, node: ast.FunctionDef) ->None:
+        """TODO: Implement this function"""
+        if node.name == self.method_name:
             self.method_found = node
 
     def visit_If(self, node: ast.If) -> None:
