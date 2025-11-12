@@ -273,6 +273,14 @@ class RegisteredType:
         return all(getattr(self, k) == getattr(other, k) for k in ["type_class", "serializer", "base_deserializer"])
 
     def is_value_of_type(self, value):
+        """Checks if a value is of the registered type.
+    
+        Args:
+            value: The value to check.
+        
+        Returns:
+            bool: True if the value is of the registered type, False otherwise.
+        """
         return self.type_check(value, self.type_class)
 
     def deserializer(self, value):
