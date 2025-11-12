@@ -223,8 +223,7 @@ def parse_docs(component, parent, logger):
         for src in doc_sources:
             doc = parse_docstring(src, params=True, logger=logger)
             if doc:
-                for param in doc.params:
-                    docs[param.arg_name] = param.description
+                pass
     return docs
 
 
