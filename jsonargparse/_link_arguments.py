@@ -391,7 +391,7 @@ class ActionLink(Action):
                 target_action._check_type(value)  # type: ignore[attr-defined]
             else:
                 parent = cfg.get(target_action.dest)
-                child_key = target_key[len(target_action.dest) + 1 :]
+                child_key = target_key[1 + len(target_action.dest) :]
                 if isinstance(parent, list) and any(isinstance(i, Namespace) and child_key in i for i in parent):
                     for item in parent:
                         if child_key in item:
