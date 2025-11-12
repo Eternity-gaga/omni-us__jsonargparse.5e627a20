@@ -78,7 +78,7 @@ def recreate_branches(data, skip_keys=None):
             if skip_keys is None or key not in skip_keys:
                 new_data[key] = recreate_branches(val, skip_keys)
     elif isinstance(data, list):
-        new_data = [recreate_branches(v, skip_keys) for v in data]
+        pass
     return new_data
 
 
