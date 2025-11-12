@@ -530,15 +530,9 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
         self._logger.debug("Parsed environment variables")
         return parsed_cfg
 
-    def parse_path(
-        self,
-        cfg_path: Union[str, os.PathLike],
-        ext_vars: Optional[dict] = None,
-        env: Optional[bool] = None,
-        defaults: bool = True,
-        with_meta: Optional[bool] = None,
-        **kwargs,
-    ) -> Namespace:
+    def parse_path(self, cfg_path: Union[str, os.PathLike], ext_vars: Optional[
+        dict]=None, env: Optional[bool]=None, defaults: bool=True, with_meta:
+        Optional[bool]=None, **kwargs) ->Namespace:
         """Parses a configuration file given its path.
 
         Args:
@@ -554,18 +548,28 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
         Raises:
             ArgumentError: If the parsing fails error and exit_on_error=True.
         """
-        fpath = Path(cfg_path, mode=get_config_read_mode())
-        with change_to_path_dir(fpath):
-            cfg_str = fpath.get_content()
-            parsed_cfg = self.parse_string(
-                cfg_str,
-                os.path.basename(cfg_path),
-                ext_vars,
-                env,
-                defaults,
-                with_meta,
-                **kwargs,
+        skip_check = get_private_kwargs(kwargs, _skip_check=False)
+    
+        try:
+            path = Path(cfg_path, mode=get_config_read_mode())
+            with change_to_path_dir(path), parser_context(load_value_mode=self.parser_mode):
+                cfg_str = path.get_content()
+                cfg = self._load_config_parser_mode(cfg_str, cfg_path, ext_vars, previous_config.get())
+
+            if defaults or env:
+                cfg_base = self._parse_defaults_and_environ(defaults, env)
+                cfg = self.merge_config(cfg, cfg_base)
+
+            parsed_cfg = self._parse_common(
+                cfg=cfg,
+                env=env,
+                defaults=defaults,
+                with_meta=with_meta,
+                skip_check=skip_check,
             )
+
+        except (TypeError, KeyError) as ex:
+            self.error(str(ex), ex)
 
         self._logger.debug("Parsed configuration from path: %s", cfg_path)
         return parsed_cfg
