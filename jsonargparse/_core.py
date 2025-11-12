@@ -246,24 +246,35 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
 
     def parse_known_args(self, args=None, namespace=None):
         """Raises NotImplementedError to dissuade its use, since typos in configs would go unnoticed."""
-        caller_mod = inspect.getmodule(inspect.stack()[1][0])
-        caller = None if caller_mod is None else caller_mod.__package__
-        if caller not in {"jsonargparse", "argcomplete"}:
-            raise NotImplementedError(
-                "parse_known_args not implemented to dissuade its use, since typos in configs would go unnoticed."
-            )
-
-        namespace = argcomplete_namespace(caller, self, namespace)
-
-        try:
-            with patch_namespace(), parser_context(
-                parent_parser=self, lenient_check=True
-            ), ActionTypeHint.subclass_arg_context(self):
-                namespace, args = self._parse_known_args(args, namespace)
-        except argparse.ArgumentError as ex:
-            self.error(str(ex), ex)
-
-        return namespace, args
+        if args is None:
+            args = sys.argv[1:]
+        else:
+            args = list(args)
+            if not all(isinstance(a, str) for a in args):
+                self.error(f"All arguments are expected to be strings: {args}")
+    
+        if namespace is None:
+            namespace = Namespace()
+        elif not isinstance(namespace, Namespace):
+            namespace = Namespace(**vars(namespace))
+    
+        # Parse known args and collect unknown ones
+        namespace, unknown_args = super().parse_known_args(args, namespace)
+    
+        # Apply jsonargparse specific processing
+        with parser_context(parent_parser=self):
+            try:
+                # Handle any jsonargparse specific actions
+                for action in filter_default_actions(self._actions):
+                    if isinstance(action, (ActionConfigFile, _ActionSubCommands)):
+                        if action.dest in namespace:
+                            value = namespace[action.dest]
+                            if value is not None:
+                                namespace[action.dest] = self._check_value_key(action, value, action.dest, namespace)
+            except (TypeError, KeyError) as ex:
+                self.error(str(ex), ex)
+    
+        return namespace, unknown_args
 
     def _parse_optional(self, arg_string):
         subclass_arg = ActionTypeHint.parse_argv_item(arg_string)
