@@ -193,10 +193,6 @@ class StubsResolver(tc.Resolver):
         module_path = ".".join(stub_import.source_module)
         module = import_module_or_none(module_path)
         stub_ast: Optional[ast.AST] = None
-        if isinstance(stub_import.info.ast, (ast.Assign, ast.AnnAssign)):
-            stub_ast = stub_import.info.ast.value
-        elif isinstance(stub_import.info.ast, ast.AST):
-            stub_ast = stub_import.info.ast
         if stub_ast:
             self.add_module_aliases(aliases, module_path, module, stub_ast)
         return module_path, stub_import.info.ast
