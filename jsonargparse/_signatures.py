@@ -143,8 +143,6 @@ class SignatureArguments(LoggerProperty):
         unaliased_type = get_unaliased_type(theclass)
         if not inspect.isclass(get_generic_origin(unaliased_type)):
             raise ValueError('Expected "theclass" argument to be a class object.')
-        if not hasattr(unaliased_type, themethod) or not callable(getattr(unaliased_type, themethod)):
-            raise ValueError('Expected "themethod" argument to be a callable member of the class.')
 
         return self._add_signature_arguments(
             theclass,
