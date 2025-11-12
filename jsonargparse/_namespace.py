@@ -211,18 +211,16 @@ class Namespace(argparse.Namespace):
         """Returns False if namespace is empty, otherwise True."""
         return bool(self.__dict__)
 
-    def as_dict(self) -> Dict[str, Any]:
+    def as_dict(self) ->Dict[str, Any]:
         """Converts the nested namespaces into nested dictionaries."""
-        dic = {}
-        for key, val in vars(self).items():
-            if isinstance(val, Namespace):
-                val = val.as_dict()
-            elif isinstance(val, dict) and val != {} and all(isinstance(v, Namespace) for v in val.values()):
-                val = {k: v.as_dict() for k, v in val.items()}
-            elif isinstance(val, list) and val != [] and all(isinstance(v, Namespace) for v in val):
-                val = [v.as_dict() for v in val]
-            dic[del_clash_mark(key)] = val
-        return dic
+        result = {}
+        for key, value in self.items():
+            key = del_clash_mark(key)
+            if isinstance(value, Namespace):
+                result[key] = value.as_dict()
+            else:
+                result[key] = value
+        return result
 
     def as_flat(self) -> argparse.Namespace:
         """Converts the nested namespaces into a single argparse flat namespace."""
