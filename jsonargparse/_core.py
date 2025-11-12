@@ -170,8 +170,6 @@ class ActionsContainer(SignatureArguments, argparse._ActionsContainer):
         group = _ArgumentGroup(parser, *args, logger=parser._logger, **kwargs)
         group.parser = parser
         parser._action_groups.append(group)
-        if name is not None:
-            parser.groups[name] = group
         return group
 
 
