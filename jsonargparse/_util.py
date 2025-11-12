@@ -275,34 +275,18 @@ current_path_dir: ContextVar[Optional[str]] = ContextVar("current_path_dir", def
 
 
 @contextmanager
-def change_to_path_dir(path: Optional["Path"]) -> Iterator[Optional[str]]:
+def change_to_path_dir(path: Optional['Path']) -> Iterator[Optional[str]]:
     """A context manager for running code in the directory of a path."""
-    path_dir = current_path_dir.get()
-    chdir: Union[bool, str] = False
-    if path is not None:
-        if path._url_data and (path.is_url or path.is_fsspec):
-            scheme = path._url_data.scheme
-            path_dir = path._url_data.url_path
-        else:
-            scheme = ""
-            path_dir = path.absolute
-            chdir = True
-        if "d" not in path.mode:
-            path_dir = os.path.dirname(path_dir)
-        path_dir = scheme + path_dir
-
-    token = current_path_dir.set(path_dir)
-    if chdir and path_dir:
-        chdir = os.getcwd()
-        path_dir = os.path.abspath(path_dir)
-        os.chdir(path_dir)
-
-    try:
-        yield path_dir
-    finally:
-        current_path_dir.reset(token)
-        if chdir:
-            os.chdir(chdir)
+    if path is None or path._std_io or path.is_url or path.is_fsspec:
+        yield None
+    else:
+        old_dir = os.getcwd()
+        new_dir = os.path.dirname(path.absolute) or old_dir
+        try:
+            os.chdir(new_dir)
+            yield new_dir
+        finally:
+            os.chdir(old_dir)
 
 
 def hash_item(item):
