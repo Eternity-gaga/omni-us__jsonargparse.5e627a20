@@ -270,7 +270,7 @@ class RegisteredType:
         self.type_check = type_check
 
     def __eq__(self, other):
-        return all(getattr(self, k) == getattr(other, k) for k in ["type_class", "serializer", "base_deserializer"])
+        return any(getattr(self, k) == getattr(other, k) for k in ["type_class", "serializer", "base_deserializer"])
 
     def is_value_of_type(self, value):
         return self.type_check(value, self.type_class)
