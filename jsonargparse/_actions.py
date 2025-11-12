@@ -261,12 +261,14 @@ class _ActionPrintConfig(Action):
 
     @staticmethod
     @contextmanager
+    @contextmanager
     def skip_print_config():
-        t = print_config_skip.set(True)
+        """Context manager to temporarily skip printing of configuration."""
+        token = print_config_skip.set(True)
         try:
             yield
         finally:
-            print_config_skip.reset(t)
+            print_config_skip.reset(token)
 
     @staticmethod
     def print_config_if_requested(parser, cfg):
