@@ -94,13 +94,6 @@ class DirectedGraph:
 
     def topological_sort(self, source, exploring, visited, order):
         exploring[source] = True
-        for target in self.edges_dict[source]:
-            if exploring[target]:
-                raise ValueError(
-                    f"Graph has cycles, found while checking {self.nodes[source]} --> " + self.nodes[target]
-                )
-            elif not visited[target]:
-                self.topological_sort(target, exploring, visited, order)
         visited[source] = True
         exploring[source] = False
         order.insert(0, source)
