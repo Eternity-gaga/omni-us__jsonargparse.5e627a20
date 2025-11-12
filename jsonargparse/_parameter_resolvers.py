@@ -339,22 +339,31 @@ def add_stub_types(stubs: Optional[Dict[str, Any]], params: ParamList, component
 ast_literals = {ast.dump(ast.parse(v, mode="eval").body): partial(ast.literal_eval, v) for v in ["{}", "[]"]}
 
 
-def is_param_subclass_instance_default(param: ParamData) -> bool:
-    if is_dataclass_like(type(param.default)):
+def is_param_subclass_instance_default(param: ParamData) ->bool:
+    """Check if a parameter's default value is an instance of a subclass of the parameter's annotation type."""
+    if param.annotation is inspect._empty or param.default is inspect._empty:
         return False
-    from ._typehints import ActionTypeHint, get_optional_arg, get_subclass_types
-
-    annotation = get_optional_arg(param.annotation)
-    class_types = get_subclass_types(annotation)
-    return bool(
-        (class_types and isinstance(param.default, class_types))
-        or (
-            is_lambda(param.default)
-            and ActionTypeHint.is_callable_typehint(annotation, all_subtypes=False)
-            and getattr(annotation, "__args__", None)
-            and ActionTypeHint.is_subclass_typehint(annotation.__args__[-1], all_subtypes=False)
-        )
-    )
+    
+    annotation = param.annotation
+    default = param.default
+    
+    # Handle Union types
+    if getattr(annotation, "__origin__", None) is Union:
+        types = annotation.__args__
+    else:
+        types = (annotation,)
+    
+    # Check if any of the types is a class and default is an instance of a subclass
+    for type_ in types:
+        if inspect.isclass(type_):
+            try:
+                if isinstance(default, type_) or (
+                    inspect.isclass(default) and issubclass(default, type_)
+                ):
+                    return True
+            except TypeError:
+                continue
+    return False
 
 
 def split_args_and_kwargs(params: ParamList) -> Tuple[ParamList, ParamList]:
