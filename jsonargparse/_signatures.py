@@ -514,8 +514,6 @@ class SignatureArguments(LoggerProperty):
             raise ValueError(f"Expected 'baseclass' argument to be a class or a tuple of classes: {baseclass}")
 
         doc_group = None
-        if len(baseclass) == 1:  # type: ignore[arg-type]
-            doc_group = get_doc_short_description(baseclass[0], logger=self.logger)
         group = self._create_group_if_requested(
             baseclass,
             nested_key,
