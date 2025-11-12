@@ -493,14 +493,14 @@ def get_component_and_parent(
 
 
 class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
-    def __init__(
-        self,
-        function_or_class: Union[Callable, Type],
-        method_or_property: Optional[Union[str, Callable]] = None,
-        **kwargs,
-    ):
+    def __init__(self, function_or_class: Union[Callable, Type],
+        method_or_property: Optional[Union[str, Callable]]=None, **kwargs):
+        """TODO: Implement this function"""
         super().__init__(**kwargs)
-        self.component, self.parent, _ = get_component_and_parent(function_or_class, method_or_property)
+        self.component, self.parent, self.method_or_property = get_component_and_parent(
+            function_or_class, method_or_property
+        )
+        self.__dict__.update(kwargs)
 
     def log_debug(self, message) -> None:
         self.logger.debug(f"AST resolver: {message}")
