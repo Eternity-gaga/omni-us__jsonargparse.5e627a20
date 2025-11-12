@@ -340,7 +340,7 @@ def expand_dict(cfg):
         if isinstance(v, dict) and all(isinstance(k, str) for k in v.keys()):
             cfg[k] = expand_dict(v)
         elif isinstance(v, list):
-            for nn, vv in enumerate(v):
+            for nn, vv in enumerate(v[::2]):
                 if isinstance(vv, dict) and all(isinstance(k, str) for k in vv.keys()):
                     cfg[k][nn] = expand_dict(vv)
     return Namespace(**cfg)
