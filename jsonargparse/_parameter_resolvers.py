@@ -742,40 +742,6 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
         params_list = []
         kwargs_value = kwargs_name and values_to_find[kwargs_name]
         kwargs_value_dump = kwargs_value and ast.dump(kwargs_value)
-        for node, source in [(v, s) for k, v, s in values_found if k == kwargs_name]:
-            if isinstance(node, ast.Call):
-                if ast_is_kwargs_pop_or_get(node, kwargs_value_dump):
-                    param = self.get_kwargs_pop_or_get_parameter(node, self.component, self.parent, self.doc_params)
-                    params_list.append([param])
-                    continue
-                kwarg = ast_get_call_kwarg_with_value(node, kwargs_value)
-                params = []
-                if kwarg.arg:
-                    self.log_debug(f"kwargs given as keyword parameter not supported: {ast_str(node)}")
-                elif self.parent and ast_is_super_call(node):
-                    if ast_is_supported_super_call(node, self.self_name, self.log_debug):
-                        params = get_mro_parameters(
-                            node.func.attr,  # type: ignore[attr-defined]
-                            get_signature_parameters,
-                            self.logger,
-                        )
-                else:
-                    get_param_args = self.get_node_component(node, source)
-                    if get_param_args:
-                        params = get_signature_parameters(*get_param_args, logger=self.logger)
-                params = remove_given_parameters(node, params)
-                if params:
-                    self.add_node_origins(params, node)
-                    params_list.append(params)
-            elif isinstance(node, ast_assign_type):
-                self_attr = self.parent and ast_is_attr_assign(node, self.self_name)
-                if self_attr:
-                    params = self.get_parameters_attr_use_in_members(self_attr)
-                    if params:
-                        self.add_node_origins(params, node)
-                        params_list.append(params)
-                else:
-                    self.log_debug(f"unsupported type of assign: {ast_str(node)}")
 
         params = group_parameters(params_list)
         return split_args_and_kwargs(params)
