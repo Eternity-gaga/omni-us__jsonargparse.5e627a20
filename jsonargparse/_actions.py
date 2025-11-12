@@ -314,16 +314,31 @@ class _ActionConfigLoad(Action):
         return None
 
     def _load_config(self, value, parser):
+        """Loads a configuration value which can be either a direct value or a configuration file.
+
+        Args:
+            value: The configuration value to load, which could be a direct value or file path.
+            parser: The parser to use for parsing configuration files.
+
+        Returns:
+            The loaded configuration value.
+        """
         try:
-            cfg, cfg_path = parse_value_or_config(value)
-            if not isinstance(cfg, dict):
-                raise TypeError(f'Parser key "{self.dest}": Unable to load config "{value}"')
-            with change_to_path_dir(cfg_path):
-                cfg = parser._apply_actions(cfg, parent_key=self.dest)
-            return cfg
-        except (TypeError,) + get_loader_exceptions() as ex:
-            str_ex = indent_text(f"- {ex}")
-            raise TypeError(f'Parser key "{self.dest}":\nUnable to load config {value!r}\n{str_ex}') from ex
+            # First try to parse as a path
+            cfg_path = Path(value, mode=get_config_read_mode())
+            loaded_value = parser.parse_path(cfg_path, _skip_check=True)
+        except (TypeError, ValueError):
+            # If not a path, try to parse as a direct value
+            try:
+                loaded_value = parse_value_or_config(value, parser)
+            except (TypeError,) + get_loader_exceptions() as ex:
+                raise TypeError(f'Parser key "{self.dest}": {ex}') from ex
+    
+        # Instantiate classes if basetype is specified
+        if self.basetype is not None and isinstance(loaded_value, dict):
+            loaded_value = self.instantiate_classes(loaded_value)
+    
+        return loaded_value
 
     def check_type(self, value, parser):
         return self._load_config(value, parser)
