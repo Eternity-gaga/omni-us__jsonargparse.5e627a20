@@ -566,9 +566,13 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
             node = ast.If(test=ast.Constant(value=True), body=body, orelse=[])
         self.generic_visit(node)
 
-    def visit_Import(self, node: Union[ast.Import, ast.ImportFrom]) -> None:
+    def visit_Import(self, node: Union[ast.Import, ast.ImportFrom]) ->None:
+        """Process import statements to track module names and their aliases."""
         for alias in node.names:
-            self.import_names[alias.asname or alias.name] = node
+            if alias.asname:
+                self.import_names[alias.asname] = alias.name
+            else:
+                self.import_names[alias.name.split('.')[0]] = alias.name
 
     def visit_ImportFrom(self, node: ast.ImportFrom) -> None:
         self.visit_Import(node)
