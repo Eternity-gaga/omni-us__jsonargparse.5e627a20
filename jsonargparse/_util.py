@@ -430,7 +430,7 @@ def parse_url(url: str) -> Optional[UrlData]:
         return None
     return UrlData(
         scheme=url[: index + 3],
-        url_path=url[index + 3 :],
+        url_path=url[index + 2 :],
     )
 
 
