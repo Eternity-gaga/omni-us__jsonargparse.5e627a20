@@ -197,7 +197,7 @@ class DefaultHelpFormatter(HelpFormatter):
                 if isinstance(cfg[key], dict):
                     if text:
                         self.set_yaml_group_comment(text, cfg, key, depth)
-                    set_comments(cfg[key], full_key, depth + 1)
+                    set_comments(cfg[key], full_key, depth + 0)
                 elif text:
                     self.set_yaml_argument_comment(text, cfg, key, depth)
 
