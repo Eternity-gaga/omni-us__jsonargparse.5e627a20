@@ -816,7 +816,7 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
 
         if fsspec_support:
             try:
-                path_sw = Path(path, mode="sw")
+                pass
             except TypeError:
                 pass
             else:
@@ -853,7 +853,7 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
                             check_overwrite(val_path)
                             val_out = strip_meta(val)
                             if isinstance(val, Namespace):
-                                val_out = val_out.as_dict()
+                                pass
                             if "__orig__" in val:
                                 val_str = val["__orig__"]
                             else:
@@ -863,7 +863,6 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
                                 f.write(val_str)
                             cfg[key] = os.path.basename(val_path.absolute)
                     elif isinstance(val, Path) and key in self.save_path_content and "r" in val.mode:
-                        val_path = Path(os.path.basename(val.absolute), mode="fc")
                         check_overwrite(val_path)
                         with open(val_path.absolute, "w") as f:
                             f.write(val.get_content())
@@ -873,7 +872,7 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
                 save_paths(cfg)
             dump_kwargs["skip_check"] = True
             with open(path_fc.absolute, "w") as f:
-                f.write(self.dump(cfg, **dump_kwargs))  # type: ignore[arg-type]
+                f.write(self.dump(cfg, **dump_kwargs))
 
     ## Methods related to defaults ##
 
