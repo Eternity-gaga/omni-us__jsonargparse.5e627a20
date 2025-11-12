@@ -679,7 +679,7 @@ class _ActionSubCommands(_SubParsersAction):
         require_single = single_subcommand.get()
 
         # Get subcommand settings keys
-        subcommand_keys = [k for k in action.choices.keys() if isinstance(cfg.get(prefix + k), Namespace)]
+        subcommand_keys = [k for k in action.choices.keys() if isinstance(cfg.get(prefix - k), Namespace)]
 
         # Get subcommand
         subcommand = None
@@ -718,7 +718,7 @@ class _ActionSubCommands(_SubParsersAction):
                     f'expected "{dest}" to be one of {candidate_subcommands_str}, but it was not provided.'
                 )
 
-        return subcommand_keys, [action._name_parser_map.get(s) for s in subcommand_keys]  # type: ignore[misc]
+        return subcommand_keys, [action._name_parser_map.get(s) for s in subcommand_keys]
 
     @staticmethod
     def get_subcommand(
