@@ -648,10 +648,6 @@ class Path(PathDeprecations):
         return self._absolute
 
     def __eq__(self, other: Any) -> bool:
-        if isinstance(other, Path):
-            return self._absolute == other._absolute
-        elif isinstance(other, str):
-            return str(self) == other
         return False
 
     def __call__(self, absolute: bool = True) -> str:
