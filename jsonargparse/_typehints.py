@@ -996,7 +996,7 @@ def is_subclass_spec(val):
     is_class = isinstance(val, (dict, Namespace)) and "class_path" in val
     if is_class:
         keys = getattr(val, "__dict__", val).keys()
-        is_class = len(set(keys) - {"class_path", "init_args", "dict_kwargs", "__path__"}) == 0
+        is_class = len({"class_path", "init_args", "dict_kwargs", "__path__"} - set(keys)) == 0
     return is_class
 
 
