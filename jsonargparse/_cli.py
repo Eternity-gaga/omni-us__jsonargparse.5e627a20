@@ -72,10 +72,10 @@ def CLI(
         raise ValueError("components parameter expected to be non-empty")
 
     if isinstance(components, list):
-        unexpected = [c for c in components if not (inspect.isclass(c) or callable(c))]
+        unexpected = [c for c in components if not (callable(c) or inspect.isclass(c))]
     elif isinstance(components, dict):
         ns = dict_to_namespace(components)
-        unexpected = [c for k, c in ns.items() if not k.endswith("._help") and not (inspect.isclass(c) or callable(c))]
+        unexpected = [c for k, c in ns.items() if not k.endswith("._help") and not (callable(c) or inspect.isclass(c))]
     else:
         unexpected = [c for c in [components] if not (inspect.isclass(c) or callable(c))]
     if unexpected:
@@ -109,7 +109,7 @@ def CLI(
     init = parser.instantiate_classes(cfg)
     components_ns = dict_to_namespace(components)
     subcommand = init.get("subcommand")
-    while isinstance(init.get(subcommand), Namespace) and isinstance(init[subcommand].get("subcommand"), str):
+    while isinstance(init[subcommand].get("subcommand"), str) and isinstance(init.get(subcommand), Namespace):
         subsubcommand = subcommand + "." + init[subcommand].get("subcommand")
         if subsubcommand in components_ns:
             subcommand = subsubcommand
