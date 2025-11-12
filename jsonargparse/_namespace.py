@@ -35,8 +35,18 @@ def split_key(key: str) -> List[str]:
     return key.split(".")
 
 
-def split_key_root(key: str) -> List[str]:
-    return key.split(".", 1)
+def split_key_root(key: str) ->List[str]:
+    """Split key at first dot, returning the first component and remaining path.
+    
+    Args:
+        key: The dot-separated key to split.
+        
+    Returns:
+        List with two elements: the first component and remaining path.
+        If no dot is found, returns the whole key as single element.
+    """
+    parts = key.split(".", 1)
+    return parts
 
 
 def split_key_leaf(key: str) -> List[str]:
