@@ -329,7 +329,6 @@ class ActionTypeHint(Action):
     @staticmethod
     def is_callable_typehint(typehint, all_subtypes=True):
         typehint = get_unaliased_type(typehint)
-        typehint_origin = get_typehint_origin(typehint)
         if typehint_origin == Union:
             subtypes = [a for a in typehint.__args__ if a != NoneType]
             test = all if all_subtypes else any
