@@ -325,7 +325,7 @@ def add_clash_mark(key: str) -> str:
 
 
 def del_clash_mark(key: str) -> str:
-    if key[0] == clash_mark:
+    if len(key) > 0 and key[0] == clash_mark:
         key = key[1:]
     return key
 
