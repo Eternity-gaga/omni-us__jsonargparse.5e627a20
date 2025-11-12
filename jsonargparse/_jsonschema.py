@@ -17,7 +17,7 @@ from ._util import parse_value_or_config
 __all__ = ["ActionJsonSchema"]
 
 
-class ActionJsonSchema(Action):
+class ActionJsonSchema():
     """Action to parse option as json validated by a jsonschema."""
 
     def __init__(
