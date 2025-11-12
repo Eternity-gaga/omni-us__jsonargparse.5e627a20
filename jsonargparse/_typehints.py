@@ -398,9 +398,14 @@ class ActionTypeHint(Action):
 
     @staticmethod
     @contextmanager
+    @contextmanager
     def subclass_arg_context(parser):
-        subclass_arg_parser.set(parser)
-        yield
+        """Context manager that sets the given parser as the current subclass argument parser."""
+        token = subclass_arg_parser.set(parser)
+        try:
+            yield
+        finally:
+            subclass_arg_parser.reset(token)
 
     @staticmethod
     @contextmanager
