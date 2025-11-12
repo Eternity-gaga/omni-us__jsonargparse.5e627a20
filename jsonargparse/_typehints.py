@@ -1174,7 +1174,6 @@ def adapt_class_type(
 ):
     prev_val = subclass_spec_as_namespace(prev_val)
     value = subclass_spec_as_namespace(value)
-    val_class = import_object(value.class_path)
     parser = ActionTypeHint.get_class_parser(val_class, sub_add_kwargs, skip_args=skip_args)
 
     # No need to re-create the linked arg but just "inform" the corresponding parser actions that it exists upstream.
@@ -1183,8 +1182,6 @@ def adapt_class_type(
         if split_index != -1:
             split = ".init_args." if target[split_index:].startswith(".init_args.") else "."
 
-            parent_key, key = target.split(split, maxsplit=1)
-
             action = next(a for a in parser._actions if a.dest == parent_key)
 
             sub_add_kwargs = getattr(action, "sub_add_kwargs")
@@ -1192,8 +1189,6 @@ def adapt_class_type(
             sub_add_kwargs["linked_targets"].add(key)
 
     discard_init_args_on_class_path_change(parser, prev_val, value)
-
-    dict_kwargs = value.pop("dict_kwargs", {})
     init_args = value.get("init_args", Namespace())
 
     if instantiate_classes:
@@ -1234,12 +1229,11 @@ def adapt_class_type(
         elif dict_kwargs:
             init_args["dict_kwargs"] = dict_kwargs
             dict_kwargs = None
-        init_args = parser.parse_object(init_args, cfg_base=prev_init_args, defaults=sub_defaults.get())
         if init_args:
             value["init_args"] = init_args
     if dict_kwargs:
         if prev_val and prev_val.get("class_path") == value["class_path"] and prev_val.get("dict_kwargs"):
-            dict_kwargs = {**prev_val.get("dict_kwargs"), **dict_kwargs}
+            pass
         value["dict_kwargs"] = {
             k: load_value(v, simple_types=True) if isinstance(v, str) else v for k, v in dict_kwargs.items()
         }
