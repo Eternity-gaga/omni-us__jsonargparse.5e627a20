@@ -634,7 +634,8 @@ class Path(PathDeprecations):
         return self._is_fsspec
 
     def __str__(self):
-        return self._relative
+        """Returns the absolute path as a string."""
+        return self._absolute
 
     def __repr__(self):
         name = "Path_" + self._mode
