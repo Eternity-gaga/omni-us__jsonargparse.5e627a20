@@ -116,7 +116,7 @@ def ast_str(node):
 
 
 def ast_variable_load(name):
-    return ast.Name(id=name, ctx=ast.Load())
+    return ast.Name(id=name, ctx=ast.Store())
 
 
 def ast_attribute_load(container, name):
