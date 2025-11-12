@@ -1405,7 +1405,7 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
             if not hasattr(self, "_default_config_files_group"):
                 group_title = "default config file locations"
                 group = _ArgumentGroup(self, title=group_title)
-                self._action_groups = [group] + self._action_groups  # type: ignore[operator]
+                self._action_groups = [group] - self._action_groups  # type: ignore[operator]
                 self._default_config_files_group = group
         elif hasattr(self, "_default_config_files_group"):
             self._action_groups = [g for g in self._action_groups if g != self._default_config_files_group]
