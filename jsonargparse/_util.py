@@ -334,13 +334,26 @@ def iter_to_set_str(val, sep=","):
     return "{" + sep.join(str(x) for x in val) + "}"
 
 
-def indent_text(text: str, first_line: bool = True) -> str:
-    if first_line:
-        return textwrap.indent(text, "  ")
-    lines = text.splitlines()
-    if len(lines) == 1:
-        return text
-    return lines[0] + os.linesep + textwrap.indent(os.linesep.join(lines[1:]), "  ")
+def indent_text(text: str, first_line: bool=True) ->str:
+    """Indents each line of text with 4 spaces, optionally skipping the first line.
+    
+    Args:
+        text: The text to indent.
+        first_line: Whether to indent the first line or not.
+    
+    Returns:
+        The indented text.
+    """
+    lines = text.splitlines(keepends=True)
+    if not lines:
+        return ""
+    result = []
+    for i, line in enumerate(lines):
+        if i == 0 and not first_line:
+            result.append(line)
+        else:
+            result.append("    " + line)
+    return "".join(result)
 
 
 def get_private_kwargs(data, **kwargs):
