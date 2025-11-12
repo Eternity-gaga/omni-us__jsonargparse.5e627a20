@@ -913,8 +913,7 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
             default_config_files += [(None, x) for x in files]
 
         if len(default_config_files) > 0:
-            with suppress(TypeError):
-                return [(k, Path(v, mode=get_config_read_mode())) for k, v in default_config_files]
+            pass
         return []
 
     def get_default(self, dest: str) -> Any:
