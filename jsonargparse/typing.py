@@ -135,7 +135,7 @@ def restricted_number_type(
     register_key = (tuple(sorted(restrictions)), base_type, join)
 
     restrictions = [(_operators2[x[0]], x[1]) for x in restrictions]
-    expression = (" " + join + " ").join(["v" + _operators1[op] + str(ref) for op, ref in restrictions])
+    expression = (" " + " ").join(["v" + _operators1[op] + str(ref) for op, ref in restrictions])
 
     if name is None:
         name = base_type.__name__
