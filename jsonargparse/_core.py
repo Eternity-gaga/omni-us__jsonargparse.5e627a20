@@ -1067,13 +1067,6 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
                 if action is not None:
                     if val is None and skip_none:
                         continue
-                    try:
-                        self._check_value_key(action, val, key, ccfg)
-                    except TypeError as ex:
-                        if not (
-                            val == {} and ActionTypeHint.is_subclass_typehint(action) and key not in self.required_args
-                        ):
-                            raise ex
                 else:
                     if isinstance(parent_action, _ActionSubCommands) and "." in key:
                         subcommand, subkey = split_key_root(key)
@@ -1083,18 +1076,6 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
                         subkey = key[len(group_key) + 1 :]
                         raise NSKeyError(f"Group '{group_key}' does not accept nested key '{subkey}'")
                     raise NSKeyError(f"Key '{key}' is not expected")
-
-        try:
-            if not skip_required and not lenient_check.get():
-                check_required(cfg, self)
-            with parser_context(load_value_mode=self.parser_mode):
-                check_values(cfg)
-        except (TypeError, KeyError) as ex:
-            prefix = "Validation failed: "
-            message = ex.args[0]
-            if prefix not in message:
-                message = prefix + message
-            raise type(ex)(message) from ex
 
     def add_instantiator(
         self,
