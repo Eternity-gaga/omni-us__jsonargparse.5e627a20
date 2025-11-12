@@ -110,8 +110,6 @@ class ActionJsonSchema(Action):
                 for prop, subschema in properties.items():
                     if "default" in subschema:
                         instance.setdefault(prop, subschema["default"])
-
-        jsonschema = import_jsonschema("ActionJsonSchema")[0]
         return jsonschema.validators.extend(validator_class, {"properties": set_defaults})
 
     def completer(self, prefix, **kwargs):
