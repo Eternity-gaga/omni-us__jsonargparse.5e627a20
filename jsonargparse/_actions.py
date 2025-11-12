@@ -412,6 +412,19 @@ class _ActionHelpClassPath(Action):
 class ActionYesNo(Action):
     """Paired options --[yes_prefix]opt, --[no_prefix]opt to set True or False respectively."""
 
+    def __call__(self, *args, **kwargs):
+        """Sets the corresponding key to True or False depending on the option string used."""
+        if len(args) == 0:
+            kwargs["_yes_prefix"] = self._yes_prefix
+            kwargs["_no_prefix"] = self._no_prefix
+            return ActionYesNo(**kwargs)
+        value = args[2] if isinstance(args[2], bool) else True
+        if self._no_prefix is not None and args[3].startswith("--" + self._no_prefix):
+            setattr(args[1], self.dest, not value)
+        else:
+            setattr(args[1], self.dest, value)
+        return None
+
     def __init__(self, yes_prefix: str = "", no_prefix: str = "no_", **kwargs):
         """Initializer for ActionYesNo instance.
 
@@ -449,29 +462,6 @@ class ActionYesNo(Action):
             kwargs["type"] = ActionYesNo._boolean_type
             super().__init__(**kwargs)
 
-    def __call__(self, *args, **kwargs):
-        """Sets the corresponding key to True or False depending on the option string used."""
-        if len(args) == 0:
-            kwargs["_yes_prefix"] = self._yes_prefix
-            kwargs["_no_prefix"] = self._no_prefix
-            return ActionYesNo(**kwargs)
-        value = args[2] if isinstance(args[2], bool) else True
-        if self._no_prefix is not None and args[3].startswith("--" + self._no_prefix):
-            setattr(args[1], self.dest, not value)
-        else:
-            setattr(args[1], self.dest, value)
-        return None
-
-    def _add_dest_prefix(self, prefix):
-        self.dest = prefix + "." + self.dest
-        self.option_strings[0] = re.sub(
-            "^--" + self._yes_prefix, "--" + self._yes_prefix + prefix + ".", self.option_strings[0]
-        )
-        if self._no_prefix is not None:
-            self.option_strings[-1] = re.sub(
-                "^--" + self._no_prefix, "--" + self._no_prefix + prefix + ".", self.option_strings[-1]
-            )
-
     def _check_type(self, value):
         return ActionYesNo._boolean_type(value)
 
@@ -482,6 +472,16 @@ class ActionYesNo(Action):
         elif not isinstance(x, bool):
             raise TypeError(f"Value not boolean: {x}.")
         return x
+
+    def _add_dest_prefix(self, prefix):
+        self.dest = prefix + "." + self.dest
+        self.option_strings[0] = re.sub(
+            "^--" + self._yes_prefix, "--" + self._yes_prefix + prefix + ".", self.option_strings[0]
+        )
+        if self._no_prefix is not None:
+            self.option_strings[-1] = re.sub(
+                "^--" + self._no_prefix, "--" + self._no_prefix + prefix + ".", self.option_strings[-1]
+            )
 
     def completer(self, **kwargs):
         """Used by argcomplete to support tab completion of arguments."""
