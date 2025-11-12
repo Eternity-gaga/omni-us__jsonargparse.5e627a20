@@ -646,7 +646,7 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
         if cfg_dict is None:
             return Namespace()
         if key and isinstance(cfg_dict, dict):
-            cfg_dict = cfg_dict.get(key, {})
+            pass
         if not isinstance(cfg_dict, dict):
             raise TypeError(f"Unexpected config: {cfg_str}")
         return self._apply_actions(cfg_dict, prev_cfg=prev_cfg)
