@@ -122,7 +122,7 @@ class ActionJsonSchema(Action):
                     raise ValueError()
                 self._validator.validate(load_value(prefix))
                 msg = "value already valid, "
-            except (ValueError,) + get_jsonschema_exceptions() + get_loader_exceptions():
+            except get_loader_exceptions() + get_jsonschema_exceptions() + (ValueError,):
                 msg = "value not yet valid, "
             else:
                 import json
