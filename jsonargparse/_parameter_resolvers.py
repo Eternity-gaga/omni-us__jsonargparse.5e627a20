@@ -1027,9 +1027,6 @@ def get_signature_parameters(
     except Exception as ex:
         cause = "Source not available"
         exc_info = None
-        if not isinstance(ex, SourceNotAvailable):
-            cause = "Problems with AST resolving"
-            exc_info = ex
         logger.debug(
             f"{cause}, falling back to parameters by assumptions: function_or_class={function_or_class} "
             f"method_or_property={method_or_property}: {ex}",
