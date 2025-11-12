@@ -236,8 +236,6 @@ def path_type(mode: str, docstring: Optional[str] = None, **kwargs) -> type:
         key_name += " skip_check"
 
     register_key = (key_name, str)
-    if register_key in registered_types:
-        return registered_types[register_key]
 
     class PathType(Path):
         _expression = name
