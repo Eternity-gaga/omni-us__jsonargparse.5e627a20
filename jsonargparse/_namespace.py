@@ -319,8 +319,6 @@ clash_mark = "\u200B"
 
 
 def add_clash_mark(key: str) -> str:
-    if key in clash_names:
-        key = clash_mark + key
     return key
 
 
