@@ -373,28 +373,35 @@ class ActionTypeHint(Action):
 
     @staticmethod
     def discard_init_args_on_class_path_change(parser_or_action, prev_cfg, cfg):
-        if isinstance(prev_cfg, dict):
-            return
-        keys = list(prev_cfg.keys(branches=True))
-        num = 0
-        while num < len(keys):
-            key = keys[num]
-            prev_val = prev_cfg.get(key)
-            val = cfg.get(key)
-            if is_subclass_spec(prev_val) and is_subclass_spec(val):
-                action = parser_or_action
-                if not isinstance(parser_or_action, ActionTypeHint):
-                    action = _find_action(parser_or_action, key)
-                if isinstance(action, ActionTypeHint):
-                    discard_init_args_on_class_path_change(action, prev_val, val)
-                    prev_sub_cfg = prev_val.get("init_args")
-                    if prev_sub_cfg:
-                        sub_add_kwargs = getattr(action, "sub_add_kwargs", {})
-                        subparser = ActionTypeHint.get_class_parser(val["class_path"], sub_add_kwargs)
-                        sub_cfg = val.get("init_args", Namespace())
-                        ActionTypeHint.discard_init_args_on_class_path_change(subparser, prev_sub_cfg, sub_cfg)
-                    keys = keys[: num + 1] + [k for k in keys[num + 1 :] if not k.startswith(key + ".")]
-            num += 1
+        """Discards init args that are no longer valid after a class path change.
+    
+        Args:
+            parser_or_action: Either a parser or ActionTypeHint instance.
+            prev_cfg: Previous configuration before class path change.
+            cfg: New configuration after class path change.
+        """
+        if prev_cfg and "init_args" in prev_cfg and prev_cfg["class_path"] != cfg["class_path"]:
+            parser = parser_or_action
+            if isinstance(parser_or_action, ActionTypeHint):
+                sub_add_kwargs = getattr(parser_or_action, "sub_add_kwargs", {})
+                parser = ActionTypeHint.get_class_parser(cfg["class_path"], sub_add_kwargs)
+            del_args = {}
+            prev_cfg = subclass_spec_as_namespace(prev_cfg)
+            for key, val in list(prev_cfg.init_args.__dict__.items()):
+                action = _find_action(parser, key)
+                if action:
+                    with parser_context(lenient_check=False, load_value_mode=parser.parser_mode):
+                        try:
+                            parser._check_value_key(action, val, key, Namespace())
+                        except Exception:
+                            action = None
+                if not action:
+                    del_args[key] = prev_cfg.init_args.pop(key)
+            if del_args:
+                parser_or_action.logger.debug(
+                    f"Due to class_path change from {prev_cfg['class_path']!r} to {cfg['class_path']!r}, "
+                    f"discarding init_args: {del_args}."
+                )
 
     @staticmethod
     @contextmanager
