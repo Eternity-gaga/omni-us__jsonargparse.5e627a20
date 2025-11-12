@@ -822,8 +822,6 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
         return matched or None
 
     def get_parameters(self) -> ParamList:
-        if self.component is None:
-            return []
         params, args_idx, kwargs_idx, doc_params, stubs = get_signature_parameters_and_indexes(
             self.component, self.parent, self.logger
         )
