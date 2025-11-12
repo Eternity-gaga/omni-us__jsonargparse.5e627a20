@@ -98,11 +98,31 @@ class ActionsContainer(SignatureArguments, argparse._ActionsContainer):
 
     _action_groups: Sequence["_ArgumentGroup"]  # type: ignore[assignment]
 
-    def __init__(self, *args, **kwargs) -> None:
-        super().__init__(*args, **kwargs)
-        self.register("type", None, identity)
-        self.register("action", "parsers", _ActionSubCommands)
-        self.register("action", "config", ActionConfigFile)
+    def add_argument_group(self, *args, name: Optional[str] = None, **kwargs) -> "_ArgumentGroup":
+        """Adds a group to the parser.
+
+        All the arguments from `argparse.ArgumentParser.add_argument_group
+        <https://docs.python.org/3/library/argparse.html#argparse.ArgumentParser.add_argument_group>`_
+        are supported. Additionally it accepts:
+
+        Args:
+            name: Name of the group. If set, the group object will be included in the parser.groups dict.
+
+        Returns:
+            The group object.
+
+        Raises:
+            ValueError: If group with the same name already exists.
+        """
+        parser = self.parser if hasattr(self, "parser") else self
+        if name is not None and name in parser.groups:
+            raise ValueError(f"Group with name {name} already exists.")
+        group = _ArgumentGroup(parser, *args, logger=parser._logger, **kwargs)
+        group.parser = parser
+        parser._action_groups.append(group)
+        if name is not None:
+            parser.groups[name] = group
+        return group
 
     def add_argument(self, *args, enable_path: bool = False, **kwargs):
         """Adds an argument to the parser or argument group.
@@ -148,31 +168,11 @@ class ActionsContainer(SignatureArguments, argparse._ActionsContainer):
             action.required = False
         return action
 
-    def add_argument_group(self, *args, name: Optional[str] = None, **kwargs) -> "_ArgumentGroup":
-        """Adds a group to the parser.
-
-        All the arguments from `argparse.ArgumentParser.add_argument_group
-        <https://docs.python.org/3/library/argparse.html#argparse.ArgumentParser.add_argument_group>`_
-        are supported. Additionally it accepts:
-
-        Args:
-            name: Name of the group. If set, the group object will be included in the parser.groups dict.
-
-        Returns:
-            The group object.
-
-        Raises:
-            ValueError: If group with the same name already exists.
-        """
-        parser = self.parser if hasattr(self, "parser") else self
-        if name is not None and name in parser.groups:
-            raise ValueError(f"Group with name {name} already exists.")
-        group = _ArgumentGroup(parser, *args, logger=parser._logger, **kwargs)
-        group.parser = parser
-        parser._action_groups.append(group)
-        if name is not None:
-            parser.groups[name] = group
-        return group
+    def __init__(self, *args, **kwargs) -> None:
+        super().__init__(*args, **kwargs)
+        self.register("type", None, identity)
+        self.register("action", "parsers", _ActionSubCommands)
+        self.register("action", "config", ActionConfigFile)
 
 
 class _ArgumentGroup(ActionsContainer, argparse._ArgumentGroup):
