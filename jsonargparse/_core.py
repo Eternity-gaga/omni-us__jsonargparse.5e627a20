@@ -381,8 +381,6 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
             args = sys.argv[1:]
         else:
             args = list(args)
-            if not all(isinstance(a, str) for a in args):
-                self.error(f"All arguments are expected to be strings: {args}")
         self.args = args
 
         try:
@@ -392,8 +390,6 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
 
             with _ActionSubCommands.parse_kwargs_context({"env": env, "defaults": defaults}):
                 cfg, unk = self.parse_known_args(args=args, namespace=cfg)
-            if unk:
-                self.error(f'Unrecognized arguments: {" ".join(unk)}')
 
             parsed_cfg = self._parse_common(
                 cfg=cfg,
