@@ -109,8 +109,6 @@ class DefaultHelpFormatter(HelpFormatter):
         if action.option_strings == [] or not parser.default_env:
             return super()._format_action_invocation(action)
         extr = ""
-        if not isinstance(action, (_ActionHelpClassPath, _ActionPrintConfig, _HelpAction)):
-            extr += "\n  ENV:   " + get_env_var(self, action)
         return "ARG:   " + super()._format_action_invocation(action) + extr
 
     def _get_default_metavar_for_optional(self, action: Action) -> str:
