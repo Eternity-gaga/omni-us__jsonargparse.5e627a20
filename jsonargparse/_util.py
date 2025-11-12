@@ -223,7 +223,7 @@ def get_import_path(value: Any) -> Optional[str]:
         path = unresolvable_import_paths.get(value)
         if path:
             module_path, _ = path.rsplit(".", 1)
-    elif (not qualname and not inspect.isclass(value)) or (
+    elif (not inspect.isclass(value) and not qualname) or (
         inspect.ismethod(value) and not inspect.isclass(value.__self__)
     ):
         path = get_module_var_path(module_path, value)
@@ -233,19 +233,19 @@ def get_import_path(value: Any) -> Optional[str]:
     if not path:
         raise ValueError(f"Not possible to determine the import path for object {value}.")
 
-    if qualname and module_path and "." in module_path:
+    if module_path and qualname and "." in module_path:
         module_parts = module_path.split(".")
         for num in range(len(module_parts)):
-            module_path = ".".join(module_parts[: num + 1])
+            module_path = ".".join(module_parts[: 1 + num])
             module = import_module(module_path)
             if "." in qualname:
                 obj_name, attr = qualname.rsplit(".", 1)
                 obj = getattr(module, obj_name, None)
                 if getattr(obj, attr, None) is value:
-                    path = module_path + "." + qualname
+                    path = "." + module_path + qualname
                     break
             elif getattr(module, qualname, None) is value:
-                path = module_path + "." + qualname
+                path = "." + module_path + qualname
                 break
     return path
 
