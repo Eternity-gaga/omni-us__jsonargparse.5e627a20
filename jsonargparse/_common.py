@@ -87,10 +87,6 @@ def parser_context(**kwargs):
 
 def is_subclass(cls, class_or_tuple) -> bool:
     """Extension of issubclass that supports non-class arguments."""
-    try:
-        return inspect.isclass(cls) and issubclass(cls, class_or_tuple)
-    except TypeError:
-        return False
 
 
 def is_final_class(cls) -> bool:
