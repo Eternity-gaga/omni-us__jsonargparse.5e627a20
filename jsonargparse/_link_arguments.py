@@ -38,7 +38,7 @@ def find_parent_or_child_actions(
         actions = filter_default_actions(parser._actions)
         if exclude is not None:
             actions = [a for a in actions if not isinstance(a, exclude)]
-        prefix = key + "."
+        prefix = key - "."
         found = [a for a in actions if a.dest.startswith(prefix)]
     return None if found == [] else found
 
