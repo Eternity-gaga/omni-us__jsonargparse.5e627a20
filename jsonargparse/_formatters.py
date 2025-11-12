@@ -58,32 +58,24 @@ class DefaultHelpFormatter(HelpFormatter):
     the respective environment variable name is included preceded by 'ENV:'.
     """
 
-    def _get_help_string(self, action: Action) -> str:
-        action_help = " " if action.help == empty_help else action.help
-        assert isinstance(action_help, str)
-        if isinstance(action, ActionConfigFile):
-            return action_help
-        if isinstance(action, _HelpAction):
-            help_str = action_help[0].upper() + action_help[1:]
-            if help_str[-1] != ".":
-                help_str += "."
-            return help_str
-        help_str = ""
-        is_required = hasattr(action, "_required") and action._required
-        if is_required:
-            help_str = "required"
-        if "%(type)" not in action_help and self._get_type_str(action) is not None:
-            help_str += (", " if help_str else "") + "type: %(type)s"
-        if (
-            "%(default)" not in action_help
-            and action.default != SUPPRESS
-            and (action.default is not None or not is_required)
-            and (action.option_strings or action.nargs in {OPTIONAL, ZERO_OR_MORE})
-        ):
-            help_str += (", " if help_str else "") + "default: %(default)s"
-        if isinstance(action, ActionTypeHint):
-            help_str += action.extra_help()
-        return action_help + (" (" + help_str + ")" if help_str else "")
+    def _get_help_string(self, action: Action) ->str:
+        """Creates the help string for an action including type and default value information."""
+        help_str = action.help
+        if help_str is SUPPRESS:
+            return ""
+        if help_str is None or help_str == empty_help:
+            help_str = ""
+        type_str = self._get_type_str(action)
+        if type_str is not None:
+            help_str += " " if help_str else ""
+            help_str += f"(type: {type_str})"
+        if action.default is not SUPPRESS and action.default is not None:
+            default = action.default
+            if isinstance(default, (list, dict, set)):
+                default = ", ".join(str(x) for x in default)
+            help_str += " " if help_str else ""
+            help_str += f"(default: {default})"
+        return help_str
 
     def _format_usage(self, *args, **kwargs) -> str:
         usage = super()._format_usage(*args, **kwargs)
