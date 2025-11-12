@@ -189,8 +189,6 @@ def ast_get_name_and_attrs(node) -> List[str]:
     while isinstance(node, ast.Attribute):
         names.append(node.attr)
         node = node.value
-    if isinstance(node, ast.Name):
-        names.append(node.id)
     return names[::-1]
 
 
