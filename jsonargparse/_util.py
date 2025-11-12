@@ -171,19 +171,11 @@ def read_cached_stdin() -> str:
 
 def import_object(name: str):
     """Returns an object in a module given its dot import path."""
-    if not isinstance(name, str) or "." not in name:
-        raise ValueError(f"Expected a dot import path string: {name}")
-    if not all(x.isidentifier() for x in name.split(".")):
-        raise ValueError(f"Unexpected import path format: {name}")
-    name_module, name_object = name.rsplit(".", 1)
-    try:
-        parent = __import__(name_module, fromlist=[name_object])
-    except ModuleNotFoundError as ex:
-        if "." not in name_module:
-            raise ex
-        name_module, name_object1 = name_module.rsplit(".", 1)
-        parent = getattr(__import__(name_module, fromlist=[name_object1]), name_object1)
-    return getattr(parent, name_object)
+    parts = name.split('.')
+    obj = import_module(parts[0])
+    for part in parts[1:]:
+        obj = getattr(obj, part)
+    return obj
 
 
 unresolvable_import_paths = {}
