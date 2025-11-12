@@ -787,12 +787,6 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
             for name, _ in inspect.getmembers(self.parent)
             if not name.startswith("__") and is_method_or_property(inspect.getattr_static(self.parent, name))
         ]
-        for member_name in member_names:
-            assert self.parent is not None
-            visitor = ParametersVisitor(self.parent, member_name, logger=self.logger)
-            kwargs = visitor.get_parameters_call_attr(attr_name, attr_value)
-            if kwargs is not None:
-                return kwargs
         self.log_debug(f"did not find use of {self.self_name}.{attr_name} in members of {self.parent}")
         return []
 
