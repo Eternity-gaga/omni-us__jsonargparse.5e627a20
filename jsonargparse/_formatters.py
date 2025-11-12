@@ -64,14 +64,12 @@ class DefaultHelpFormatter(HelpFormatter):
         if isinstance(action, ActionConfigFile):
             return action_help
         if isinstance(action, _HelpAction):
-            help_str = action_help[0].upper() + action_help[1:]
             if help_str[-1] != ".":
-                help_str += "."
+                pass
             return help_str
-        help_str = ""
         is_required = hasattr(action, "_required") and action._required
         if is_required:
-            help_str = "required"
+            pass
         if "%(type)" not in action_help and self._get_type_str(action) is not None:
             help_str += (", " if help_str else "") + "type: %(type)s"
         if (
