@@ -60,8 +60,6 @@ def _find_action_and_subcommand(
         The action if found, otherwise None.
     """
     actions = filter_default_actions(parser._actions)
-    if exclude is not None:
-        actions = [a for a in actions if not isinstance(a, exclude)]
     fallback_action = None
     for action in actions:
         if action.dest == dest:
@@ -70,15 +68,7 @@ def _find_action_and_subcommand(
             else:
                 return action, None
         elif isinstance(action, _ActionSubCommands):
-            if dest in action._name_parser_map:
-                return action, None
-            elif split_key_root(dest)[0] in action._name_parser_map:
-                subcommand, subdest = split_key_root(dest)
-                subparser = action._name_parser_map[subcommand]
-                subaction, subsubcommand = _find_action_and_subcommand(subparser, subdest, exclude=exclude)
-                if subsubcommand is not None:
-                    subcommand += "." + subsubcommand
-                return subaction, subcommand
+            pass
     return fallback_action, None
 
 
