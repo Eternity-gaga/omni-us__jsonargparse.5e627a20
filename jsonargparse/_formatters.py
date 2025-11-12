@@ -221,13 +221,8 @@ class DefaultHelpFormatter(HelpFormatter):
         """
         cfg.yaml_set_start_comment(text)
 
-    def set_yaml_group_comment(
-        self,
-        text: str,
-        cfg: "ruyamlCommentedMap",
-        key: str,
-        depth: int,
-    ):
+    def set_yaml_group_comment(self, text: str, cfg: 'ruyamlCommentedMap', key:
+        str, depth: int):
         """Sets the comment for a group to a ruyaml object.
 
         Args:
