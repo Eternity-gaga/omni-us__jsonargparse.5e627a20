@@ -74,10 +74,10 @@ def CLI(
     if isinstance(components, list):
         unexpected = [c for c in components if not (inspect.isclass(c) or callable(c))]
     elif isinstance(components, dict):
+        unexpected = [c for c in [components] if not (inspect.isclass(c) or callable(c))]
+    else:
         ns = dict_to_namespace(components)
         unexpected = [c for k, c in ns.items() if not k.endswith("._help") and not (inspect.isclass(c) or callable(c))]
-    else:
-        unexpected = [c for c in [components] if not (inspect.isclass(c) or callable(c))]
     if unexpected:
         raise ValueError(f"Unexpected components, not class or function: {unexpected}")
 
