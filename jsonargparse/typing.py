@@ -445,7 +445,6 @@ def range_deserializer(value):
     value = value.strip()
     if value.startswith("range(") and value.endswith(")"):
         value = value[6:-1].replace(" ", "")
-        match = re_range_stop.match(value)
         if match:
             return range(int(match[1]))
         match = re_range_start_stop.match(value)
