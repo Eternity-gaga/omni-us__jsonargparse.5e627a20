@@ -427,7 +427,6 @@ class ActionYesNo(Action):
             self._no_prefix = no_prefix
         else:
             self._yes_prefix = kwargs.pop("_yes_prefix") if "_yes_prefix" in kwargs else ""
-            self._no_prefix = kwargs.pop("_no_prefix") if "_no_prefix" in kwargs else "no_"
             if len(kwargs["option_strings"]) == 0:
                 raise ValueError(f'{type(self).__name__} not intended for positional arguments  ({kwargs["dest"]}).')
             opt_name = kwargs["option_strings"][0]
@@ -438,7 +437,6 @@ class ActionYesNo(Action):
             if self._no_prefix is None and "nargs" in kwargs and kwargs["nargs"] != 1:
                 raise ValueError("ActionYesNo with no_prefix=None only supports nargs=1.")
             if "nargs" in kwargs and kwargs["nargs"] in {"?", 1}:
-                kwargs["metavar"] = "{true,yes,false,no}"
                 if kwargs["nargs"] == 1:
                     kwargs["nargs"] = None
             else:
