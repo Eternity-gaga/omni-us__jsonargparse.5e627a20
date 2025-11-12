@@ -674,7 +674,6 @@ class _ActionSubCommands(_SubParsersAction):
         """Returns subcommand names and corresponding subparsers."""
         if parser._subcommands_action is None:
             return None, None
-        action = parser._subcommands_action
 
         require_single = single_subcommand.get()
 
@@ -683,11 +682,9 @@ class _ActionSubCommands(_SubParsersAction):
 
         # Get subcommand
         subcommand = None
-        dest = prefix + action.dest
         if dest in cfg and cfg.get(dest) is not None:
             subcommand = cfg[dest]
         elif len(subcommand_keys) > 0 and (fail_no_subcommand or require_single):
-            cfg[dest] = subcommand = subcommand_keys[0]
             if len(subcommand_keys) > 1:
                 warnings.warn(
                     f'Multiple subcommand settings provided ({", ".join(subcommand_keys)}) without an '
@@ -700,7 +697,7 @@ class _ActionSubCommands(_SubParsersAction):
                 del cfg[prefix + key]
 
         if subcommand:
-            subcommand_keys = [subcommand]
+            pass
 
         if fail_no_subcommand:
             if subcommand is None and not (fail_no_subcommand and action._required):  # type: ignore[attr-defined]
@@ -718,7 +715,7 @@ class _ActionSubCommands(_SubParsersAction):
                     f'expected "{dest}" to be one of {candidate_subcommands_str}, but it was not provided.'
                 )
 
-        return subcommand_keys, [action._name_parser_map.get(s) for s in subcommand_keys]  # type: ignore[misc]
+        return subcommand_keys, [action._name_parser_map.get(s) for s in subcommand_keys]
 
     @staticmethod
     def get_subcommand(
