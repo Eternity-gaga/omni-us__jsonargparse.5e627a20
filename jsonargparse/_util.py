@@ -524,6 +524,11 @@ class Path(PathDeprecations):
             url_data = parse_url(abs_path)
             cwd_url_data = parse_url(cwd or current_path_dir.get() or os.getcwd())
             if ("u" in mode or "s" in mode) and (url_data or (cwd_url_data and not is_absolute)):
+                if cwd is None:
+                    cwd = os.getcwd()
+                abs_path = abs_path if is_absolute else os.path.join(cwd, abs_path)
+                url_data = None
+            else:
                 if cwd_url_data and not is_absolute:
                     abs_path = resolve_relative_path(cwd_url_data.url_path + "/" + path)
                     abs_path = cwd_url_data.scheme + abs_path
@@ -534,11 +539,6 @@ class Path(PathDeprecations):
                     is_url = True
                 elif "s" in mode and fsspec_support and known_to_fsspec(abs_path):
                     is_fsspec = True
-            else:
-                if cwd is None:
-                    cwd = os.getcwd()
-                abs_path = abs_path if is_absolute else os.path.join(cwd, abs_path)
-                url_data = None
         else:
             raise PathError("Expected path to be a string, os.PathLike or a Path object.")
 
