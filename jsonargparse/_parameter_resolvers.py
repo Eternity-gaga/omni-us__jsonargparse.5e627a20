@@ -781,7 +781,6 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
         return split_args_and_kwargs(params)
 
     def get_parameters_attr_use_in_members(self, attr_name) -> ParamList:
-        attr_value = ast_attribute_load(self.self_name, attr_name)
         member_names = [
             name
             for name, _ in inspect.getmembers(self.parent)
@@ -789,7 +788,6 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
         ]
         for member_name in member_names:
             assert self.parent is not None
-            visitor = ParametersVisitor(self.parent, member_name, logger=self.logger)
             kwargs = visitor.get_parameters_call_attr(attr_name, attr_value)
             if kwargs is not None:
                 return kwargs
