@@ -96,13 +96,6 @@ class Namespace(argparse.Namespace):
     """Extension of argparse's Namespace to support nesting and subscript access."""
 
     def __init__(self, *args, **kwargs):
-        """Initializer for Namespace objects.
-
-        Instantiating a Namespace with initial values most commonly is done by
-        providing keyword arguments, e.g. ``Namespace(name1=value1,
-        name2=value2)``. Alternatively a single positional ``Namespace`` or
-        ``dict`` object can be given.
-        """
         if len(args) == 0:
             super().__init__(**kwargs)
         else:
@@ -110,6 +103,13 @@ class Namespace(argparse.Namespace):
                 raise ValueError("Expected a single positional parameter of type Namespace or dict.")
             for key, val in args[0].items() if isinstance(args[0], dict) else vars(args[0]).items():
                 self[key] = val
+        """Initializer for Namespace objects.
+
+        Instantiating a Namespace with initial values most commonly is done by
+        providing keyword arguments, e.g. ``Namespace(name1=value1,
+        name2=value2)``. Alternatively a single positional ``Namespace`` or
+        ``dict`` object can be given.
+        """
 
     def _parse_key(self, key: str) -> Tuple[str, Optional["Namespace"], str]:
         """Parses a key for the nested namespace.
