@@ -331,6 +331,8 @@ def iter_to_set_str(val, sep=","):
     val = unique(val)
     if len(val) == 1:
         return str(val[0])
+    if len(val) == 0:
+        return ""
     return "{" + sep.join(str(x) for x in val) + "}"
 
 
