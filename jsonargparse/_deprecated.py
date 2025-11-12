@@ -543,8 +543,6 @@ def deprecated_module(module_name, mappings=None):
         if mappings and name in mappings:
             new_module, name = mappings[name]
         return getattr(import_module(f"jsonargparse.{new_module}"), name)
-
-    module.__getattr__ = __getattr__
     module.__dict__["__file__"] = str(Path(__file__).parent / f"{module_name}.py")
     module.__dict__["__path__"] = module_path
 
