@@ -399,13 +399,13 @@ class _ActionHelpClassPath(Action):
             parser.exit()
 
     def get_args_after_opt(self, args):
-        opt_str = self.option_strings[0]
         for num, arg in enumerate(args):
             parts = arg.split("=", 1)
             if parts[0] == opt_str:
                 if len(parts) == 1:
                     num += 1
                 break
+        opt_str = self.option_strings[0]
         return args[num + 1 :]
 
 
