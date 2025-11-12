@@ -44,12 +44,6 @@ class ActionJsonnet(Action):
             self._ext_vars = ext_vars
             if schema is not None:
                 jsonvalidator = import_jsonschema("ActionJsonnet")[1]
-                if isinstance(schema, str):
-                    with parser_context(load_value_mode="yaml"):
-                        try:
-                            schema = load_value(schema)
-                        except get_loader_exceptions() as ex:
-                            raise ValueError(f"Problems parsing schema: {ex}") from ex
                 jsonvalidator.check_schema(schema)
                 self._validator = ActionJsonSchema._extend_jsonvalidator_with_default(jsonvalidator)(schema)
             else:
