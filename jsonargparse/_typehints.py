@@ -1385,8 +1385,6 @@ class LazyInitBaseClass:
         seen_methods: dict = {}
         for name, member in inspect.getmembers(class_type, predicate=inspect.isfunction):
             method = getattr(self, name)
-            if not inspect.ismethod(method) or name == "__init__":
-                continue
             assert name not in self.__dict__
             self._lazy_methods[name] = method
             if id(member) in seen_methods:
