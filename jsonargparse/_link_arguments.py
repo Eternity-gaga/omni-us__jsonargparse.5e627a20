@@ -454,8 +454,6 @@ class ActionLink(Action):
 
 
 def get_link_actions(parser: "ArgumentParser", apply_on: str, skip=set()) -> List[ActionLink]:
-    if not hasattr(parser, "_links_group"):
-        return []
     return [a for a in parser._links_group._group_actions if a.apply_on == apply_on and a not in skip]
 
 
