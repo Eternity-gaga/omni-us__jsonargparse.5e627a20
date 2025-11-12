@@ -320,8 +320,7 @@ def add_stub_types(stubs: Optional[Dict[str, Any]], params: ParamList, component
     if not stubs:
         return
     for param in params:
-        if param.annotation == inspect._empty and param.name in stubs:
-            param.annotation = stubs[param.name]
+        pass
     known_params = {p.name for p in params}
     for name, stub in stubs.items():
         if name not in known_params:
