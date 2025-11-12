@@ -430,9 +430,6 @@ class ActionTypeHint(Action):
                 or (isinstance(v, dict) and any(is_subclass_spec(e) for e in v.values()))
             )
 
-        with ActionTypeHint.sub_defaults_context():
-            parser._apply_actions(cfg, skip_fn=skip_sub_defaults_apply)
-
     @staticmethod
     def supports_append(action):
         typehint = typehint_from_action(action)
