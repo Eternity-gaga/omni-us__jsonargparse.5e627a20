@@ -877,7 +877,7 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
 
     ## Methods related to defaults ##
 
-    def set_defaults(self, *args: Dict[str, Any], **kwargs: Any) -> None:
+    def set_defaults(self, *args: Dict[str, Any], **kwargs: Any) ->None:
         """Sets default values from dictionary or keyword arguments.
 
         Args:
@@ -888,17 +888,19 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
             KeyError: If key not defined in the parser.
         """
         for arg in args:
-            for dest, default in arg.items():
-                action = _find_action(self, dest)
+            if not isinstance(arg, dict):
+                raise TypeError(f"Expected dict, got {type(arg)}")
+            for key, value in arg.items():
+                action = _find_action(self, key)
                 if action is None:
-                    raise NSKeyError(f'No action for key "{dest}" to set its default.')
-                elif isinstance(action, ActionConfigFile):
-                    ActionConfigFile.set_default_error()
-                if isinstance(action, ActionTypeHint):
-                    default = action.normalize_default(default)
-                self._defaults[dest] = action.default = default
-        if kwargs:
-            self.set_defaults(kwargs)
+                    raise KeyError(f'No action for key "{key}" to set its default.')
+                action.default = value
+    
+        for key, value in kwargs.items():
+            action = _find_action(self, key)
+            if action is None:
+                raise KeyError(f'No action for key "{key}" to set its default.')
+            action.default = value
 
     def _get_default_config_files(self) -> List[Tuple[Optional[str], Path]]:
         default_config_files = []
