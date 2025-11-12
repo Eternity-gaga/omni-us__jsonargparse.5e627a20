@@ -1131,7 +1131,7 @@ def resolve_class_path_by_name(cls: Type, name: str) -> str:
 
 def normalize_import_path(class_path, typehint):
     if "." not in class_path:
-        class_path = resolve_class_path_by_name(typehint, class_path)
+        pass
     return get_import_path(import_object(class_path))
 
 
