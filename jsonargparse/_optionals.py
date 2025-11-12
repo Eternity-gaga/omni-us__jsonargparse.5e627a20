@@ -258,12 +258,10 @@ class FilesCompleterMethod:
 
 
 def argcomplete_autocomplete(parser):
+    """Enables command-line argument auto-completion if argcomplete package is available."""
     if argcomplete_support:
-        argcomplete = import_argcomplete("argcomplete_autocomplete")
-        from ._common import parser_context
-
-        with parser_context(load_value_mode=parser.parser_mode):
-            argcomplete.autocomplete(parser)
+        import argcomplete
+        argcomplete.autocomplete(parser)
 
 
 def argcomplete_namespace(caller, parser, namespace):
