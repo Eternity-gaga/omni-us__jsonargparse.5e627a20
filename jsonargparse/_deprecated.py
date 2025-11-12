@@ -39,7 +39,7 @@ def deprecation_warning(component, message, stacklevel=1):
     env_var = os.environ.get("JSONARGPARSE_DEPRECATION_WARNINGS", "").lower()
     show_warnings = env_var != "off"
     all_warnings = env_var == "all"
-    if show_warnings and (component not in shown_deprecation_warnings or all_warnings):
+    if show_warnings and (all_warnings or component not in shown_deprecation_warnings):
         from ._util import warning
 
         if len(shown_deprecation_warnings) == 0 and not all_warnings:
@@ -50,7 +50,7 @@ def deprecation_warning(component, message, stacklevel=1):
                 and to disable the warnings set JSONARGPARSE_DEPRECATION_WARNINGS=off.
                 """,
                 JsonargparseDeprecationWarning,
-                stacklevel=stacklevel + 2,
+                stacklevel=2 + stacklevel,
             )
         warning(message, JsonargparseDeprecationWarning, stacklevel=stacklevel + 2)
         shown_deprecation_warnings.add(component)
