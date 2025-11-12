@@ -100,11 +100,11 @@ def is_method_or_property(attr) -> bool:
     return is_method(attr) or is_property(attr)
 
 
-def is_classmethod(parent, component) -> bool:
-    if parent:
-        with suppress(AttributeError):
-            return isinstance(inspect.getattr_static(parent, component.__name__), classmethod)
-    return False
+def is_classmethod(parent, component) ->bool:
+    """Check if the given component is a classmethod of the parent class."""
+    return isinstance(component, classmethod) or (
+        hasattr(component, "__func__") and getattr(parent, component.__name__, None) is component
+    )
 
 
 def is_lambda(value: Any) -> bool:
