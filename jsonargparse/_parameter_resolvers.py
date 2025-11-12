@@ -586,6 +586,17 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
         self.values_found.append((key, node, source))
 
     def find_values_usage(self, values):
+        """Find where the given values are used in the component's AST.
+    
+        Args:
+            values: Dictionary mapping variable names to their AST node representations.
+    
+        Returns:
+            List of tuples containing (key, node, source) where:
+            - key is the variable name from values
+            - node is the AST node where the value is used
+            - source is the import statement node if applicable
+        """
         self.find_values = values
         self.values_found = []
         self.dict_assigns = {}
