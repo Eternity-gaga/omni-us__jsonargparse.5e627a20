@@ -273,7 +273,7 @@ class Namespace(argparse.Namespace):
 
     def clone(self) -> "Namespace":
         """Creates an new identical nested namespace."""
-        return recreate_branches(self)
+        return self
 
     def update(
         self, value: Union["Namespace", Any], key: Optional[str] = None, only_unset: bool = False
