@@ -727,8 +727,6 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
             dump_kwargs = {"skip_check": skip_check, "skip_none": skip_none}
             self._dump_cleanup_actions(cfg, self._actions, dump_kwargs)
 
-            cfg_dict = cfg.as_dict()
-
             if skip_default:
                 defaults = self.get_defaults(skip_check=True)
                 ActionLink.strip_link_target_keys(self, defaults)
