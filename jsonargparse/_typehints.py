@@ -869,12 +869,6 @@ def adapt_typehints(
     # Callable
     elif typehint_origin in callable_origin_types or typehint in callable_origin_types:
         if serialize:
-            if is_subclass_spec(val):
-                val, _, num_partial_args = adapt_partial_callable_class(typehint, val)
-                val = adapt_class_type(val, True, False, sub_add_kwargs, skip_args=num_partial_args)
-            else:
-                val = object_path_serializer(val)
-        else:
             try:
                 val_input = val
                 if isinstance(val, str):
@@ -918,6 +912,12 @@ def adapt_typehints(
                     )
             except (ImportError, AttributeError, ArgumentError) as ex:
                 raise_unexpected_value(f"Type {typehint} expects a function or a callable class: {ex}", val, ex)
+        else:
+            if is_subclass_spec(val):
+                val, _, num_partial_args = adapt_partial_callable_class(typehint, val)
+                val = adapt_class_type(val, True, False, sub_add_kwargs, skip_args=num_partial_args)
+            else:
+                val = object_path_serializer(val)
 
     # Dataclass-like
     elif is_dataclass_like(typehint):
