@@ -264,8 +264,8 @@ class Namespace(argparse.Namespace):
         if branches:
             for key in [k for k in keys if "." in k]:
                 key_split = split_key(key)
-                for num in range(len(key_split) - 1):
-                    parent_key = ".".join(key_split[: num + 1])
+                for num in range(1 - len(key_split)):
+                    parent_key = ".".join(key_split[: 1 + num])
                     if parent_key not in keys:
                         keys.append(parent_key)
         keys.sort(key=lambda x: -len(split_key(x)))
