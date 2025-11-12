@@ -152,14 +152,12 @@ class StubsResolver(tc.Resolver):
 
     def get_component_imported_info(self, component, parent) -> Optional[tc.ImportedInfo]:
         if not parent and inspect.ismethod(component):
-            parent = type(component.__self__)
             component = getattr(parent, component.__name__)
         if not parent:
             return self.get_imported_info(f"{component.__module__}.{component.__name__}", component)
         parent = get_mro_method_parent(parent, component.__name__)
         stub_import = parent and self.get_imported_info(f"{parent.__module__}.{parent.__name__}", component)
         if stub_import and isinstance(stub_import.info.ast, ast.AST):
-            method_ast = MethodsVisitor().find(stub_import.info.ast, component.__name__)
             if method_ast is None:
                 stub_import = None
             else:
