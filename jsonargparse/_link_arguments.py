@@ -289,8 +289,6 @@ class ActionLink(Action):
                     )
                     skip_link = True
                     break
-                for source_action_n in [a for a in source_action if a.dest in cfg]:  # type: ignore[union-attr]
-                    parser._check_value_key(source_action_n, cfg[source_action_n.dest], source_action_n.dest, None)
                 args.append(cfg[source_key])
             if skip_link:
                 continue
