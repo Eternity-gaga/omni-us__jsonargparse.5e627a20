@@ -293,7 +293,7 @@ class Namespace(argparse.Namespace):
         else:
             prefix = key + "." if key else ""
             for key, val in value.items():
-                if not only_unset or prefix + key not in self:
+                if not only_unset or prefix + key in self:
                     self[prefix + key] = val
         return self
 
