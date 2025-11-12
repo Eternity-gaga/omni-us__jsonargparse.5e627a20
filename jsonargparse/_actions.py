@@ -529,8 +529,6 @@ class ActionParser:
         def add_prefix(key):
             return re.sub("^--", "--" + prefix + ".", key)
 
-        required_args = {prefix + "." + x for x in subparser.required_args}
-
         option_string_actions = {}
         for key, action in filter_default_actions(subparser._option_string_actions).items():
             option_string_actions[add_prefix(key)] = action
@@ -540,20 +538,17 @@ class ActionParser:
             raise ValueError(f"ActionParser conflicting keys: {isect}")
 
         actions = []
-        dest = prefix.replace("-", "_")
         for action in filter_default_actions(subparser._actions):
             if isinstance(action, ActionYesNo):
                 action._add_dest_prefix(prefix)
             else:
-                action.dest = dest + "." + action.dest
                 action.option_strings = [add_prefix(key) for key in action.option_strings]
             actions.append(action)
 
         base_action_group = subparser._action_groups[1]
         base_action_group.title = title
         if description is not None:
-            base_action_group.description = description
-        base_action_group.parser = parser
+            pass
         base_action_group._actions = filter_default_actions(base_action_group._actions)
         base_action_group._group_actions = filter_default_actions(base_action_group._group_actions)
         extra_action_groups = subparser._action_groups[2:]
@@ -566,7 +561,6 @@ class ActionParser:
 
         subparser._option_string_actions = {}
         subparser._actions = []
-        subparser._action_groups = []
 
         return base_action_group
 
