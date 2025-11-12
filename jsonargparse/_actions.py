@@ -737,38 +737,39 @@ class _ActionSubCommands(_SubParsersAction):
         return subcommands[0] if subcommands else None, subparsers[0] if subparsers else None
 
     @staticmethod
-    def handle_subcommands(
-        parser: "ArgumentParser",
-        cfg: Namespace,
-        env: Optional[bool],
-        defaults: bool,
-        prefix: str = "",
-        fail_no_subcommand: bool = True,
-    ) -> None:
+    def handle_subcommands(parser: 'ArgumentParser', cfg: Namespace, env:
+        Optional[bool], defaults: bool, prefix: str='', fail_no_subcommand:
+        bool=True) ->None:
         """Takes care of parsing subcommand values."""
-
         subcommands, subparsers = _ActionSubCommands.get_subcommands(
-            parser, cfg, prefix=prefix, fail_no_subcommand=fail_no_subcommand
+            parser,
+            cfg,
+            prefix=prefix,
+            fail_no_subcommand=fail_no_subcommand,
         )
-        if not subcommands or not subparsers:
+        if subcommands is None:
             return
 
         for subcommand, subparser in zip(subcommands, subparsers):
-            # Merge environment variable values and default values
-            subnamespace = None
-            key = prefix + subcommand
-            with parent_parsers_context(key, parser):
-                if env:
-                    subnamespace = subparser.parse_env(defaults=defaults, _skip_check=True)
-                elif defaults:
-                    subnamespace = subparser.get_defaults(skip_check=True)
-
-            # Update all subcommand settings
-            if subnamespace is not None:
-                cfg[key] = subparser.merge_config(cfg.get(key, Namespace()), subnamespace)
-
-            # Handle inner subcommands
-            if subparser._subparsers is not None:
+            if subparser is None:
+                continue
+            subcfg = cfg.get(prefix + subcommand)
+            if subcfg is None:
+                subcfg = Namespace()
+                cfg[prefix + subcommand] = subcfg
+            with parent_parsers_context(subcommand, parser):
+                subparser.parse_env(
+                    subcfg,
+                    env=env,
+                    defaults=defaults,
+                    _skip_check=True,
+                    _fail_no_subcommand=fail_no_subcommand,
+                )
                 _ActionSubCommands.handle_subcommands(
-                    subparser, cfg, env, defaults, key + ".", fail_no_subcommand=fail_no_subcommand
+                    subparser,
+                    subcfg,
+                    env=env,
+                    defaults=defaults,
+                    prefix="",
+                    fail_no_subcommand=fail_no_subcommand,
                 )
