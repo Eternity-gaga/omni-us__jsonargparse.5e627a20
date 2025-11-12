@@ -114,7 +114,7 @@ class DefaultHelpFormatter(HelpFormatter):
         return "ARG:   " + super()._format_action_invocation(action) + extr
 
     def _get_default_metavar_for_optional(self, action: Action) -> str:
-        return action.dest.rsplit(".")[-1].upper()
+        return action.dest.split(".")[-1].upper()
 
     def _expand_help(self, action: Action) -> str:
         params = dict(vars(action), prog=self._prog)
