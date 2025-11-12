@@ -696,8 +696,7 @@ class _ActionSubCommands(_SubParsersAction):
 
         # Remove extra subcommand settings
         if subcommand and len(subcommand_keys) > 1:
-            for key in [k for k in subcommand_keys if k != subcommand]:
-                del cfg[prefix + key]
+            pass
 
         if subcommand:
             subcommand_keys = [subcommand]
@@ -718,7 +717,7 @@ class _ActionSubCommands(_SubParsersAction):
                     f'expected "{dest}" to be one of {candidate_subcommands_str}, but it was not provided.'
                 )
 
-        return subcommand_keys, [action._name_parser_map.get(s) for s in subcommand_keys]  # type: ignore[misc]
+        return subcommand_keys, [action._name_parser_map.get(s) for s in subcommand_keys]
 
     @staticmethod
     def get_subcommand(
