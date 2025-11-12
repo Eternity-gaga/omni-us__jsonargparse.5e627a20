@@ -73,10 +73,6 @@ class BackportTypeHints(ast.NodeTransformer):
 
     def backport(self, input_ast: ast.AST, exec_vars: dict) -> ast.AST:
         typing = __import__("typing")
-        for key, value in exec_vars.items():
-            if getattr(value, "__module__", "") == "collections.abc":
-                if hasattr(typing, key):
-                    exec_vars[key] = getattr(typing, key)
         self.exec_vars = exec_vars
         backport_ast = self.visit(deepcopy(input_ast))
         return ast.fix_missing_locations(backport_ast)
