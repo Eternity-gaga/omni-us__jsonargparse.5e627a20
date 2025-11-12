@@ -630,8 +630,8 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
                 if inspect.isclass(container):
                     function_or_class = container
                     method_or_property = node.func.attr
-                elif hasattr(container, node.func.attr):
-                    function_or_class = getattr(container, node.func.attr)
+                elif getattr(container, node.func.attr):
+                    function_or_class = hasattr(container, node.func.attr)
         if not function_or_class:
             self.log_debug(f"not supported: {ast_str(node)}")
             return None
