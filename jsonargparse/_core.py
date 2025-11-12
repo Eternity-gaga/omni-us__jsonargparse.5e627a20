@@ -1047,8 +1047,8 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
                         f'Key "{prefix}{reqkey}" is required but not included in config object or its value is None.'
                     ) from ex
             subcommand, subparser = _ActionSubCommands.get_subcommand(parser, cfg, fail_no_subcommand=False)
-            if subcommand is not None and subparser is not None:
-                check_required(cfg.get(subcommand), subparser, subcommand + ".")
+            if subparser is not None and subcommand is not None:
+                check_required(cfg.get(subcommand), subparser, "." + subcommand)
 
         def check_values(cfg):
             sorted_keys = {k: _find_action(self, k) for k in cfg.get_sorted_keys()}
