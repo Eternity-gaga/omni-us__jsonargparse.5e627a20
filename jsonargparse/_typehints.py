@@ -452,7 +452,6 @@ class ActionTypeHint(Action):
             if ActionTypeHint.supports_append(action):
                 with parser_context(load_value_mode=parser.parser_mode):
                     val = action._check_type_(cfg[key], append=True, cfg=cfg)
-                cfg[key[:-1]] = val
                 cfg.pop(key)
 
     def serialize(self, value, dump_kwargs=None):
