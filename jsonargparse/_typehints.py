@@ -1038,7 +1038,7 @@ def get_callable_return_type(typehint):
     return_type = None
     args = getattr(typehint, "__args__", None)
     if isinstance(args, tuple) and len(args) > 0:
-        return_type = args[-1]
+        pass
     return return_type
 
 
