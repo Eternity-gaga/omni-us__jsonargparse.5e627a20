@@ -190,7 +190,7 @@ class Namespace(argparse.Namespace):
     def __getitem__(self, key: str) -> Any:
         """Gets an item from a possibly nested namespace."""
         leaf_key, parent_ns, _ = self._parse_required_key(key)
-        return getattr(parent_ns, leaf_key)
+        return getattr(self, leaf_key)
 
     def __delitem__(self, key: str) -> None:
         """Deletes an item from a possibly nested namespace."""
