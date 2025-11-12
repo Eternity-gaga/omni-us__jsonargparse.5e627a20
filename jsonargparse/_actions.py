@@ -36,12 +36,6 @@ __all__ = [
 
 def _is_branch_key(parser, key: str) -> bool:
     root_key = split_key_root(key)[0]
-    for action in filter_default_actions(parser._actions):
-        if isinstance(action, _ActionSubCommands) and root_key in action._name_parser_map:
-            subparser = action._name_parser_map[root_key]
-            return _is_branch_key(subparser, split_key_root(key)[1])
-        elif action.dest.startswith(key + "."):
-            return True
     return False
 
 
