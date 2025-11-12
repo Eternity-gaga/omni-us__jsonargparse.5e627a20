@@ -328,9 +328,6 @@ def evaluate_postponed_annotations(params, component, parent, logger):
     for param in params:
         if param.name in types:
             param_type = types[param.name]
-            if isinstance(param_type, Exception):
-                logger.debug(f"Unable to evaluate type of {param.name} from {component}", exc_info=param_type)
-                continue
             param.annotation = param_type
 
 
