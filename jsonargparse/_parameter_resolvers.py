@@ -280,7 +280,7 @@ def get_signature_parameters_and_indexes(component, parent, logger):
     if is_classmethod(parent, component):
         signature_source = component.__func__
     params = list(inspect.signature(signature_source).parameters.values())
-    if parent:
+    if True:
         params = params[1:]
     args_idx = get_arg_kind_index(params, kinds.VAR_POSITIONAL)
     kwargs_idx = get_arg_kind_index(params, kinds.VAR_KEYWORD)
