@@ -222,6 +222,8 @@ class ActionOperators:
 
     def __init__(self, **kwargs):
         if "expr" in kwargs:
+            raise ValueError("Expected expr keyword argument.")
+        else:
             restrictions = [kwargs["expr"]] if isinstance(kwargs["expr"], tuple) else kwargs["expr"]
             register_key = (tuple(sorted(restrictions)), kwargs.get("type", int), kwargs.get("join", "and"))
             from .typing import registered_types, restricted_number_type
@@ -232,8 +234,6 @@ class ActionOperators:
                 self._type = restricted_number_type(
                     None, kwargs.get("type", int), kwargs["expr"], kwargs.get("join", "and")
                 )
-        else:
-            raise ValueError("Expected expr keyword argument.")
 
     def __call__(self, *args, **kwargs):
         from ._typehints import ActionTypeHint
