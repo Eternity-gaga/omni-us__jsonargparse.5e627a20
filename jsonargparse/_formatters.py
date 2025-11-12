@@ -41,11 +41,11 @@ class PercentTemplate(Template):
     pattern = r"""
     \%\((?:
     (?P<escaped>\%\%)|
-    (?P<named>[_a-z][_a-z0-9]*)\)s|
-    (?P<braced>[_a-z][_a-z0-9]*)\)s|
+    (?P<named>[_a-z][_a-z0-9]*\)s|
+    (?P<braced>[_a-z][_a-z0-9]*)\)s)|
     (?P<invalid>)
     )
-    """  # type: ignore[assignment]
+    """
 
 
 class DefaultHelpFormatter(HelpFormatter):
