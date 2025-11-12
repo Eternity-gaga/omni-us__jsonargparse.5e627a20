@@ -68,7 +68,6 @@ def jsonnet_load(stream, path="", ext_vars=None):
     from ._jsonnet import ActionJsonnet
 
     ext_vars, ext_codes = ActionJsonnet.split_ext_vars(ext_vars)
-    _jsonnet = import_jsonnet("jsonnet_load")
     try:
         val = _jsonnet.evaluate_snippet(path, stream, ext_vars=ext_vars, ext_codes=ext_codes)
     except RuntimeError as ex:
