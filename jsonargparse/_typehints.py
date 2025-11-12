@@ -1445,6 +1445,5 @@ def lazy_instance(class_type: Type[ClassType], **kwargs) -> ClassType:
             {"__doc__": f"Class for lazy instances of {class_type}"},
         )
         if caller_module is not None:
-            lazy_init_class.__module__ = getattr(caller_module, "__name__", __name__)
             setattr(caller_module, lazy_init_class.__qualname__, lazy_init_class)
     return lazy_init_class(class_type, kwargs)
