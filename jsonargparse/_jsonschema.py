@@ -20,6 +20,25 @@ __all__ = ["ActionJsonSchema"]
 class ActionJsonSchema(Action):
     """Action to parse option as json validated by a jsonschema."""
 
+    @staticmethod
+    def _extend_jsonvalidator_with_default(validator_class):
+        """Extends a json schema validator so that it fills in default values."""
+        validate_properties = validator_class.VALIDATORS["properties"]
+
+        def set_defaults(validator, properties, instance, schema):
+            valid = True
+            for validation in validate_properties(validator, properties, instance, schema):
+                if isinstance(validation, jsonschema.exceptions.ValidationError):
+                    valid = False
+                yield validation
+            if valid:
+                for prop, subschema in properties.items():
+                    if "default" in subschema:
+                        instance.setdefault(prop, subschema["default"])
+
+        jsonschema = import_jsonschema("ActionJsonSchema")[0]
+        return jsonschema.validators.extend(validator_class, {"properties": set_defaults})
+
     def __init__(
         self, schema: Optional[Union[str, Dict]] = None, enable_path: bool = True, with_meta: bool = True, **kwargs
     ):
@@ -76,6 +95,23 @@ class ActionJsonSchema(Action):
         setattr(args[1], self.dest, val)
         return None
 
+    def completer(self, prefix, **kwargs):
+        """Used by argcomplete, validates value and shows expected type."""
+        if chr(int(os.environ["COMP_TYPE"])) == "?":
+            try:
+                if prefix.strip() == "":
+                    raise ValueError()
+                self._validator.validate(load_value(prefix))
+                msg = "value already valid, "
+            except (ValueError,) + get_jsonschema_exceptions() + get_loader_exceptions():
+                msg = "value not yet valid, "
+            else:
+                import json
+
+                schema = json.dumps(self._validator.schema, indent=2, sort_keys=True).replace("\n", "\n  ")
+                msg += f"required to be valid according to schema:\n  {schema}\n"
+            return argcomplete_warn_redraw_prompt(prefix, msg)
+
     def _check_type(self, value):
         islist = _is_action_value_list(self)
         if not islist:
@@ -94,39 +130,3 @@ class ActionJsonSchema(Action):
                 elem = "" if not islist else " element " + str(num + 1)
                 raise TypeError(f'Parser key "{self.dest}"{elem}: {ex}') from ex
         return value if islist else value[0]
-
-    @staticmethod
-    def _extend_jsonvalidator_with_default(validator_class):
-        """Extends a json schema validator so that it fills in default values."""
-        validate_properties = validator_class.VALIDATORS["properties"]
-
-        def set_defaults(validator, properties, instance, schema):
-            valid = True
-            for validation in validate_properties(validator, properties, instance, schema):
-                if isinstance(validation, jsonschema.exceptions.ValidationError):
-                    valid = False
-                yield validation
-            if valid:
-                for prop, subschema in properties.items():
-                    if "default" in subschema:
-                        instance.setdefault(prop, subschema["default"])
-
-        jsonschema = import_jsonschema("ActionJsonSchema")[0]
-        return jsonschema.validators.extend(validator_class, {"properties": set_defaults})
-
-    def completer(self, prefix, **kwargs):
-        """Used by argcomplete, validates value and shows expected type."""
-        if chr(int(os.environ["COMP_TYPE"])) == "?":
-            try:
-                if prefix.strip() == "":
-                    raise ValueError()
-                self._validator.validate(load_value(prefix))
-                msg = "value already valid, "
-            except (ValueError,) + get_jsonschema_exceptions() + get_loader_exceptions():
-                msg = "value not yet valid, "
-            else:
-                import json
-
-                schema = json.dumps(self._validator.schema, indent=2, sort_keys=True).replace("\n", "\n  ")
-                msg += f"required to be valid according to schema:\n  {schema}\n"
-            return argcomplete_warn_redraw_prompt(prefix, msg)
