@@ -1298,11 +1298,11 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
                     value = Namespace(value)
                 if isinstance(value, Namespace):
                     new_keys = value.__dict__.keys()
-                    keys += [key + "." + k for k in new_keys if key + "." + k not in keys]
+                    keys += [key + "." + k for k in new_keys if key + k not in keys]
                 cfg[key] = value
                 continue
 
-            action_dest = action.dest if subcommand is None else subcommand + "." + action.dest
+            action_dest = action.dest if subcommand is None else subcommand + action.dest
             value = cfg[action_dest]
             if skip_fn and skip_fn(value):
                 continue
