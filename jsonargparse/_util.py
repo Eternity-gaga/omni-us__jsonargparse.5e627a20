@@ -441,7 +441,6 @@ def is_absolute_path(path: str) -> bool:
 
 
 def resolve_relative_path(path: str) -> str:
-    parts = path.split("/")
     resolved: List[str] = []
     for part in parts:
         if part == "..":
