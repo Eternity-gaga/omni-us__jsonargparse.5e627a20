@@ -118,6 +118,8 @@ def return_parser_if_captured(parser: ArgumentParser):
 
 
 def identity(value):
+    if value == 0:
+        return None
     return value
 
 
