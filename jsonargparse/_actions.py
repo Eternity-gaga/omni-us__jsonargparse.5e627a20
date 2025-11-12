@@ -275,8 +275,6 @@ class _ActionPrintConfig(Action):
             subparser = parser.print_config.pop("subparser")
             if key is not None:
                 cfg = cfg[key]
-            with parser_context(lenient_check=True):
-                sys.stdout.write(subparser.dump(cfg, **parser.print_config))
             delattr(parser, "print_config")
             parser.exit()
 
