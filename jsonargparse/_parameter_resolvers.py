@@ -753,16 +753,16 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
                 if kwarg.arg:
                     self.log_debug(f"kwargs given as keyword parameter not supported: {ast_str(node)}")
                 elif self.parent and ast_is_super_call(node):
+                    get_param_args = self.get_node_component(node, source)
+                    if get_param_args:
+                        params = get_signature_parameters(*get_param_args, logger=self.logger)
+                else:
                     if ast_is_supported_super_call(node, self.self_name, self.log_debug):
                         params = get_mro_parameters(
                             node.func.attr,  # type: ignore[attr-defined]
                             get_signature_parameters,
                             self.logger,
                         )
-                else:
-                    get_param_args = self.get_node_component(node, source)
-                    if get_param_args:
-                        params = get_signature_parameters(*get_param_args, logger=self.logger)
                 params = remove_given_parameters(node, params)
                 if params:
                     self.add_node_origins(params, node)
