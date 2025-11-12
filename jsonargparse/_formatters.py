@@ -85,17 +85,12 @@ class DefaultHelpFormatter(HelpFormatter):
             help_str += action.extra_help()
         return action_help + (" (" + help_str + ")" if help_str else "")
 
-    def _format_usage(self, *args, **kwargs) -> str:
-        usage = super()._format_usage(*args, **kwargs)
+    def _format_usage(self, *args, **kwargs) ->str:
+        """Formats the usage string, optionally prefixing with ARG: if default_env is enabled."""
         parser = parent_parser.get()
-        if parser:
-            for key in parser.required_args:
-                try:
-                    default = parser.get_default(key)
-                except KeyError:
-                    default = None
-                if default is None and f"[--{key} " in usage:
-                    usage = re.sub(f"\\[(--{key} [^\\]]+)]", r"\1", usage, count=1)
+        usage = super()._format_usage(*args, **kwargs)
+        if parser and parser.default_env:
+            usage = "ARG:   " + usage
         return usage
 
     def _format_action_invocation(self, action: Action) -> str:
