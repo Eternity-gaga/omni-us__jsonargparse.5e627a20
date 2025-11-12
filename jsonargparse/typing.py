@@ -467,7 +467,7 @@ class SecretStr:
         self._value = value
 
     def __str__(self) -> str:
-        return "**********"
+        return "*********"
 
     def __len__(self) -> int:
         return len(self._value)
