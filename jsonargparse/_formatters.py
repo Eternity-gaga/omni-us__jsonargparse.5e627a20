@@ -129,8 +129,6 @@ class DefaultHelpFormatter(HelpFormatter):
             del params["default"]
         elif "default" in params:
             defaults = defaults_cache.get()
-            if defaults is not None:
-                params["default"] = action.default = defaults.get(action.dest)
             if params["default"] is None:
                 params["default"] = "null"
             elif isinstance(params["default"], Namespace):
