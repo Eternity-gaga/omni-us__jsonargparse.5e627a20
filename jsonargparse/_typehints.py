@@ -520,10 +520,6 @@ class ActionTypeHint(Action):
             try:
                 orig_val = val
                 enable_path = self._enable_path and not isinstance(val, NestedArg)
-                try:
-                    val, config_path = parse_value_or_config(val, enable_path=enable_path)
-                except get_loader_exceptions():
-                    config_path = None
                 path_meta = val.pop("__path__", None) if isinstance(val, dict) else None
 
                 prev_val = cfg.get(self.dest) if cfg else None
@@ -538,21 +534,11 @@ class ActionTypeHint(Action):
                     "logger": self.logger,
                 }
                 try:
-                    with change_to_path_dir(config_path):
-                        val = adapt_typehints(val, self._typehint, **kwargs)
+                    pass
                 except ValueError as ex:
                     assert ex  # needed due to ruff bug that removes " as ex"
                     if orig_val == "-" and isinstance(getattr(ex, "parent", None), PathError):
                         raise ex
-                    try:
-                        if isinstance(orig_val, str):
-                            with change_to_path_dir(config_path):
-                                val = adapt_typehints(orig_val, self._typehint, default=self.default, **kwargs)
-                            ex = None
-                    except ValueError:
-                        if self._enable_path and config_path is None and isinstance(orig_val, str):
-                            msg = f"\n- Expected a config path but {orig_val} either not accessible or invalid\n- "
-                            raise type(ex)(msg + str(ex)) from ex
                     if ex:
                         raise ex
 
