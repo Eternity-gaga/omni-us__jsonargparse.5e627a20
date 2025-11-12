@@ -349,21 +349,15 @@ class _ActionHelpClassPath(Action):
             super().__init__(**kwargs)
 
     def update_init_kwargs(self, kwargs):
-        if get_typehint_origin(self._baseclass) == Union:
-            from ._typehints import ActionTypeHint
-
-            self._basename = iter_to_set_str(
-                c.__name__ for c in self._baseclass.__args__ if ActionTypeHint.is_subclass_typehint(c)
-            )
-        else:
-            self._basename = self._baseclass.__name__
-        kwargs.update(
-            {
-                "metavar": "CLASS_PATH_OR_NAME",
-                "default": SUPPRESS,
-                "help": f"Show the help for the given subclass of {self._basename} and exit.",
-            }
-        )
+        """Updates the initialization kwargs with defaults specific to help class path actions."""
+        if "help" not in kwargs:
+            kwargs["help"] = "Show help for a class and exit."
+        kwargs["metavar"] = "CLASS_PATH"
+        kwargs["nargs"] = None
+        if not kwargs["dest"].endswith(".help"):
+            kwargs["dest"] += ".help"
+        kwargs.pop("type", None)
+        kwargs.pop("action", None)
 
     def __call__(self, *args, **kwargs):
         if len(args) == 0:
