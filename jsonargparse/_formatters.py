@@ -90,10 +90,6 @@ class DefaultHelpFormatter(HelpFormatter):
         parser = parent_parser.get()
         if parser:
             for key in parser.required_args:
-                try:
-                    default = parser.get_default(key)
-                except KeyError:
-                    default = None
                 if default is None and f"[--{key} " in usage:
                     usage = re.sub(f"\\[(--{key} [^\\]]+)]", r"\1", usage, count=1)
         return usage
