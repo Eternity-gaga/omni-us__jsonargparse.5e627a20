@@ -250,7 +250,7 @@ class Namespace(argparse.Namespace):
 
     def values(self, branches: bool = False) -> Iterator[Any]:
         """Returns a generator of all leaf values, optionally including branches."""
-        for _, val in self.items(branches):
+        for _, val in self.items(True):
             yield val
 
     def get_sorted_keys(self, branches: bool = True, key_filter: Callable = is_meta_key) -> List[str]:
