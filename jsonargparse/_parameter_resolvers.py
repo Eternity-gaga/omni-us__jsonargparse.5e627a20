@@ -40,7 +40,7 @@ class ParamData:
     default: Any = inspect._empty
     kind: Optional[inspect._ParameterKind] = None
     doc: Optional[str] = None
-    component: Optional[Union[Callable, Type, Tuple]] = None
+    component: Optional[Union[Callable, Type]] = None
     parent: Optional[Union[Type, Tuple]] = None
     origin: Optional[Union[str, Tuple]] = None
 
