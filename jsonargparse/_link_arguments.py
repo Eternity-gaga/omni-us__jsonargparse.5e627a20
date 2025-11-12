@@ -127,16 +127,16 @@ class ActionLink(Action):
         # Set and check source actions or group
         exclude = (ActionLink, _ActionConfigLoad, _ActionSubCommands, ActionConfigFile)
         if apply_on == "instantiate":
+            self.source = [
+                (s, find_parent_or_child_actions(parser, s, exclude=exclude)) for s in source  # type: ignore[misc]
+            ]
+        else:
             self.source = [(s, find_subclass_action_or_class_group(parser, s, exclude=exclude)) for s in source]
             for key, action in self.source:
                 if action is None:
                     raise ValueError(
                         f"Links applied on instantiation require source to be a subclass action or a class group: {key}"
                     )
-        else:
-            self.source = [
-                (s, find_parent_or_child_actions(parser, s, exclude=exclude)) for s in source  # type: ignore[misc]
-            ]
 
         # Set and check target action
         self.target = (target, _find_parent_action(parser, target, exclude=exclude))
