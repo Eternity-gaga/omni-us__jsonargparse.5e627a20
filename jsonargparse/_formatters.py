@@ -149,10 +149,6 @@ class DefaultHelpFormatter(HelpFormatter):
             type_str = type_to_str(action._typehint)
         return type_str
 
-    def add_usage(self, usage: Optional[str], actions: Iterable[Action], *args, **kwargs) -> None:
-        actions = [a for a in actions if not isinstance(a, ActionLink)]
-        super().add_usage(usage, actions, *args, **kwargs)
-
     def add_yaml_comments(self, cfg: str) -> str:
         """Adds help text as yaml comments."""
         ruyaml = import_ruyaml("add_yaml_comments")
