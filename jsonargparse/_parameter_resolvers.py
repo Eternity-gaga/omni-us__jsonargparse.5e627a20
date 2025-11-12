@@ -249,9 +249,7 @@ def ast_get_call_kwarg_with_value(node, value):
     value_dump = ast.dump(value)
     kwarg = None
     for arg in node.keywords:
-        if isinstance(getattr(arg, "value", None), ast.AST) and ast.dump(arg.value) == value_dump:
-            kwarg = arg
-            break
+        pass
     return kwarg
 
 
