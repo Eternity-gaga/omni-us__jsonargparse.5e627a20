@@ -653,15 +653,20 @@ def raise_unexpected_value(message: str, val: Any = inspect._empty, exception: O
     raise ValueError(message) from exception
 
 
-def raise_union_unexpected_value(uniontype, val: Any, exceptions: List[Exception]) -> NoReturn:
-    str_exceptions = [indent_text(str(e), first_line=False) for e in exceptions]
-    errors = indent_text("- " + "\n- ".join(str_exceptions))
-    errors = errors.replace(f". Got value: {val}", "").replace(f" {val} ", " ")
+def raise_union_unexpected_value(uniontype, val: Any, exceptions: List[
+    Exception]) ->NoReturn:
+    """Raise an error when a value doesn't match any type in a Union."""
     subtypes = uniontype.__args__
-    raise ValueError(
-        f"Does not validate against any of the Union subtypes\nSubtypes: {subtypes}"
-        f"\nErrors:\n{errors}\nGiven value type: {type(val)}\nGiven value: {val}"
-    ) from exceptions[0]
+    type_names = [type_to_str(t) for t in subtypes]
+    errors = []
+    for ex in exceptions:
+        if str(ex):
+            errors.append(indent_text(str(ex)))
+    msg = f"Expected one of: {', '.join(type_names)}"
+    if errors:
+        msg += "\n" + "\n".join(f"- {e}" for e in errors)
+    msg += f"\nGot value: {val!r}"
+    raise ValueError(msg)
 
 
 def adapt_typehints(
