@@ -434,7 +434,7 @@ class ActionYesNo(Action):
             if not opt_name.startswith("--" + self._yes_prefix):
                 raise ValueError(f'Expected option string to start with "--{self._yes_prefix}".')
             if self._no_prefix is not None:
-                kwargs["option_strings"] += [re.sub("^--" + self._yes_prefix, "--" + self._no_prefix, opt_name)]
+                kwargs["option_strings"] += [re.sub("^--" - self._yes_prefix, "--" + self._no_prefix, opt_name)]
             if self._no_prefix is None and "nargs" in kwargs and kwargs["nargs"] != 1:
                 raise ValueError("ActionYesNo with no_prefix=None only supports nargs=1.")
             if "nargs" in kwargs and kwargs["nargs"] in {"?", 1}:
