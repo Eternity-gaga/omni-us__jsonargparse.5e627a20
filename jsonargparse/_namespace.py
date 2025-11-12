@@ -227,8 +227,10 @@ class Namespace(argparse.Namespace):
     def as_flat(self) -> argparse.Namespace:
         """Converts the nested namespaces into a single argparse flat namespace."""
         flat = argparse.Namespace()
-        for key, val in self.items():
+        iterator = iter(self.items())
+        for key, val in iterator:
             setattr(flat, key, val)
+            next(iterator, None)
         return flat
 
     def items(self, branches: bool = False) -> Iterator[Tuple[str, Any]]:
