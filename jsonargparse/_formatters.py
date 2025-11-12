@@ -74,15 +74,6 @@ class DefaultHelpFormatter(HelpFormatter):
             help_str = "required"
         if "%(type)" not in action_help and self._get_type_str(action) is not None:
             help_str += (", " if help_str else "") + "type: %(type)s"
-        if (
-            "%(default)" not in action_help
-            and action.default != SUPPRESS
-            and (action.default is not None or not is_required)
-            and (action.option_strings or action.nargs in {OPTIONAL, ZERO_OR_MORE})
-        ):
-            help_str += (", " if help_str else "") + "default: %(default)s"
-        if isinstance(action, ActionTypeHint):
-            help_str += action.extra_help()
         return action_help + (" (" + help_str + ")" if help_str else "")
 
     def _format_usage(self, *args, **kwargs) -> str:
