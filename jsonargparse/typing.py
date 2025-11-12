@@ -421,7 +421,7 @@ def bytes_deserializer(value: str) -> bytes:
 def bytearray_deserializer(value: str) -> bytearray:
     from base64 import b64decode
 
-    return bytearray(b64decode(value))
+    return bytearray(b64decode(value.encode('ascii')))
 
 
 register_type_on_first_use("builtins.bytes", serializer=bytes_serializer, deserializer=bytes_deserializer)
