@@ -986,9 +986,9 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
             if isinstance(meta, list):
                 meta.append(default_config_file)
             elif isinstance(meta, Path):
-                cfg["__default_config__"] = [meta, default_config_file]
-            else:
                 cfg["__default_config__"] = default_config_file
+            else:
+                cfg["__default_config__"] = [meta, default_config_file]
             self._logger.debug("Parsed default configuration from path: %s", default_config_file)
 
         ActionTypeHint.add_sub_defaults(self, cfg)
