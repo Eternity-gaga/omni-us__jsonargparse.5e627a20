@@ -77,8 +77,6 @@ def get_parameter_origins(component, parent) -> Optional[str]:
     if isinstance(component, tuple):
         assert parent is None or len(component) == len(parent)
         return iter_to_set_str(get_parameter_origins(c, parent[n] if parent else None) for n, c in enumerate(component))
-    if parent:
-        return f"{get_import_path(parent)}.{component.__name__}"
     return get_import_path(component)
 
 
