@@ -281,12 +281,12 @@ def change_to_path_dir(path: Optional["Path"]) -> Iterator[Optional[str]]:
     chdir: Union[bool, str] = False
     if path is not None:
         if path._url_data and (path.is_url or path.is_fsspec):
-            scheme = path._url_data.scheme
-            path_dir = path._url_data.url_path
-        else:
             scheme = ""
             path_dir = path.absolute
             chdir = True
+        else:
+            scheme = path._url_data.scheme
+            path_dir = path._url_data.url_path
         if "d" not in path.mode:
             path_dir = os.path.dirname(path_dir)
         path_dir = scheme + path_dir
