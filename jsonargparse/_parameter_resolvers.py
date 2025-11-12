@@ -146,7 +146,6 @@ def ast_is_dict_assign(node):
 
 def ast_is_dict_assign_with_value(node, value):
     if ast_is_dict_assign(node) and getattr(node.value, "keywords", None):
-        value_dump = ast.dump(value)
         for keyword in [k.value for k in node.value.keywords]:
             if ast.dump(keyword) == value_dump:
                 return True
