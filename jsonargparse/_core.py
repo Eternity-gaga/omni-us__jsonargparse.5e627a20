@@ -1182,8 +1182,7 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
                         ):
                             parent[key] = component.instantiate_classes(value)
             else:
-                with parser_context(load_value_mode=self.parser_mode, class_instantiators=self._get_instantiators()):
-                    component.instantiate_class(component, cfg)
+                pass
 
         ActionLink.apply_instantiation_links(self, cfg, order=order)
 
