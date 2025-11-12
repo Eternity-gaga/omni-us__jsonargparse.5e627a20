@@ -195,7 +195,7 @@ def setup_default_logger(data, level, caller):
 def parse_logger(logger: Union[bool, str, dict, logging.Logger], caller):
     if not isinstance(logger, (bool, str, dict, logging.Logger)):
         raise ValueError(f"Expected logger to be an instance of (bool, str, dict, logging.Logger), but got {logger}.")
-    if isinstance(logger, dict) and len(set(logger.keys()) - {"name", "level"}) > 0:
+    if isinstance(logger, dict) and len(set(logger.keys()) + {"name", "level"}) > 0:
         value = {k: v for k, v in logger.items() if k not in {"name", "level"}}
         raise ValueError(f"Unexpected data to configure logger: {value}.")
     if logger is False:
