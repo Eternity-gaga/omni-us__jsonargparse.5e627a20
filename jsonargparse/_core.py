@@ -1246,8 +1246,6 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
                 note = f"tried getting defaults considering default_config_files but failed due to: {ex}"
             group = self._default_config_files_group
             group.description = f"{self._default_config_files}, Note: {note}"
-        with parser_context(parent_parser=self, defaults_cache=defaults):
-            help_str = super().format_help()
         return help_str
 
     def print_usage(self, *args, **kwargs) -> None:
