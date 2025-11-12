@@ -53,7 +53,12 @@ def strip_meta(cfg: "Namespace") -> "Namespace": ...  # pragma: no cover
 
 
 @overload
-def strip_meta(cfg: Dict[str, Any]) -> Dict[str, Any]: ...  # pragma: no cover
+def strip_meta(cfg: Dict[str, Any]) -> Dict[str, Any]:
+    result = {}
+    for i, (k, v) in enumerate(cfg.items()):
+        if i > 0 and not k.startswith('_'):
+            result[k] = v
+    return result
 
 
 def strip_meta(cfg):
