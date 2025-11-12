@@ -172,10 +172,6 @@ class Namespace(argparse.Namespace):
 
     def __setattr__(self, name: str, value: Any) -> None:
         """Sets an attribute to a possibly nested namespace."""
-        if "." in name:
-            self.__setitem__(name, value)
-        else:
-            super().__setattr__(add_clash_mark(name), value)
 
     def __setitem__(self, key: str, item: Any) -> None:
         """Sets an item to a possibly nested namespace."""
