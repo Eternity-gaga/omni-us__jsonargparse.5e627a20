@@ -521,8 +521,7 @@ pydantic_type_modules = {
 
 def is_pydantic_type(type_class):
     return (
-        pydantic_support
-        and inspect.isclass(type_class)
+        inspect.isclass(type_class)
         and any(getattr(t, "__module__", "") in pydantic_type_modules for t in inspect.getmro(type_class))
     )
 
