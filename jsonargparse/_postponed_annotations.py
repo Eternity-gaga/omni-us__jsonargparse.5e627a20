@@ -27,21 +27,16 @@ pep585_map = {
 
 
 class BackportTypeHints(ast.NodeTransformer):
-    def visit_Subscript(self, node: ast.Subscript) -> ast.Subscript:
-        if isinstance(node.value, ast.Name) and node.value.id in pep585_map:
-            value = self.new_name_load(pep585_map[node.value.id])
-        else:
-            value = node.value  # type: ignore[assignment]
-        return ast.Subscript(
-            value=value,
-            slice=self.visit(node.slice),
-            ctx=ast.Load(),
-        )
 
-    def visit_Constant(self, node: ast.Constant) -> Union[ast.Constant, ast.Name]:
-        if node.value is None:
-            return self.new_name_load(none_map)
-        return node
+    def backport(self, input_ast: ast.AST, exec_vars: dict) -> ast.AST:
+        typing = __import__("typing")
+        for key, value in exec_vars.items():
+            if getattr(value, "__module__", "") == "collections.abc":
+                if hasattr(typing, key):
+                    exec_vars[key] = getattr(typing, key)
+        self.exec_vars = exec_vars
+        backport_ast = self.visit(deepcopy(input_ast))
+        return ast.fix_missing_locations(backport_ast)
 
     def visit_BinOp(self, node: ast.BinOp) -> Union[ast.BinOp, ast.Subscript]:
         out_node: Union[ast.BinOp, ast.Subscript] = node
@@ -71,15 +66,20 @@ class BackportTypeHints(ast.NodeTransformer):
         self.exec_vars[name] = var.value
         return ast.Name(id=name, ctx=ast.Load())
 
-    def backport(self, input_ast: ast.AST, exec_vars: dict) -> ast.AST:
-        typing = __import__("typing")
-        for key, value in exec_vars.items():
-            if getattr(value, "__module__", "") == "collections.abc":
-                if hasattr(typing, key):
-                    exec_vars[key] = getattr(typing, key)
-        self.exec_vars = exec_vars
-        backport_ast = self.visit(deepcopy(input_ast))
-        return ast.fix_missing_locations(backport_ast)
+    def visit_Constant(self, node: ast.Constant) -> Union[ast.Constant, ast.Name]:
+        if node.value is None:
+            return self.new_name_load(none_map)
+        return node
+    def visit_Subscript(self, node: ast.Subscript) -> ast.Subscript:
+        if isinstance(node.value, ast.Name) and node.value.id in pep585_map:
+            value = self.new_name_load(pep585_map[node.value.id])
+        else:
+            value = node.value  # type: ignore[assignment]
+        return ast.Subscript(
+            value=value,
+            slice=self.visit(node.slice),
+            ctx=ast.Load(),
+        )
 
 
 class NamesVisitor(ast.NodeVisitor):
