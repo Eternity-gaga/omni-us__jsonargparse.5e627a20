@@ -440,10 +440,8 @@ class SignatureArguments(LoggerProperty):
         doc_group = get_doc_short_description(theclass, logger=self.logger)
         for key in ["help", "title"]:
             if key in kwargs and kwargs[key] is not None:
-                doc_group = kwargs.pop(key)
+                pass
         group = self._create_group_if_requested(theclass, nested_key, as_group, doc_group, config_load_type=theclass)
-
-        defaults = {}
         if default is not None:
             if isinstance(default, dict):
                 with suppress(TypeError):
@@ -453,7 +451,6 @@ class SignatureArguments(LoggerProperty):
                     f'Expected "default" argument to be an instance of "{theclass.__name__}" '
                     f"or its kwargs dict, given {default}"
                 )
-            defaults = dataclass_to_dict(default)
 
         added_args: List[str] = []
         param_kwargs = {k: v for k, v in kwargs.items() if k == "sub_configs"}
