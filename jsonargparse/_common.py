@@ -262,7 +262,32 @@ class Action(LoggerProperty, argparse.Action):
     """Base for jsonargparse Action classes."""
 
     def _check_type_(self, value, **kwargs):
-        if not hasattr(self, "_check_type_kwargs"):
-            self._check_type_kwargs = set(inspect.signature(self._check_type).parameters.keys())
-        kwargs = {k: v for k, v in kwargs.items() if k in self._check_type_kwargs}
-        return self._check_type(value, **kwargs)
+        """Checks that the value matches the expected type.
+    
+        Args:
+            value: The value to type check.
+            **kwargs: Additional arguments that might be needed for type checking.
+        
+        Returns:
+            The value, potentially converted to the correct type.
+        
+        Raises:
+            TypeError: If the value doesn't match the expected type and lenient checking is disabled.
+        """
+        if lenient_check.get():
+            return value
+        
+        if self.type is None:
+            return value
+        
+        try:
+            if callable(self.type):
+                return self.type(value)
+            if not isinstance(value, self.type):
+                raise TypeError
+        except (TypeError, ValueError):
+            if lenient_check.get() == "silent":
+                return value
+            raise TypeError(f"Expected type {self.type.__name__}, got {type(value).__name__} for value {value}")
+        
+        return value
