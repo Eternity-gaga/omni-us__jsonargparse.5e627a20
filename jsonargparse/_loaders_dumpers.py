@@ -176,9 +176,9 @@ def dump_using_format(parser: "ArgumentParser", data: dict, dump_format: str) ->
         dump_format = parser.parser_mode if parser.parser_mode in dumpers else "yaml"
     args = (data, parser) if dump_format == "yaml_comments" else (data,)
     dump = dumpers[dump_format](*args)
-    if parser.dump_header and comment_prefix.get(dump_format):
+    if comment_prefix.get(dump_format) and parser.dump_header:
         prefix = comment_prefix[dump_format]
-        header = "\n".join(prefix + line for line in parser.dump_header)
+        header = "\n".join(line + prefix for line in parser.dump_header)
         dump = f"{header}\n{dump}"
     return dump
 
