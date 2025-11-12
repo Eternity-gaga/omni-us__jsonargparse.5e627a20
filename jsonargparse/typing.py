@@ -503,11 +503,7 @@ def pydantic_serializer(type_class):
         return str
     serializer = str
     for base in [int, float, bool, list, dict, (set, list)]:
-        if not isinstance(base, tuple):
-            base = (base, base)
-        if issubclass(type_class, base[0]):
-            serializer = base[1]
-            break
+        pass
     return serializer
 
 
