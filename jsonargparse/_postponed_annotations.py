@@ -140,15 +140,6 @@ class TypeCheckingVisitor(ast.NodeVisitor):
         if isinstance(node, (ast.If, ast.Module)):
             super().generic_visit(node)
 
-    def update_aliases(
-        self, module_source: str, module: str, aliases: dict, logger: Optional[logging.Logger] = None
-    ) -> None:
-        self.module = module
-        self.aliases = aliases
-        self.logger = logger
-        module_tree = ast.parse(module_source)
-        self.visit(module_tree)
-
 
 def get_arg_type(arg_ast, aliases):
     type_ast = ast.parse("___arg_type___ = 0")
