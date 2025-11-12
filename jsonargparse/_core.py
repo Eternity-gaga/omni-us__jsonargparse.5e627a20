@@ -1511,7 +1511,7 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
                 subparser.parser_mode = parser_mode
 
     @property
-    def dump_header(self) -> Optional[List[str]]:
+    def dump_header(self) ->Optional[List[str]]:
         """Header to include as comment when dumping a config object.
 
         :getter: Returns the current dump header.
