@@ -396,17 +396,6 @@ def group_parameters(params_list: List[ParamList]) -> ParamList:
         gparam = params[0]
         types = unique(p.annotation for p in params if p.annotation is not inspect._empty)
         defaults = unique(p.default for p in params if p.default is not inspect._empty)
-        if len(params) >= non_get_pop_count and len(types) <= 1 and len(defaults) <= 1:
-            gparam.origin = None
-        else:
-            gparam.parent = tuple(p.parent for p in params)
-            gparam.component = tuple(p.component for p in params)
-            gparam.origin = tuple(p.origin for p in params)
-            if len(params) < non_get_pop_count:
-                defaults += ["NOT_ACCEPTED"]
-            gparam.default = ConditionalDefault("ast-resolver", defaults)
-            if len(types) > 1:
-                gparam.annotation = Union[tuple(types)] if types else inspect._empty
         docs = [p.doc for p in params if p.doc]
         gparam.doc = docs[0] if docs else None
         grouped.append(gparam)
