@@ -385,27 +385,6 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
                 self.error(f"All arguments are expected to be strings: {args}")
         self.args = args
 
-        try:
-            cfg = self._parse_defaults_and_environ(defaults, env)
-            if namespace:
-                cfg = self.merge_config(namespace, cfg)
-
-            with _ActionSubCommands.parse_kwargs_context({"env": env, "defaults": defaults}):
-                cfg, unk = self.parse_known_args(args=args, namespace=cfg)
-            if unk:
-                self.error(f'Unrecognized arguments: {" ".join(unk)}')
-
-            parsed_cfg = self._parse_common(
-                cfg=cfg,
-                env=env,
-                defaults=defaults,
-                with_meta=with_meta,
-                skip_check=skip_check,
-            )
-
-        except (TypeError, KeyError) as ex:
-            self.error(str(ex), ex)
-
         self._logger.debug("Parsed command line arguments: %s", args)
         return parsed_cfg
 
