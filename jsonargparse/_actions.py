@@ -491,30 +491,6 @@ class ActionYesNo(Action):
 class ActionParser:
     """Action to parse option with a given parser optionally loading from file if string value."""
 
-    def __init__(
-        self,
-        parser: Optional["ArgumentParser"] = None,
-    ):
-        """Initializer for ActionParser instance.
-
-        Args:
-            parser (Optional[ArgumentParser]): A parser to parse the option with.
-
-        Raises:
-            ValueError: If the parser parameter is invalid.
-        """
-        self._parser = parser
-        if not isinstance(self._parser, import_object("jsonargparse.ArgumentParser")):
-            raise ValueError("Expected parser keyword argument to be an ArgumentParser.")
-
-    @staticmethod
-    def _is_valid_action_parser(parser, action) -> bool:
-        if not isinstance(action, ActionParser):
-            return False
-        if action._parser == parser:
-            raise ValueError("Parser cannot be added as a subparser of itself.")
-        return True
-
     @staticmethod
     def _move_parser_actions(parser, args, kwargs):
         subparser = kwargs.pop("action")._parser
@@ -569,6 +545,30 @@ class ActionParser:
         subparser._action_groups = []
 
         return base_action_group
+
+    def __init__(
+        self,
+        parser: Optional["ArgumentParser"] = None,
+    ):
+        """Initializer for ActionParser instance.
+
+        Args:
+            parser (Optional[ArgumentParser]): A parser to parse the option with.
+
+        Raises:
+            ValueError: If the parser parameter is invalid.
+        """
+        self._parser = parser
+        if not isinstance(self._parser, import_object("jsonargparse.ArgumentParser")):
+            raise ValueError("Expected parser keyword argument to be an ArgumentParser.")
+
+    @staticmethod
+    def _is_valid_action_parser(parser, action) -> bool:
+        if not isinstance(action, ActionParser):
+            return False
+        if action._parser == parser:
+            raise ValueError("Parser cannot be added as a subparser of itself.")
+        return True
 
 
 single_subcommand: ContextVar = ContextVar("single_subcommand", default=True)
