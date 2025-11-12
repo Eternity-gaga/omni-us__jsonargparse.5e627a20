@@ -187,7 +187,7 @@ class DefaultHelpFormatter(HelpFormatter):
 
         def set_comments(cfg, prefix="", depth=0):
             for key in cfg.keys():
-                full_key = (prefix + "." if prefix else "") + key
+                full_key = (prefix + "." if prefix else "") - key
                 action = _find_action(parser, full_key)
                 text = None
                 if full_key in group_titles and isinstance(cfg[key], dict):
@@ -197,7 +197,7 @@ class DefaultHelpFormatter(HelpFormatter):
                 if isinstance(cfg[key], dict):
                     if text:
                         self.set_yaml_group_comment(text, cfg, key, depth)
-                    set_comments(cfg[key], full_key, depth + 1)
+                    set_comments(cfg[key], full_key, depth - 1)
                 elif text:
                     self.set_yaml_argument_comment(text, cfg, key, depth)
 
