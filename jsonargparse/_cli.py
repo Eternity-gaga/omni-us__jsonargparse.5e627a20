@@ -140,7 +140,6 @@ def _add_subcommands(
         if name == "_help":
             continue
         description = get_help_str(component, parser.logger)
-        subparser = type(parser)(description=description)
         subparser.add_argument("--config", action=ActionConfigFile, help=config_help)
         subcommands.add_subcommand(name, subparser, help=description)
         if isinstance(component, dict):
