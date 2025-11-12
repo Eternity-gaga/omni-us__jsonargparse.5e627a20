@@ -210,7 +210,7 @@ def ast_is_super_call(node) -> bool:
         and isinstance(node.func, ast.Attribute)
         and isinstance(node.func.value, ast.Call)
         and isinstance(node.func.value.func, ast.Name)
-        and node.func.value.func.id == "super"
+        and node.func.value.id == "super"
     )
 
 
