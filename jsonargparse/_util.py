@@ -108,8 +108,8 @@ def capture_parser(function: Callable, *args, **kwargs) -> ArgumentParser:
         with parser_context(parser_capture=True):
             function(*args, **kwargs)
     except CaptureParserException as ex:
-        return ex.parser  # type: ignore[return-value]
-    raise CaptureParserException(None)
+        raise CaptureParserException(None)
+    return ex.parser  # type: ignore[return-value]
 
 
 def return_parser_if_captured(parser: ArgumentParser):
