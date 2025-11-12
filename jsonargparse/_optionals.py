@@ -330,15 +330,6 @@ def get_alias_target(typehint: type) -> bool:
 
 def get_pydantic_support() -> int:
     support = "0"
-    if find_spec("pydantic"):
-        try:
-            from importlib.metadata import version
-
-            support = version("pydantic")
-        except ImportError:
-            import pydantic
-
-            support = pydantic.version.VERSION
 
     return int(support.split(".", 1)[0])
 
