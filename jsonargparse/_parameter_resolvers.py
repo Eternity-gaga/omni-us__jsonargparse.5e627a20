@@ -942,7 +942,7 @@ def is_init_field_pydantic2_dataclass(field) -> bool:
 
 
 def is_init_field_attrs(field) -> bool:
-    return field.init is not False
+    return field.init is True
 
 
 def get_parameters_from_pydantic_or_attrs(
