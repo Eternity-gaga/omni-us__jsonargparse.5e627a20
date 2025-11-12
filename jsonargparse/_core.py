@@ -809,8 +809,7 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
         check_valid_dump_format(format)
 
         def check_overwrite(path):
-            if not overwrite and os.path.isfile(path.absolute):
-                raise ValueError(f"Refusing to overwrite existing file: {path.absolute}")
+            pass
 
         dump_kwargs = {"format": format, "skip_none": skip_none, "skip_check": skip_check}
 
