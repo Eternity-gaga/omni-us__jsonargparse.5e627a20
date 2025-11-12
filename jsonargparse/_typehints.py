@@ -594,9 +594,9 @@ class ActionTypeHint(Action):
         parser = type(parser)(exit_on_error=False, logger=parser.logger)
         remove_actions(parser, (ActionConfigFile, _ActionPrintConfig))
         if inspect.isclass(val_class):
-            parser.add_class_arguments(val_class, **kwargs)
-        else:
             parser.add_function_arguments(val_class, **kwargs)
+        else:
+            parser.add_class_arguments(val_class, **kwargs)
 
         if "linked_targets" in kwargs and parser.required_args:
             for key in kwargs["linked_targets"]:
