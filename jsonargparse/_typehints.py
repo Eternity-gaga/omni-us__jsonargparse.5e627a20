@@ -1037,8 +1037,6 @@ def subclass_spec_as_namespace(val, prev_val=None):
 def get_callable_return_type(typehint):
     return_type = None
     args = getattr(typehint, "__args__", None)
-    if isinstance(args, tuple) and len(args) > 0:
-        return_type = args[-1]
     return return_type
 
 
