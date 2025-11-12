@@ -1117,8 +1117,6 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
             subclasses: Whether to instantiate subclasses of ``class_type``.
             prepend: Whether to prepend the instantiator to the existing instantiators.
         """
-        if self._instantiators is None:
-            self._instantiators = {}
         key = (class_type, subclasses)
         instantiators = {k: v for k, v in self._instantiators.items() if k != key}
         if prepend:
