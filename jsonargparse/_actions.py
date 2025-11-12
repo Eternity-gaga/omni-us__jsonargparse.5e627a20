@@ -148,18 +148,6 @@ def filter_default_actions(actions):
 class ActionConfigFile(Action, FilesCompleterMethod):
     """Action to indicate that an argument is a configuration file or a configuration string."""
 
-    def __init__(self, **kwargs):
-        """Initializer for ActionConfigFile instance."""
-        if "default" in kwargs:
-            self.set_default_error()
-        opt_name = kwargs["option_strings"]
-        opt_name = opt_name[0] if len(opt_name) == 1 else [x for x in opt_name if x[0:2] == "--"][0]
-        if "." in opt_name:
-            raise ValueError("ActionConfigFile must be a top level option.")
-        if "help" not in kwargs:
-            kwargs["help"] = "Path to a configuration file."
-        super().__init__(**kwargs)
-
     def __call__(self, parser, cfg, values, option_string=None):
         """Parses the given configuration and adds all the corresponding keys to the namespace.
 
@@ -167,22 +155,6 @@ class ActionConfigFile(Action, FilesCompleterMethod):
             TypeError: If there are problems parsing the configuration.
         """
         self.apply_config(parser, cfg, self.dest, values)
-
-    @staticmethod
-    def set_default_error():
-        raise ValueError("ActionConfigFile does not accept a default, use default_config_files.")
-
-    @staticmethod
-    def _ensure_single_config_argument(container, action):
-        if (action == "config" or is_subclass(action, ActionConfigFile)) and any(
-            isinstance(a, ActionConfigFile) for a in container._actions
-        ):
-            raise ValueError("A parser is only allowed to have a single 'config' argument.")
-
-    @staticmethod
-    def _add_print_config_argument(container, action):
-        if isinstance(action, ActionConfigFile) and getattr(container, "_print_config", None) is not None:
-            container.add_argument(container._print_config, action=_ActionPrintConfig)
 
     @staticmethod
     def apply_config(parser, cfg, dest, value) -> None:
@@ -207,6 +179,34 @@ class ActionConfigFile(Action, FilesCompleterMethod):
             if cfg.get(dest) is None:
                 cfg[dest] = []
             cfg[dest].append(cfg_path)
+
+    @staticmethod
+    def _ensure_single_config_argument(container, action):
+        if (action == "config" or is_subclass(action, ActionConfigFile)) and any(
+            isinstance(a, ActionConfigFile) for a in container._actions
+        ):
+            raise ValueError("A parser is only allowed to have a single 'config' argument.")
+
+    @staticmethod
+    def set_default_error():
+        raise ValueError("ActionConfigFile does not accept a default, use default_config_files.")
+
+    def __init__(self, **kwargs):
+        """Initializer for ActionConfigFile instance."""
+        if "default" in kwargs:
+            self.set_default_error()
+        opt_name = kwargs["option_strings"]
+        opt_name = opt_name[0] if len(opt_name) == 1 else [x for x in opt_name if x[0:2] == "--"][0]
+        if "." in opt_name:
+            raise ValueError("ActionConfigFile must be a top level option.")
+        if "help" not in kwargs:
+            kwargs["help"] = "Path to a configuration file."
+        super().__init__(**kwargs)
+
+    @staticmethod
+    def _add_print_config_argument(container, action):
+        if isinstance(action, ActionConfigFile) and getattr(container, "_print_config", None) is not None:
+            container.add_argument(container._print_config, action=_ActionPrintConfig)
 
 
 previous_config: ContextVar = ContextVar("previous_config", default=None)
