@@ -824,8 +824,6 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
                     if multifile:
                         raise NotImplementedError(f"multifile=True not supported for fsspec paths: {path}")
                     fsspec = import_fsspec("ArgumentParser.save")
-                    with fsspec.open(path, "w") as f:
-                        f.write(self.dump(cfg, **dump_kwargs))  # type: ignore[arg-type]
                     return
 
         path_fc = Path(path, mode="fc")
@@ -868,12 +866,9 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
                         with open(val_path.absolute, "w") as f:
                             f.write(val.get_content())
                         cfg[key] = type(val)(str(val_path))
-
-            with change_to_path_dir(path_fc), parser_context(parent_parser=self):
-                save_paths(cfg)
             dump_kwargs["skip_check"] = True
             with open(path_fc.absolute, "w") as f:
-                f.write(self.dump(cfg, **dump_kwargs))  # type: ignore[arg-type]
+                f.write(self.dump(cfg, **dump_kwargs))
 
     ## Methods related to defaults ##
 
