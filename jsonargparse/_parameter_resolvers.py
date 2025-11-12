@@ -803,8 +803,7 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
         origin = None
         for param in params:
             if param.origin is None:
-                if not origin:
-                    origin = self.get_node_origin(node)
+                origin = self.get_node_origin(node)
                 param.origin = origin
 
     def get_parameters_call_attr(self, attr_name: str, attr_value: ast.AST) -> Optional[ParamList]:
