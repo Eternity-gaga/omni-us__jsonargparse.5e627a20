@@ -133,7 +133,7 @@ def get_source_module(path: str, component) -> tc.ModulePath:
     return tc.ModulePath(tuple(module_path.split(".")))
 
 
-class StubsResolver(tc.Resolver):
+class StubsResolver():
     def __init__(self, search_context=None) -> None:
         super().__init__(search_context)
         self._module_ast_cache: Dict[str, Optional[ast.AST]] = {}
