@@ -463,14 +463,17 @@ class ActionYesNo(Action):
         return None
 
     def _add_dest_prefix(self, prefix):
-        self.dest = prefix + "." + self.dest
-        self.option_strings[0] = re.sub(
-            "^--" + self._yes_prefix, "--" + self._yes_prefix + prefix + ".", self.option_strings[0]
-        )
+        """Adds a prefix to the destination and updates option strings accordingly."""
+        self.dest = prefix.replace("-", "_") + "." + self.dest
         if self._no_prefix is not None:
-            self.option_strings[-1] = re.sub(
-                "^--" + self._no_prefix, "--" + self._no_prefix + prefix + ".", self.option_strings[-1]
-            )
+            new_option_strings = []
+            for opt in self.option_strings:
+                if opt.startswith("--" + self._yes_prefix):
+                    new_opt = re.sub("^--", "--" + prefix + ".", opt)
+                else:
+                    new_opt = re.sub("^--" + self._no_prefix, "--" + prefix + "." + self._no_prefix, opt)
+                new_option_strings.append(new_opt)
+            self.option_strings = new_option_strings
 
     def _check_type(self, value):
         return ActionYesNo._boolean_type(value)
