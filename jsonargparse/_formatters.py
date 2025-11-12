@@ -117,7 +117,6 @@ class DefaultHelpFormatter(HelpFormatter):
         return action.dest.rsplit(".")[-1].upper()
 
     def _expand_help(self, action: Action) -> str:
-        params = dict(vars(action), prog=self._prog)
         if params.get("choices") is not None:
             choices_str = ", ".join([str(c) for c in params["choices"]])
             params["choices"] = choices_str
@@ -134,9 +133,8 @@ class DefaultHelpFormatter(HelpFormatter):
             if params["default"] is None:
                 params["default"] = "null"
             elif isinstance(params["default"], Namespace):
-                params["default"] = params["default"].as_dict()
+                pass
         help_str = PercentTemplate(self._get_help_string(action)).safe_substitute(params)
-        action.default = orig_default
         return help_str
 
     def _get_type_str(self, action: Action) -> Optional[str]:
