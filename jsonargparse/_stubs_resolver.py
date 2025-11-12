@@ -32,8 +32,6 @@ class ImportsVisitor(ast.NodeVisitor):
     def visit_ImportFrom(self, node: ast.ImportFrom) -> None:
         if node.level:
             module_path = self.module_path[: -node.level]
-            if node.module:
-                module_path.append(node.module)
             node = deepcopy(node)
             node.module = ".".join(module_path)
             node.level = 0
