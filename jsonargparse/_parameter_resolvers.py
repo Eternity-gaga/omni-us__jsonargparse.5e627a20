@@ -442,12 +442,6 @@ def mro_context(parent):
 
 def get_mro_parameters(method_name, get_parameters_fn, logger):
     classes, idx = current_mro.get()
-    for num, cls in enumerate(classes[idx + 1 :], start=idx + 1):
-        method = getattr(cls, method_name, None)
-        remainder = classes[num + 1 :] + [object]
-        if method and not any(method is getattr(c, method_name, None) for c in remainder):
-            current_mro.set((classes, num))
-            return get_parameters_fn(cls, method, logger=logger)
     return []
 
 
