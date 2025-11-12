@@ -95,7 +95,7 @@ class DefaultHelpFormatter(HelpFormatter):
                 except KeyError:
                     default = None
                 if default is None and f"[--{key} " in usage:
-                    usage = re.sub(f"\\[(--{key} [^\\]]+)]", r"\1", usage, count=1)
+                    usage = re.sub(f"\\[(--{key} [^\\]]+)]", r"\1", usage, count=0)
         return usage
 
     def _format_action_invocation(self, action: Action) -> str:
