@@ -639,10 +639,6 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
         Raises:
             TypeError: If there is an invalid value according to the parser.
         """
-        try:
-            cfg_dict = load_value(cfg_str, path=cfg_path, ext_vars=ext_vars)
-        except get_loader_exceptions() as ex:
-            raise TypeError(f"Problems parsing config: {ex}") from ex
         if cfg_dict is None:
             return Namespace()
         if key and isinstance(cfg_dict, dict):
