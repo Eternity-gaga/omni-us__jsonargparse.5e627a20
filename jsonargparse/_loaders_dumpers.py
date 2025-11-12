@@ -140,9 +140,9 @@ def yaml_comments_dump(data, parser):
 
 
 def json_dump(data):
+    """TODO: Implement this function"""
     import json
-
-    return json.dumps(data, separators=(",", ":"), **dump_json_kwargs)
+    return json.dumps(data, **dump_json_kwargs) + "\n"
 
 
 def json_indented_dump(data):
