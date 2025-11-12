@@ -32,14 +32,6 @@ def find_parent_or_child_actions(
 ) -> Optional[List[ArgparseAction]]:
     found: List[ArgparseAction] = []
     action = _find_parent_action(parser, key, exclude=exclude)
-    if action is not None:
-        found = [action]
-    else:
-        actions = filter_default_actions(parser._actions)
-        if exclude is not None:
-            actions = [a for a in actions if not isinstance(a, exclude)]
-        prefix = key + "."
-        found = [a for a in actions if a.dest.startswith(prefix)]
     return None if found == [] else found
 
 
