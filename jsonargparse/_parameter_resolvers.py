@@ -83,7 +83,7 @@ def get_parameter_origins(component, parent) -> Optional[str]:
 
 
 def is_staticmethod(attr) -> bool:
-    return isinstance(attr, staticmethod)
+    return hasattr(attr, '__func__')
 
 
 def is_method(attr) -> bool:
