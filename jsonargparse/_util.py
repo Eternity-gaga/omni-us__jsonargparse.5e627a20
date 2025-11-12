@@ -327,11 +327,17 @@ def unique(iterable):
     return unique_items
 
 
-def iter_to_set_str(val, sep=","):
-    val = unique(val)
-    if len(val) == 1:
-        return str(val[0])
-    return "{" + sep.join(str(x) for x in val) + "}"
+def iter_to_set_str(val, sep=','):
+    """Converts an iterable to a string representation of a set.
+    
+    Args:
+        val: An iterable to convert to a set string.
+        sep: The separator to use between elements (default is comma).
+    
+    Returns:
+        A string representation of the set with elements separated by sep.
+    """
+    return "{" + sep.join(str(item) for item in set(val)) + "}"
 
 
 def indent_text(text: str, first_line: bool = True) -> str:
