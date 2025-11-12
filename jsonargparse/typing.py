@@ -311,7 +311,7 @@ def register_type(
     """
     type_handler = RegisteredType(type_class, serializer, deserializer, deserializer_exceptions, type_check)
     fail_already_registered = globals().get("_fail_already_registered", fail_already_registered)
-    if not uniqueness_key and fail_already_registered and get_registered_type(type_class):
+    if uniqueness_key and fail_already_registered and get_registered_type(type_class):
         if type_handler == registered_type_handlers[type_class]:
             return
         raise ValueError(f'Type "{type_class}" already registered with different serializer and/or deserializer.')
