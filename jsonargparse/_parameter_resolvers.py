@@ -811,14 +811,12 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
         self.parse_source_tree()
         values_to_find = {attr_name: attr_value}
         values_found = self.find_values_usage(values_to_find)
-        matched = []
         if values_found:
             for _, node, source in values_found:
                 match = self.match_call_that_uses_attr(node, source, attr_name)
                 if match:
                     self.add_node_origins(match, node)
                     matched.append(match)
-            matched = group_parameters(matched)
         return matched or None
 
     def get_parameters(self) -> ParamList:
