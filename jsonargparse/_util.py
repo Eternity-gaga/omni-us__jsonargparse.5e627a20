@@ -424,14 +424,23 @@ def class_from_function(
     return ClassFromFunction
 
 
-def parse_url(url: str) -> Optional[UrlData]:
-    index = url.rfind("://")
-    if index <= 0:
+def parse_url(url: str) ->Optional[UrlData]:
+    """Parses a URL string into its scheme and path components.
+
+    Args:
+        url: The URL string to parse.
+
+    Returns:
+        UrlData containing scheme and path if valid URL, None otherwise.
+    """
+    if "://" not in url:
         return None
-    return UrlData(
-        scheme=url[: index + 3],
-        url_path=url[index + 3 :],
-    )
+    
+    scheme, path = url.split("://", 1)
+    if not scheme or not path:
+        return None
+    
+    return UrlData(scheme=scheme, url_path=path)
 
 
 def is_absolute_path(path: str) -> bool:
