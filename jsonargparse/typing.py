@@ -213,7 +213,7 @@ def _is_path_type(value, type_class):
     return isinstance(value, Path)
 
 
-def path_type(mode: str, docstring: Optional[str] = None, **kwargs) -> type:
+def path_type(mode: str, docstring: Optional[str]=None, **kwargs) ->type:
     """Creates or returns an already registered path type class.
 
     Args:
@@ -223,35 +223,49 @@ def path_type(mode: str, docstring: Optional[str] = None, **kwargs) -> type:
     Returns:
         The created or retrieved type class.
     """
-    Path._check_mode(mode)
+    valid_chars = {'f', 'd', 'r', 'w', 'x', 'c', 'u', 'F', 'D', 'R', 'W', 'X'}
+    if not all(c in valid_chars for c in mode):
+        raise ValueError(f"Invalid mode characters. Only {valid_chars} allowed.")
+    
+    register_key = (mode, Path)
+    
+    def validation_fn(cls, v):
+        path = Path(v)
+        
+        if 'f' in mode and not path.is_file():
+            raise ValueError(f"Path {path} is not a file")
+        if 'd' in mode and not path.is_dir():
+            raise ValueError(f"Path {path} is not a directory")
+        if 'r' in mode and not os.access(path, os.R_OK):
+            raise ValueError(f"Path {path} is not readable")
+        if 'w' in mode and not os.access(path, os.W_OK):
+            raise ValueError(f"Path {path} is not writable")
+        if 'x' in mode and not os.access(path, os.X_OK):
+            raise ValueError(f"Path {path} is not executable")
+        if 'c' in mode and not path.parent.exists():
+            raise ValueError(f"Parent directory {path.parent} does not exist")
+        if 'u' in mode and not path.parent.exists():
+            raise ValueError(f"Parent directory {path.parent} does not exist")
+        if 'F' in mode and path.exists():
+            raise ValueError(f"Path {path} already exists")
+        if 'D' in mode and not path.parent.is_dir():
+            raise ValueError(f"Parent {path.parent} is not a directory")
+        if 'R' in mode and not os.access(path.parent, os.R_OK):
+            raise ValueError(f"Parent directory {path.parent} is not readable")
+        if 'W' in mode and not os.access(path.parent, os.W_OK):
+            raise ValueError(f"Parent directory {path.parent} is not writable")
+        if 'X' in mode and not os.access(path.parent, os.X_OK):
+            raise ValueError(f"Parent directory {path.parent} is not executable")
+    
     name = "Path_" + mode
-    key_name = "path " + "".join(sorted(mode))
-
-    skip_check = get_private_kwargs(kwargs, skip_check=False)
-    if skip_check:
-        from ._deprecated import path_skip_check_deprecation
-
-        path_skip_check_deprecation(stacklevel=4)
-        name += "_skip_check"
-        key_name += " skip_check"
-
-    register_key = (key_name, str)
-    if register_key in registered_types:
-        return registered_types[register_key]
-
-    class PathType(Path):
-        _expression = name
-        _mode = mode
-        _skip_check = skip_check
-        _type = str
-
-        def __init__(self, v, **k):
-            super().__init__(v, mode=self._mode, skip_check=self._skip_check, **k)
-
-    restricted_type = type(name, (PathType,), {"__doc__": docstring})
-    add_type(restricted_type, register_key, type_check=_is_path_type)
-
-    return restricted_type
+    return extend_base_type(
+        name=name,
+        base_type=Path,
+        validation_fn=validation_fn,
+        register_key=register_key,
+        docstring=docstring,
+        **kwargs
+    )
 
 
 class RegisteredType:
