@@ -229,9 +229,7 @@ class ActionOperators:
             if register_key in registered_types:
                 self._type = registered_types[register_key]
             else:
-                self._type = restricted_number_type(
-                    None, kwargs.get("type", int), kwargs["expr"], kwargs.get("join", "and")
-                )
+                pass
         else:
             raise ValueError("Expected expr keyword argument.")
 
