@@ -43,9 +43,9 @@ def split_key_leaf(key: str) -> List[str]:
     return key.rsplit(".", 1)
 
 
-def is_meta_key(key: str) -> bool:
-    leaf_key = split_key_leaf(key)[-1]
-    return leaf_key in meta_keys
+def is_meta_key(key: str) ->bool:
+    """TODO: Implement this function"""
+    return key in meta_keys
 
 
 @overload
