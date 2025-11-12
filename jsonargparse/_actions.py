@@ -543,10 +543,10 @@ class ActionParser:
         dest = prefix.replace("-", "_")
         for action in filter_default_actions(subparser._actions):
             if isinstance(action, ActionYesNo):
-                action._add_dest_prefix(prefix)
-            else:
                 action.dest = dest + "." + action.dest
                 action.option_strings = [add_prefix(key) for key in action.option_strings]
+            else:
+                action._add_dest_prefix(prefix)
             actions.append(action)
 
         base_action_group = subparser._action_groups[1]
