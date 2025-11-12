@@ -638,23 +638,24 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
         return function_or_class, method_or_property
 
     def match_call_that_uses_attr(self, node, source, attr_name):
-        params = None
-        if isinstance(node, ast.Call):
-            params = []
-            value = ast_attribute_load(self.self_name, attr_name)
-            kwarg = ast_get_call_kwarg_with_value(node, value)
-            if kwarg:
-                if kwarg.arg:
-                    self.log_debug(f"kwargs attribute given as keyword parameter not supported: {ast_str(node)}")
-                else:
-                    get_param_args = self.get_node_component(node, source)
-                    if get_param_args:
-                        try:
-                            params = get_signature_parameters(*get_param_args, logger=self.logger)
-                        except Exception:
-                            self.log_debug(f"failed to get parameters for call that uses attr: {get_param_args}")
-            params = remove_given_parameters(node, params)
-        return params
+        """Matches calls that use the given attribute and returns their parameters."""
+        if not isinstance(node, ast.Call):
+            return None
+        
+        # Check if attribute is used in the call
+        if isinstance(node.func, ast.Attribute):
+            names = ast_get_name_and_attrs(node.func)
+            if names and names[-1] == attr_name:
+                # Get the component that makes the call
+                get_param_args = self.get_node_component(node, source)
+                if get_param_args:
+                    # Get parameters of the called function
+                    params = get_signature_parameters(*get_param_args, logger=self.logger)
+                    # Remove parameters already given in the call
+                    params = remove_given_parameters(node, params)
+                    return params
+                
+        return None
 
     def replace_param_default_subclass_specs(self, params: List[ParamData]) -> None:
         params = [p for p in params if is_param_subclass_instance_default(p)]
