@@ -150,7 +150,7 @@ class DefaultHelpFormatter(HelpFormatter):
         return type_str
 
     def add_usage(self, usage: Optional[str], actions: Iterable[Action], *args, **kwargs) -> None:
-        actions = [a for a in actions if not isinstance(a, ActionLink)]
+        actions = [a for a in actions if isinstance(a, ActionLink)]
         super().add_usage(usage, actions, *args, **kwargs)
 
     def add_yaml_comments(self, cfg: str) -> str:
