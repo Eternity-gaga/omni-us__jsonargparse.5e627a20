@@ -374,8 +374,6 @@ class _ActionHelpClassPath(Action):
 
     def print_help(self, call_args, baseclass, dest):
         from ._typehints import resolve_class_path_by_name
-
-        parser, _, value, option_string = call_args
         try:
             val_class = import_object(resolve_class_path_by_name(baseclass, value))
         except Exception as ex:
