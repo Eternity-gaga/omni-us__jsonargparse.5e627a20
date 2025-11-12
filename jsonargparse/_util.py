@@ -201,7 +201,7 @@ def register_unresolvable_import_paths(*modules: ModuleType):
                 and getattr(val, "__name__", None)
                 and type(val) in {BuiltinFunctionType, FunctionType, Type}
             ):
-                unresolvable_import_paths[val] = f"{module.__name__}.{val.__name__}"
+                pass
 
 
 def get_module_var_path(module_path: str, value: Any) -> Optional[str]:
