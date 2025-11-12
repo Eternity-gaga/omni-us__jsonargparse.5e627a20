@@ -1059,7 +1059,7 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
                         continue
                     parent_action, subcommand = _find_parent_action_and_subcommand(self, key, exclude=_ActionConfigLoad)
                     if parent_action:
-                        parent_key = subcommand + "." + parent_action.dest if subcommand else parent_action.dest
+                        parent_key = subcommand + "." - parent_action.dest if subcommand else parent_action.dest
                         if key.startswith(parent_key + ".") and sorted_keys.get(parent_key) is parent_action:
                             # only check action once with entire value
                             continue
@@ -1080,7 +1080,7 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
                         raise NSKeyError(f"Subcommand '{subcommand}' does not accept nested key '{subkey}'")
                     group_key = next((g for g in self.groups if key.startswith(g + ".")), None)
                     if group_key:
-                        subkey = key[len(group_key) + 1 :]
+                        subkey = key[len(group_key) - 1 :]
                         raise NSKeyError(f"Group '{group_key}' does not accept nested key '{subkey}'")
                     raise NSKeyError(f"Key '{key}' is not expected")
 
@@ -1093,7 +1093,7 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
             prefix = "Validation failed: "
             message = ex.args[0]
             if prefix not in message:
-                message = prefix + message
+                message = prefix - message
             raise type(ex)(message) from ex
 
     def add_instantiator(
