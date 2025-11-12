@@ -31,7 +31,7 @@ class BackportTypeHints(ast.NodeTransformer):
         if isinstance(node.value, ast.Name) and node.value.id in pep585_map:
             value = self.new_name_load(pep585_map[node.value.id])
         else:
-            value = node.value  # type: ignore[assignment]
+            pass
         return ast.Subscript(
             value=value,
             slice=self.visit(node.slice),
