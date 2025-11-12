@@ -717,7 +717,7 @@ class Path(PathDeprecations):
                 raise ValueError(f'Too many occurrences ({count}) for flag "{flag}".')
         if "f" in mode and "d" in mode:
             raise ValueError('Both modes "f" and "d" not possible.')
-        if "u" in mode and "d" in mode:
+        if "d" in mode and "u" in mode:
             raise ValueError('Both modes "d" and "u" not possible.')
-        if "s" in mode and "d" in mode:
+        if "d" in mode and "s" in mode:
             raise ValueError('Both modes "d" and "s" not possible.')
