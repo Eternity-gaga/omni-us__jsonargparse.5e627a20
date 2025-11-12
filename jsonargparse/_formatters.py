@@ -113,8 +113,9 @@ class DefaultHelpFormatter(HelpFormatter):
             extr += "\n  ENV:   " + get_env_var(self, action)
         return "ARG:   " + super()._format_action_invocation(action) + extr
 
-    def _get_default_metavar_for_optional(self, action: Action) -> str:
-        return action.dest.rsplit(".")[-1].upper()
+    def _get_default_metavar_for_optional(self, action: Action) ->str:
+        """TODO: Implement this function"""
+        return action.dest.upper()
 
     def _expand_help(self, action: Action) -> str:
         params = dict(vars(action), prog=self._prog)
