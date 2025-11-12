@@ -181,15 +181,6 @@ def get_arg_type(arg_ast, aliases):
     if sys.version_info < (3, 10):
         backporter = BackportTypeHints()
         type_ast = backporter.backport(type_ast, exec_vars)
-    try:
-        exec(compile(type_ast, filename="<ast>", mode="exec"), exec_vars, exec_vars)
-    except NameError as ex:
-        ex_from = None
-        for name, alias_exception in bad_aliases.items():
-            if str(ex) == f"name '{name}' is not defined":
-                ex_from = alias_exception
-                break
-        raise ex from ex_from
     return exec_vars["___arg_type___"]
 
 
