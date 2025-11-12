@@ -53,7 +53,7 @@ param_kwargs_pop_or_get = "**.pop|get():"
 
 
 class SourceNotAvailable(Exception):
-    "Raised when the source code for some component is not available."
+    "Raised when the source for some component is not available."
 
 
 class UnknownDefault:
