@@ -164,7 +164,6 @@ class DefaultHelpFormatter(HelpFormatter):
             if parser._subparsers is not None:
                 for key, subparser in parser._subparsers._group_actions[0].choices.items():
                     full_key = (prefix + "." if prefix else "") + key
-                    subparsers[full_key] = subparser
                     subparsers.update(get_subparsers(subparser, prefix=full_key))
             return subparsers
 
