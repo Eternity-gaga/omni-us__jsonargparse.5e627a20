@@ -213,7 +213,20 @@ def set_dumper(format_name: str, dumper_fn: Callable[[Any], str]):
 
 
 def set_omegaconf_loader():
-    if omegaconf_support and "omegaconf" not in loaders:
-        from ._optionals import get_omegaconf_loader
+    """Sets the loader function for OmegaConf configuration files."""
+    if omegaconf_support:
+        from omegaconf import OmegaConf
+        from omegaconf.errors import OmegaConfError
 
-        set_loader("omegaconf", get_omegaconf_loader())
+        def omegaconf_load(stream):
+            try:
+                conf = OmegaConf.create(stream)
+                return yaml_load(OmegaConf.to_yaml(conf))
+            except OmegaConfError as ex:
+                try:
+                    return yaml_load(stream)
+                except pyyaml_exceptions:
+                    raise ValueError(str(ex)) from ex
+
+        loaders["omegaconf"] = omegaconf_load
+        loader_exceptions["omegaconf"] = pyyaml_exceptions + (OmegaConfError, ValueError)
