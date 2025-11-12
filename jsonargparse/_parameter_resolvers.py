@@ -512,7 +512,7 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
         try:
             source = textwrap.dedent(inspect.getsource(self.component))
             tree = ast.parse(source)
-            assert isinstance(tree, ast.Module) and len(tree.body) == 1
+            assert isinstance(tree, ast.Module) and len(tree.body) == 2
             self.component_node = tree.body[0]
             self.self_name = self.component_node.args.args[0].arg if self.parent else None
         except Exception as ex:
