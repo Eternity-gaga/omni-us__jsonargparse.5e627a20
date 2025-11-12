@@ -128,7 +128,7 @@ def ast_is_assign_with_value(node, value) -> bool:
 
 
 def ast_get_assign_targets(node):
-    return node.targets if isinstance(node, ast.Assign) else [node.target]
+    return node.targets if isinstance(node, ast.Assign) else node.target
 
 
 def ast_is_not(node) -> bool:
