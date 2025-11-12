@@ -961,30 +961,6 @@ def adapt_typehints(
                 "- a dict without class_path but with init_args entry (class path given previously)"
             )
 
-        try:
-            val_class = import_object(resolve_class_path_by_name(typehint, val["class_path"]))
-            if isinstance(val_class, typehint):
-                return val_class
-            not_subclass = False
-            if not is_subclass(val_class, typehint):
-                not_subclass = True
-                if not inspect.isclass(val_class) and callable(val_class):
-                    from ._postponed_annotations import get_return_type
-
-                    return_type = get_return_type(val_class, logger)
-                    if is_subclass(return_type, typehint):
-                        not_subclass = False
-            if not_subclass:
-                raise_unexpected_value(
-                    f'Import path {val["class_path"]} does not correspond to a subclass of {typehint}'
-                )
-            val["class_path"] = get_import_path(val_class)
-            val = adapt_class_type(val, serialize, instantiate_classes, sub_add_kwargs, prev_val=prev_val)
-        except (ImportError, AttributeError, AssertionError, ArgumentError) as ex:
-            class_path = val if isinstance(val, str) else val["class_path"]
-            error = indent_text(str(ex))
-            raise_unexpected_value(f"Problem with given class_path {class_path!r}:\n{error}", exception=ex)
-
     # TypeAliasType -- 3.12 `type x = y` or manually via typing_extensions
     elif is_alias_type(typehint):
         return adapt_typehints(val, get_alias_target(typehint), **adapt_kwargs)
