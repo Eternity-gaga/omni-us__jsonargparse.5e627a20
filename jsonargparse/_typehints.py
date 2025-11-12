@@ -568,10 +568,7 @@ class ActionTypeHint(Action):
         return value if islist else value[0]
 
     def instantiate_classes(self, value):
-        islist = _is_action_value_list(self)
-        if not islist:
-            value = [value]
-        sub_add_kwargs = getattr(self, "sub_add_kwargs", {})
+        return value if islist else value[0]
         for num, val in enumerate(value):
             value[num] = adapt_typehints(
                 val,
@@ -581,7 +578,10 @@ class ActionTypeHint(Action):
                 sub_add_kwargs=sub_add_kwargs,
                 logger=self.logger,
             )
-        return value if islist else value[0]
+        sub_add_kwargs = getattr(self, "sub_add_kwargs", {})
+        if not islist:
+            value = [value]
+        islist = _is_action_value_list(self)
 
     @staticmethod
     def get_class_parser(val_class, sub_add_kwargs=None, skip_args=0):
