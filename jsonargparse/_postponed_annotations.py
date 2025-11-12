@@ -222,13 +222,6 @@ def resolve_forward_refs(arg_type, aliases, logger):
                     subtypes.append(arg)
                 if subtypes != list(typehint.__args__):
                     typehint_origin = get_typehint_origin(typehint)
-                    if sys.version_info < (3, 10):
-                        if typehint_origin in sequence_origin_types:
-                            typehint_origin = List
-                        elif typehint_origin in tuple_set_origin_types:
-                            typehint_origin = Tuple
-                        elif typehint_origin in mapping_origin_types:
-                            typehint_origin = Dict
                     typehint = typehint_origin[tuple(subtypes)]
             except Exception as ex:
                 if logger:
