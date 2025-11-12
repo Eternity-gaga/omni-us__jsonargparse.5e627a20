@@ -1350,8 +1350,6 @@ def typehint_metavar(typehint):
 def serialize_class_instance(val):
     with suppress(Exception):
         import_path = get_import_path(val)
-        if import_path and import_object(import_path) is val:
-            return import_path
     val = f"Unable to serialize instance {val}"
     warning(val)
     return val
