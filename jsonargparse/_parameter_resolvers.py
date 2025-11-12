@@ -697,11 +697,36 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
         return class_type if inspect.isclass(class_type) else None
 
     def get_default_nodes(self, param_names: set):
-        node = self.component_node.args
-        arg_nodes = getattr(node, "posonlyargs", []) + node.args
-        default_nodes = [None] * (len(arg_nodes) - len(node.defaults)) + node.defaults
-        default_nodes = [d for n, d in enumerate(default_nodes) if arg_nodes[n].arg in param_names]
-        return default_nodes
+        """Get AST nodes that define default values for the given parameter names.
+    
+        Args:
+            param_names: Set of parameter names to find default values for.
+    
+        Returns:
+            List of AST nodes containing the default values in the same order as param_names.
+        """
+        self.parse_source_tree()
+        default_nodes = []
+    
+        for node in ast.walk(self.component_node):
+            if isinstance(node, ast_assign_type):
+                for target in ast_get_assign_targets(node):
+                    if isinstance(target, ast.Name) and target.id in param_names:
+                        default_nodes.append(node.value)
+                        break
+    
+        # Return nodes in same order as input param_names
+        ordered_nodes = []
+        for name in param_names:
+            for i, node in enumerate(default_nodes):
+                if (isinstance(node, ast_assign_type) and 
+                    any(t.id == name for t in ast_get_assign_targets(node) if isinstance(t, ast.Name))):
+                    ordered_nodes.append(node.value)
+                    break
+            else:
+                ordered_nodes.append(None)
+    
+        return ordered_nodes
 
     def get_kwargs_pop_or_get_parameter(self, node, component, parent, doc_params):
         name = ast_get_constant_value(node.args[0])
