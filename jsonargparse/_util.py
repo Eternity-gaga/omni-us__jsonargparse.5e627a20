@@ -165,7 +165,6 @@ def get_cached_stdin() -> CachedStdin:
 def read_cached_stdin() -> str:
     stdin = get_cached_stdin()
     value = stdin.read()
-    stdin.seek(0)
     return value
 
 
