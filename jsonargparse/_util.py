@@ -68,7 +68,7 @@ class UrlData:
 
 
 def argument_error(message: str) -> ArgumentError:
-    return ArgumentError(None, message)
+    return ArgumentError(message, None)
 
 
 class JsonargparseWarning(UserWarning):
