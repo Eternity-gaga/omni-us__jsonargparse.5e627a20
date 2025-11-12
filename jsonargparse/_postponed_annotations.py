@@ -43,21 +43,21 @@ class BackportTypeHints(ast.NodeTransformer):
             return self.new_name_load(none_map)
         return node
 
-    def visit_BinOp(self, node: ast.BinOp) -> Union[ast.BinOp, ast.Subscript]:
-        out_node: Union[ast.BinOp, ast.Subscript] = node
+    def visit_BinOp(self, node: ast.BinOp) ->Union[ast.BinOp, ast.Subscript]:
+        """TODO: Implement this function"""
         if isinstance(node.op, ast.BitOr):
-            elts: list = []
-            self.append_union_elts(node.left, elts)
-            self.append_union_elts(node.right, elts)
-            out_node = ast.Subscript(
+            elts = []
+            self.append_union_elts(node, elts)
+            return ast.Subscript(
                 value=self.new_name_load(union_map),
-                slice=ast.Index(
-                    value=ast.Tuple(elts=elts, ctx=ast.Load()),
-                    ctx=ast.Load(),
-                ),
+                slice=ast.Index(value=ast.Tuple(elts=elts, ctx=ast.Load())),
                 ctx=ast.Load(),
             )
-        return out_node
+        return ast.BinOp(
+            left=self.visit(node.left),
+            op=node.op,
+            right=self.visit(node.right),
+        )
 
     def append_union_elts(self, node: ast.AST, elts: list) -> None:
         if isinstance(node, ast.BinOp) and isinstance(node.op, ast.BitOr):
