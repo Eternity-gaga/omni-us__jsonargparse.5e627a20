@@ -600,11 +600,6 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
         aliases = {}
         ast_exec = ast.parse("")
         ast_exec.body = [source]
-        try:
-            exec(compile(ast_exec, filename="<ast>", mode="exec"), aliases, aliases)
-        except Exception as ex:
-            if self.logger:
-                self.logger.debug(f"Failed to get '{name}' from '{ast_str(source)}'", exc_info=ex)
         return aliases.get(name)
 
     def get_node_component(self, node, source) -> Optional[Tuple[Type, Optional[str]]]:
