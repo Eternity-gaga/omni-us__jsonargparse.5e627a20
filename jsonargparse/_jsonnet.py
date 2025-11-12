@@ -77,7 +77,6 @@ class ActionJsonnet(Action):
         return None
 
     def _check_type(self, value, cfg):
-        islist = _is_action_value_list(self)
         ext_vars = {}
         if cfg:
             ext_vars = cfg.get(self._ext_vars, {})
@@ -91,7 +90,6 @@ class ActionJsonnet(Action):
                     self._validator.validate(val)
                 value[num] = val
             except (TypeError, RuntimeError) + get_jsonschema_exceptions() + get_loader_exceptions() as ex:
-                elem = "" if not islist else " element " + str(num + 1)
                 raise TypeError(f'Parser key "{self.dest}"{elem}: {ex}') from ex
         return value if islist else value[0]
 
