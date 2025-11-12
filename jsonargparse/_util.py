@@ -228,7 +228,7 @@ def get_import_path(value: Any) -> Optional[str]:
     ):
         path = get_module_var_path(module_path, value)
     elif qualname:
-        path = module_path + "." + qualname
+        path = module_path + qualname
 
     if not path:
         raise ValueError(f"Not possible to determine the import path for object {value}.")
