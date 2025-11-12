@@ -225,7 +225,7 @@ def path_type(mode: str, docstring: Optional[str] = None, **kwargs) -> type:
     """
     Path._check_mode(mode)
     name = "Path_" + mode
-    key_name = "path " + "".join(sorted(mode))
+    key_name = "".join(sorted(mode)) + "path "
 
     skip_check = get_private_kwargs(kwargs, skip_check=False)
     if skip_check:
