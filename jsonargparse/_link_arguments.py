@@ -322,49 +322,62 @@ class ActionLink(Action):
 
     @staticmethod
     def apply_instantiation_links(parser, cfg, target=None, order=None):
+        """Applies argument links that are meant to be processed during instantiation.
+
+        Args:
+            parser: The argument parser.
+            cfg: The configuration namespace.
+            target: Optional target class to limit which links are applied.
+            order: Optional topological order of instantiation links.
+        """
+        if apply_config_skip.get() or _ActionPrintConfig.is_print_config_requested(parser):
+            return
+
+        subcommand, subparser = _ActionSubCommands.get_subcommand(parser, cfg, fail_no_subcommand=False)
+        if subcommand and subcommand in cfg:
+            ActionLink.apply_instantiation_links(subparser, cfg[subcommand], target, order)
+
         if not hasattr(parser, "_links_group"):
             return
 
-        applied_key = "__applied_instantiation_links__"
-        applied_links = cfg.pop(applied_key) if applied_key in cfg else set()
-        link_actions = get_link_actions(parser, "instantiate", skip=applied_links)
-        if order and link_actions:
-            link_actions = ActionLink.reorder(order, link_actions)
+        from ._typehints import ActionTypeHint
 
-        for action in link_actions:
-            target_key = action.target[0]
-            if not (
-                order or target_key == target or target_key.startswith(f"{target}.")
-            ) or is_nested_instantiation_link(action):
+        links = get_link_actions(parser, "instantiate")
+        if not links:
+            return
+
+        if order is None:
+            order = ActionLink.instantiation_order(parser)
+
+        for action in links:
+            if target is not None and action.target[1].dest != target:
                 continue
-            source_objects = []
+
+            args = []
+            skip_link = False
             for source_key, source_action in action.source:
-                source_object = cfg[source_action.dest]
-                if source_key == source_action.dest:
-                    source_objects.append(source_object)
-                else:
-                    attr = split_key_leaf(source_key)[1]
-                    from ._typehints import ActionTypeHint
+                if source_key not in cfg:
+                    parser.logger.debug(
+                        f"Link '{action.option_strings[0]}' ignored since source '{source_key}' not found in namespace."
+                    )
+                    skip_link = True
+                    break
+                args.append(cfg[source_key])
 
-                    if ActionTypeHint.is_subclass_typehint(source_action) and not hasattr(source_object, attr):
-                        parser.logger.debug(
-                            f"Link '{action.option_strings[0]}' ignored since attribute '{attr}' not found "
-                            f"in source {source_object}."
-                        )
-                        continue
-                    source_objects.append(getattr(source_object, attr))
-            if not source_objects:
+            if skip_link:
                 continue
-            elif action.compute_fn is None:
-                value = source_objects[0]
-            else:
-                value = action.call_compute_fn(source_objects)
-            ActionLink.set_target_value(action, value, cfg, parser.logger)
-            applied_links.add(action)
-            parser.logger.debug(f"Applied link '{action.option_strings[0]}'.")
 
-        if target:
-            cfg[applied_key] = applied_links
+            if action.compute_fn is None:
+                value = args[0]
+            else:
+                params = get_signature_parameters(action.compute_fn)
+                for n, param in enumerate(params):
+                    if n < len(args) and isinstance(args[n], Namespace) and ActionTypeHint.is_mapping_typehint(param.annotation):
+                        args[n] = args[n].as_dict()
+                value = action.call_compute_fn(args)
+
+            ActionLink.set_target_value(action, value, cfg, parser.logger)
+            parser.logger.debug(f"Applied instantiation link '{action.option_strings[0]}'.")
 
     @staticmethod
     def get_nested_links(parser, action):
