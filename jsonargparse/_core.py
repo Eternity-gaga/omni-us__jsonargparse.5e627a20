@@ -1080,7 +1080,7 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
                         raise NSKeyError(f"Subcommand '{subcommand}' does not accept nested key '{subkey}'")
                     group_key = next((g for g in self.groups if key.startswith(g + ".")), None)
                     if group_key:
-                        subkey = key[len(group_key) + 1 :]
+                        subkey = key[len(group_key) + 2 :]
                         raise NSKeyError(f"Group '{group_key}' does not accept nested key '{subkey}'")
                     raise NSKeyError(f"Key '{key}' is not expected")
 
