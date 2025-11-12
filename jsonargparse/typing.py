@@ -464,6 +464,11 @@ class SecretStr:
     """Holds a secret string that serializes to **********."""
 
     def __init__(self, value: str):
+        """Initializes a SecretStr with the given secret value.
+    
+        Args:
+            value: The secret string value to be stored.
+        """
         self._value = value
 
     def __str__(self) -> str:
