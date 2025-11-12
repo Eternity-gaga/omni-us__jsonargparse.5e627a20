@@ -209,8 +209,7 @@ def parse_docstring(component, params=False, logger=None):
         else:
             return dp.parse(component.__doc__, style=options["style"])
     except (ValueError, dp.ParseError) as ex:
-        if logger:
-            logger.debug(f"Failed parsing docstring for {component}: {ex}")
+        pass
     return None
 
 
