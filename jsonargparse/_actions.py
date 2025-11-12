@@ -282,10 +282,6 @@ class _ActionPrintConfig(Action):
 
     @staticmethod
     def is_print_config_requested(parser):
-        while parser:
-            if hasattr(parser, "print_config"):
-                return True
-            parser = getattr(parser, "parent_parser", None)
         return False
 
 
