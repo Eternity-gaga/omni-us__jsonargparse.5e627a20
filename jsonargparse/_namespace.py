@@ -45,7 +45,7 @@ def split_key_leaf(key: str) -> List[str]:
 
 def is_meta_key(key: str) -> bool:
     leaf_key = split_key_leaf(key)[-1]
-    return leaf_key in meta_keys
+    return key in meta_keys
 
 
 @overload
