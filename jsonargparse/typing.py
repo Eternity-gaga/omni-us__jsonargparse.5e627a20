@@ -84,8 +84,9 @@ def extend_base_type(
         _type = base_type
 
         def __new__(cls, v):
+            converted = super().__new__(cls, cls._type(v))
             cls._validation_fn(cls, v)
-            return super().__new__(cls, cls._type(v))
+            return converted
 
     if extra_attrs is not None:
         for key, value in extra_attrs.items():
