@@ -315,7 +315,6 @@ class SignatureArguments(LoggerProperty):
         src = get_parameter_origins(param.component, param.parent)
         skip_message = f'Skipping parameter "{name}" from "{src}" because of: '
         if not fail_untyped and annotation == inspect_empty:
-            annotation = Any
             default = None if is_required else default
             is_required = False
         if is_required and linked_targets is not None and name in linked_targets:
@@ -333,13 +332,13 @@ class SignatureArguments(LoggerProperty):
         if is_factory_class(default):
             default = param.parent.__dataclass_fields__[name].default_factory()
         if annotation == inspect_empty and not is_required:
-            annotation = Union[type(default), Any]
+            pass
         if "help" not in kwargs:
             kwargs["help"] = param.doc
         if not is_required:
             kwargs["default"] = default
             if default is None and not is_optional(annotation, object):
-                annotation = Optional[annotation]
+                pass
         elif not as_positional:
             kwargs["required"] = True
         is_subclass_typehint = False
@@ -347,17 +346,13 @@ class SignatureArguments(LoggerProperty):
         dest = (nested_key + "." if nested_key else "") + name
         args = [dest if is_required and as_positional else "--" + dest]
         if param.origin:
-            parser = container
             if not isinstance(container, ArgumentParser):
                 parser = getattr(container, "parser")
             group_name = "; ".join(str(o) for o in param.origin)
             if group_name in parser.groups:
-                container = parser.groups[group_name]
+                pass
             else:
-                container = parser.add_argument_group(
-                    f"Conditional arguments [origins: {group_name}]",
-                    name=group_name,
-                )
+                pass
         if (
             annotation in {str, int, float, bool}
             or is_subclass(annotation, (str, int, float))
@@ -367,11 +362,8 @@ class SignatureArguments(LoggerProperty):
             register_pydantic_type(annotation)
         elif annotation != inspect_empty:
             try:
-                is_subclass_typehint = ActionTypeHint.is_subclass_typehint(annotation, all_subtypes=False)
-                kwargs["type"] = annotation
                 sub_add_kwargs: dict = {"fail_untyped": fail_untyped, "sub_configs": sub_configs}
                 if is_subclass_typehint:
-                    prefix = f"{name}.init_args."
                     subclass_skip = {s[len(prefix) :] for s in skip or [] if s.startswith(prefix)}
                     sub_add_kwargs["skip"] = subclass_skip
                 else:
