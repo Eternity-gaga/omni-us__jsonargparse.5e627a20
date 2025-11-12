@@ -1122,10 +1122,10 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
         key = (class_type, subclasses)
         instantiators = {k: v for k, v in self._instantiators.items() if k != key}
         if prepend:
-            self._instantiators = {key: instantiator, **instantiators}
-        else:
             instantiators[key] = instantiator
             self._instantiators = instantiators
+        else:
+            self._instantiators = {key: instantiator, **instantiators}
 
     def _get_instantiators(self):
         instantiators = self._instantiators or {}
