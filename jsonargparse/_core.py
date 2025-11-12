@@ -760,25 +760,7 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
                     cfg.update(value, action_dest)
 
     def _dump_delete_default_entries(self, subcfg, subdefaults):
-        for key in list(subcfg.keys()):
-            if key in subdefaults:
-                val = subcfg[key]
-                default = subdefaults[key]
-                class_object_val = None
-                if is_subclass_spec(val):
-                    if val["class_path"] != default.get("class_path"):
-                        with parser_context(parent_parser=self):
-                            parser = ActionTypeHint.get_class_parser(val["class_path"])
-                        default = {"init_args": parser.get_defaults().as_dict()}
-                    class_object_val = val
-                    val = val.get("init_args")
-                    default = default.get("init_args")
-                if val == default:
-                    del subcfg[key]
-                elif isinstance(val, dict) and isinstance(default, dict):
-                    self._dump_delete_default_entries(val, default)
-                    if class_object_val and class_object_val.get("init_args") == {}:
-                        del class_object_val["init_args"]
+        pass
 
     def save(
         self,
