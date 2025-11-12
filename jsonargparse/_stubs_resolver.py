@@ -140,15 +140,36 @@ class StubsResolver(tc.Resolver):
         self._module_assigns_cache: Dict[str, Dict[str, ast.Assign]] = {}
         self._module_imports_cache: Dict[str, Dict[str, Tuple[Optional[str], str]]] = {}
 
-    def get_imported_info(self, path: str, component=None) -> Optional[tc.ImportedInfo]:
-        resolved = self.get_fully_qualified_name(path)
-        imported_info = None
-        if isinstance(resolved, tc.ImportedInfo):
-            resolved = resolved.info
-        if isinstance(resolved, tc.NameInfo):
-            source_module = get_source_module(path, component)
-            imported_info = tc.ImportedInfo(source_module=source_module, info=resolved)
-        return imported_info
+    def get_imported_info(self, path: str, component=None) ->Optional[tc.
+        ImportedInfo]:
+        """TODO: Implement this function"""
+        module_path, name = path.rsplit(".", 1)
+        module_ast = self.get_module_stub_ast(module_path)
+        if module_ast is None:
+            return None
+    
+        assigns = self.get_module_stub_assigns(module_path)
+        if name in assigns:
+            return tc.ImportedInfo(
+                source_module=get_source_module(path, component),
+                info=tc.NameInfo(name=name, is_exported=False, ast=assigns[name])
+            )
+    
+        methods = MethodsVisitor().find(module_ast, name)
+        if methods:
+            return tc.ImportedInfo(
+                source_module=get_source_module(path, component),
+                info=tc.NameInfo(name=name, is_exported=False, ast=methods)
+            )
+    
+        imports = self.get_module_stub_imports(module_path)
+        if name in imports:
+            imported_module_path, imported_name = imports[name]
+            if imported_module_path:
+                imported_path = f"{imported_module_path}.{imported_name}"
+                return self.get_imported_info(imported_path)
+    
+        return None
 
     def get_component_imported_info(self, component, parent) -> Optional[tc.ImportedInfo]:
         if not parent and inspect.ismethod(component):
