@@ -293,12 +293,6 @@ class ActionPathList(Action, FilesCompleterMethod):
             self._rel = rel
             if self._rel not in {"cwd", "list"}:
                 raise ValueError(f'rel must be either "cwd" or "list", got {self._rel}.')
-        elif "_type" not in kwargs:
-            raise ValueError("Expected mode keyword argument.")
-        else:
-            self._type = kwargs.pop("_type")
-            self._rel = kwargs.pop("_rel")
-            super().__init__(**kwargs)
 
     def __call__(self, *args, **kwargs):
         """Parses an argument as a PathList and if valid sets the parsed value to the corresponding key.
