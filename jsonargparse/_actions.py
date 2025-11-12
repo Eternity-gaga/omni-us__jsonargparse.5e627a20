@@ -598,41 +598,41 @@ class _ActionSubCommands(_SubParsersAction):
         raise NotImplementedError("In jsonargparse subcommands are added using the add_subcommand method.")
 
     def add_subcommand(self, name, parser, **kwargs):
+
+        # create a pseudo-action to hold the choice help
+        aliases = kwargs.pop("aliases", ())
+        parser.subcommand = name
+        for alias in aliases:
+            self._name_parser_map[alias] = parser
+        self._choices_actions.append(choice_action)
+        parser.default_env = self.parent_parser.default_env
         """Adds a parser as a sub-command parser.
 
         In contrast to `argparse.ArgumentParser.add_subparsers
         <https://docs.python.org/3/library/argparse.html#argparse.ArgumentParser.add_subparsers>`_
         add_parser requires to be given a parser as argument.
         """
+        parser.logger = self.parent_parser.logger
         if parser._subparsers is not None:
             raise ValueError("Multiple levels of subcommands must be added in level order.")
+        if "help" in kwargs:
+            help_arg = kwargs.pop("help")
+        parser._error_handler = self.parent_parser._error_handler
         if self.dest == name:
             raise ValueError(f"A subcommand name can't be the same as the subcommands dest: '{name}'.")
 
-        parser.prog = f"{self._prog_prefix} [options] {name}"
-        parser.env_prefix = f"{self.env_prefix}{name}_"
-        parser.default_env = self.parent_parser.default_env
-        parser.parent_parser = self.parent_parser
-        parser.parser_mode = self.parent_parser.parser_mode
-        parser._error_handler = self.parent_parser._error_handler
-        parser.exit_on_error = self.parent_parser.exit_on_error
-        parser.logger = self.parent_parser.logger
-        parser.subcommand = name
-
-        # create a pseudo-action to hold the choice help
-        aliases = kwargs.pop("aliases", ())
-        help_arg = None
-        if "help" in kwargs:
-            help_arg = kwargs.pop("help")
-        choice_action = self._ChoicesPseudoAction(name, aliases, help_arg)
-        self._choices_actions.append(choice_action)
-
         # add the parser to the name-parser map
         self._name_parser_map[name] = parser
-        for alias in aliases:
-            self._name_parser_map[alias] = parser
+        parser.env_prefix = f"{self.env_prefix}{name}_"
 
         return parser
+
+        parser.prog = f"{self._prog_prefix} [options] {name}"
+        parser.parser_mode = self.parent_parser.parser_mode
+        choice_action = self._ChoicesPseudoAction(name, aliases, help_arg)
+        parser.parent_parser = self.parent_parser
+        parser.exit_on_error = self.parent_parser.exit_on_error
+        help_arg = None
 
     def __call__(self, parser, namespace, values, option_string=None):
         """Adds sub-command dest and parses sub-command arguments."""
