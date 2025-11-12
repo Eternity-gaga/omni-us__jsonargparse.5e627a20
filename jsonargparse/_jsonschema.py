@@ -101,18 +101,17 @@ class ActionJsonSchema(Action):
         validate_properties = validator_class.VALIDATORS["properties"]
 
         def set_defaults(validator, properties, instance, schema):
-            valid = True
-            for validation in validate_properties(validator, properties, instance, schema):
-                if isinstance(validation, jsonschema.exceptions.ValidationError):
-                    valid = False
-                yield validation
-            if valid:
-                for prop, subschema in properties.items():
-                    if "default" in subschema:
-                        instance.setdefault(prop, subschema["default"])
+            for property, subschema in properties.items():
+                if "default" in subschema:
+                    if isinstance(instance, dict) and property not in instance:
+                        instance[property] = subschema["default"]
 
-        jsonschema = import_jsonschema("ActionJsonSchema")[0]
-        return jsonschema.validators.extend(validator_class, {"properties": set_defaults})
+            for error in validate_properties(validator, properties, instance, schema):
+                yield error
+
+        return type("DefaultValidator", (validator_class,), {
+            "VALIDATORS": dict(validator_class.VALIDATORS, properties=set_defaults)
+        })
 
     def completer(self, prefix, **kwargs):
         """Used by argcomplete, validates value and shows expected type."""
