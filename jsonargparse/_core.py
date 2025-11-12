@@ -1279,41 +1279,6 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
 
         config_keys: Set[str] = set()
         num = 0
-        while num < len(keys):
-            key = keys[num]
-            exclude = _ActionConfigLoad if key in config_keys else None
-            action, subcommand = _find_action_and_subcommand(self, key, exclude=exclude)
-
-            if isinstance(action, ActionJsonnet):
-                ext_vars_key = action._ext_vars
-                if ext_vars_key and ext_vars_key not in keys[:num]:
-                    keys = keys[:num] + [ext_vars_key] + [k for k in keys[num:] if k != ext_vars_key]
-                    continue
-
-            num += 1
-
-            if action is None or isinstance(action, _ActionSubCommands):
-                value = cfg[key]
-                if isinstance(value, dict):
-                    value = Namespace(value)
-                if isinstance(value, Namespace):
-                    new_keys = value.__dict__.keys()
-                    keys += [key + "." + k for k in new_keys if key + "." + k not in keys]
-                cfg[key] = value
-                continue
-
-            action_dest = action.dest if subcommand is None else subcommand + "." + action.dest
-            value = cfg[action_dest]
-            if skip_fn and skip_fn(value):
-                continue
-            with parser_context(parent_parser=self, lenient_check=True):
-                value = self._check_value_key(action, value, action_dest, prev_cfg)
-            if isinstance(action, _ActionConfigLoad):
-                config_keys.add(action_dest)
-                keys.append(action_dest)
-            elif getattr(action, "jsonnet_ext_vars", False):
-                prev_cfg[action_dest] = value
-            cfg[action_dest] = value
         return cfg[parent_key] if parent_key else cfg
 
     def merge_config(self, cfg_from: Namespace, cfg_to: Namespace) -> Namespace:
