@@ -582,7 +582,4 @@ class ActionJsonnetExtVars:
 
     def __call__(self, *args, **kwargs):
         from ._typehints import ActionTypeHint
-
-        action = ActionTypeHint(typehint=dict)(**kwargs)
-        action.jsonnet_ext_vars = True
-        return action
+        return ActionTypeHint(typehint=dict)(**kwargs)
