@@ -609,14 +609,33 @@ class ActionTypeHint(Action):
         return parser
 
     def extra_help(self):
-        extra = ""
-        if self.is_subclass_typehint(self, all_subtypes=False) or get_typehint_origin(
-            self._typehint
-        ) in callable_origin_types.union({Type, type}):
-            class_paths = get_all_subclass_paths(self._typehint)
-            if class_paths:
-                extra = ", known subclasses: " + ", ".join(class_paths)
-        return extra
+        """Returns additional help text for the type hint."""
+        help_text = ""
+        typehint = self._typehint
+        typehint_origin = get_typehint_origin(typehint) or typehint
+    
+        if typehint == bool:
+            help_text = "Must be either true or false."
+        elif is_optional(typehint, bool):
+            help_text = "Must be true, false or null."
+        elif typehint_origin in literal_types:
+            args = typehint.__args__
+            help_text = f"Must be one of: {iter_to_set_str(literal_to_str(a) for a in args)}"
+        elif is_subclass(typehint, Enum):
+            enum = typehint
+            help_text = f"Must be one of: {iter_to_set_str(enum.__members__)}"
+        elif is_optional(typehint, Enum):
+            enum = typehint.__args__[0]
+            help_text = f"Must be one of: {iter_to_set_str(list(enum.__members__.keys()) + ['null'])}"
+        elif typehint_origin in tuple_set_origin_types:
+            help_text = "Must be a comma-separated list of values."
+        elif typehint_origin in sequence_origin_types:
+            help_text = "Multiple values can be specified by repeating the argument or using comma-separated values."
+    
+        if help_text:
+            help_text = f"\n{help_text}"
+    
+        return help_text
 
     def completer(self, prefix, **kwargs):
         """Used by argcomplete, validates value and shows expected type."""
