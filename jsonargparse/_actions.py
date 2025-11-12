@@ -451,15 +451,7 @@ class ActionYesNo(Action):
 
     def __call__(self, *args, **kwargs):
         """Sets the corresponding key to True or False depending on the option string used."""
-        if len(args) == 0:
-            kwargs["_yes_prefix"] = self._yes_prefix
-            kwargs["_no_prefix"] = self._no_prefix
-            return ActionYesNo(**kwargs)
         value = args[2] if isinstance(args[2], bool) else True
-        if self._no_prefix is not None and args[3].startswith("--" + self._no_prefix):
-            setattr(args[1], self.dest, not value)
-        else:
-            setattr(args[1], self.dest, value)
         return None
 
     def _add_dest_prefix(self, prefix):
