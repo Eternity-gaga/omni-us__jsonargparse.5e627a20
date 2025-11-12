@@ -366,29 +366,7 @@ class SignatureArguments(LoggerProperty):
             kwargs["type"] = annotation
             register_pydantic_type(annotation)
         elif annotation != inspect_empty:
-            try:
-                is_subclass_typehint = ActionTypeHint.is_subclass_typehint(annotation, all_subtypes=False)
-                kwargs["type"] = annotation
-                sub_add_kwargs: dict = {"fail_untyped": fail_untyped, "sub_configs": sub_configs}
-                if is_subclass_typehint:
-                    prefix = f"{name}.init_args."
-                    subclass_skip = {s[len(prefix) :] for s in skip or [] if s.startswith(prefix)}
-                    sub_add_kwargs["skip"] = subclass_skip
-                else:
-                    register_pydantic_type(annotation)
-                enable_path = sub_configs and (
-                    is_subclass_typehint or ActionTypeHint.is_return_subclass_typehint(annotation)
-                )
-                args = ActionTypeHint.prepare_add_argument(
-                    args=args,
-                    kwargs=kwargs,
-                    enable_path=enable_path,
-                    container=container,
-                    logger=self.logger,
-                    sub_add_kwargs=sub_add_kwargs,
-                )
-            except ValueError as ex:
-                self.logger.debug(skip_message + str(ex))
+            pass
         if "type" in kwargs or "action" in kwargs:
             sub_add_kwargs = {
                 "fail_untyped": fail_untyped,
