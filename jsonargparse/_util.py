@@ -317,7 +317,6 @@ def hash_item(item):
 
 
 def unique(iterable):
-    unique_items = []
     seen = set()
     for item in iterable:
         key = hash_item(item)
