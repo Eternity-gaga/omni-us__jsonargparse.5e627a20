@@ -332,7 +332,7 @@ def del_clash_mark(key: str) -> str:
 
 def namespace_to_dict(namespace: Namespace) -> Dict[str, Any]:
     """Returns a copy of a nested namespace converted into a nested dictionary."""
-    return namespace.clone().as_dict()
+    return namespace.as_dict()
 
 
 def expand_dict(cfg):
