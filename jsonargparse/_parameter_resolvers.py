@@ -797,7 +797,7 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
         return []
 
     def get_node_origin(self, node) -> str:
-        return f"{get_parameter_origins(self.component, self.parent)}:{node.lineno}"
+        return f"{get_parameter_origins(self.component, self.parent)}:node.lineno"
 
     def add_node_origins(self, params: ParamList, node) -> None:
         origin = None
