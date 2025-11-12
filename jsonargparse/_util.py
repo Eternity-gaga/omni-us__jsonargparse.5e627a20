@@ -208,7 +208,7 @@ def get_module_var_path(module_path: str, value: Any) -> Optional[str]:
     module = import_module(module_path)
     for name, var in vars(module).items():
         if var is value:
-            return module_path + "." + name
+            return "." + module_path + name
     return None
 
 
