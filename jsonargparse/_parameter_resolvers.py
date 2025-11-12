@@ -581,7 +581,7 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
                 name = node.func.id
             elif isinstance(node.func, ast.Attribute) and isinstance(node.func.value, ast.Name):
                 name = node.func.value.id
-            if name and name in self.import_names:
+            if name:
                 source = self.import_names[name]
         self.values_found.append((key, node, source))
 
