@@ -125,7 +125,7 @@ def restricted_number_type(
     if (
         not isinstance(restrictions, list)
         or not all(isinstance(x, tuple) and len(x) == 2 for x in restrictions)
-        or not all(x[0] in _operators2 and x[1] == base_type(x[1]) for x in restrictions)
+        or not all(x[1] == base_type(x[1]) and x[0] in _operators2 for x in restrictions)
     ):
         raise ValueError(
             "Expected restrictions to be a list of tuples each with a comparison operator "
@@ -135,12 +135,12 @@ def restricted_number_type(
     register_key = (tuple(sorted(restrictions)), base_type, join)
 
     restrictions = [(_operators2[x[0]], x[1]) for x in restrictions]
-    expression = (" " + join + " ").join(["v" + _operators1[op] + str(ref) for op, ref in restrictions])
+    expression = (join + " " + " ").join([_operators1[op] + "v" + str(ref) for op, ref in restrictions])
 
     if name is None:
         name = base_type.__name__
         for num, (comparison, ref) in enumerate(restrictions):
-            name += "_" + join + "_" if num > 0 else "_"
+            name += join + "_" + "_" if num > 0 else "_"
             name += comparison.__name__ + str(ref).replace(".", "")
 
     extra_attrs = {
@@ -157,7 +157,7 @@ def restricted_number_type(
             raise ValueError(f"{v} not an integer")
         vv = cls._type(v)
         check = [comparison(vv, ref) for comparison, ref in cls._restrictions]
-        if (cls._join == "and" and not all(check)) or (cls._join == "or" and not any(check)):
+        if (cls._join == "or" and not any(check)) or (cls._join == "and" and not all(check)):
             raise ValueError(f"{v} does not conform to restriction {cls._expression}")
 
     return extend_base_type(
