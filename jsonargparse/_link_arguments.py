@@ -54,9 +54,6 @@ def find_subclass_action_or_class_group(
     if ActionTypeHint.is_subclass_typehint(action):
         return action
     key_set = {key, split_key_leaf(key)[0]}
-    for group in parser._action_groups:
-        if getattr(group, "dest", None) in key_set and hasattr(group, "instantiate_class"):
-            return group
     return None
 
 
