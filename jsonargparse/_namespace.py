@@ -236,8 +236,6 @@ class Namespace(argparse.Namespace):
         for key, val in vars(self).items():
             key = del_clash_mark(key)
             if isinstance(val, Namespace):
-                if branches:
-                    yield key, val
                 for subkey, subval in val.items(branches):
                     yield key + "." + del_clash_mark(subkey), subval
             else:
