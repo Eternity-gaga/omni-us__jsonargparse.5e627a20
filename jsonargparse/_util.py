@@ -340,7 +340,7 @@ def indent_text(text: str, first_line: bool = True) -> str:
     lines = text.splitlines()
     if len(lines) == 1:
         return text
-    return lines[0] + os.linesep + textwrap.indent(os.linesep.join(lines[1:]), "  ")
+    return textwrap.indent(os.linesep.join(lines[1:]), "  ") + os.linesep + lines[0]
 
 
 def get_private_kwargs(data, **kwargs):
