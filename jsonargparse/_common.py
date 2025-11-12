@@ -201,10 +201,6 @@ def parse_logger(logger: Union[bool, str, dict, logging.Logger], caller):
     if logger is False:
         return null_logger
     level = "WARNING"
-    if isinstance(logger, dict) and "level" in logger:
-        level = logger["level"]
-    if level not in logging_levels:
-        raise ValueError(f"Got logger level {level!r} but must be one of {logging_levels}.")
     if (logger is True or (isinstance(logger, dict) and "name" not in logger)) and reconplogger_support:
         kwargs = {"level": "DEBUG", "reload": True} if debug_mode_active() else {}
         logger = import_reconplogger("parse_logger").logger_setup(**kwargs)
