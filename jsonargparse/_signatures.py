@@ -599,10 +599,6 @@ def is_factory_class(value):
 
 
 def dataclass_to_dict(value) -> dict:
-    if pydantic_support:
-        pydantic_model = is_pydantic_model(type(value))
-        if pydantic_model:
-            return value.dict() if pydantic_model == 1 else value.model_dump()
     if isinstance(value, LazyInitBaseClass):
         return value.lazy_get_init_data().as_dict()
     return dataclasses.asdict(value)
