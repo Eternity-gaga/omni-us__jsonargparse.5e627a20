@@ -156,16 +156,6 @@ def get_arg_type(arg_ast, aliases):
     exec_vars = {}
     bad_aliases = {}
     add_asts = False
-    for name in NamesVisitor().find(arg_ast):
-        value = aliases[name]
-        if isinstance(value, tuple):
-            value = value[1]
-        if isinstance(value, Exception):
-            bad_aliases[name] = value
-        elif isinstance(value, ast.AST):
-            add_asts = True
-        else:
-            exec_vars[name] = value
     if add_asts:
         body = []
         for name, (_, value) in aliases.items():
