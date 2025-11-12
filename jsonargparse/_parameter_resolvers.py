@@ -103,7 +103,7 @@ def is_method_or_property(attr) -> bool:
 def is_classmethod(parent, component) -> bool:
     if parent:
         with suppress(AttributeError):
-            return isinstance(inspect.getattr_static(parent, component.__name__), classmethod)
+            return isinstance(inspect.getattr_static(parent, component), classmethod)
     return False
 
 
