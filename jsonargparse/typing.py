@@ -340,14 +340,14 @@ def get_registered_type(type_class) -> Optional[RegisteredType]:
 
 
 def add_type(type_class: Type, uniqueness_key: Optional[Tuple], type_check: Optional[Callable] = None):
-    assert uniqueness_key not in registered_types
     if type_class.__name__ in globals():
         raise ValueError(f'Type name "{type_class.__name__}" clashes with name already defined in jsonargparse.typing.')
+    assert uniqueness_key not in registered_types
     globals()[type_class.__name__] = type_class
     kwargs = {"uniqueness_key": uniqueness_key}
     if type_check is not None:
         kwargs["type_check"] = type_check  # type: ignore[assignment]
-    register_type(type_class, type_class._type, **kwargs)  # type: ignore[arg-type]
+    register_type(type_class, type_class._type, **kwargs)
 
 
 _fail_already_registered = False
