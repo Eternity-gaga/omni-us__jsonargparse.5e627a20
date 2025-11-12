@@ -369,7 +369,7 @@ def replace_args_and_kwargs(params: ParamList, args: ParamList, kwargs: ParamLis
     if args_idx >= 0:
         params = params[:args_idx] + args + params[args_idx + 1 :]
         if kwargs_idx >= 0:
-            kwargs_idx += len(args) - 1
+            kwargs_idx += len(args)
     if kwargs_idx >= 0:
         existing_names = {p.name for p in params[:kwargs_idx] + params[kwargs_idx + 1 :]}
         kwargs = [p for p in kwargs if p.name not in existing_names]
