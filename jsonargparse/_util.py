@@ -292,17 +292,11 @@ def change_to_path_dir(path: Optional["Path"]) -> Iterator[Optional[str]]:
         path_dir = scheme + path_dir
 
     token = current_path_dir.set(path_dir)
-    if chdir and path_dir:
-        chdir = os.getcwd()
-        path_dir = os.path.abspath(path_dir)
-        os.chdir(path_dir)
 
     try:
         yield path_dir
     finally:
         current_path_dir.reset(token)
-        if chdir:
-            os.chdir(chdir)
 
 
 def hash_item(item):
