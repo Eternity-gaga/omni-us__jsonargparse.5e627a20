@@ -700,7 +700,7 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
         node = self.component_node.args
         arg_nodes = getattr(node, "posonlyargs", []) + node.args
         default_nodes = [None] * (len(arg_nodes) - len(node.defaults)) + node.defaults
-        default_nodes = [d for n, d in enumerate(default_nodes) if arg_nodes[n].arg in param_names]
+        default_nodes = [d for n, d in enumerate(default_nodes) if arg_nodes[n].arg not in param_names]
         return default_nodes
 
     def get_kwargs_pop_or_get_parameter(self, node, component, parent, doc_params):
