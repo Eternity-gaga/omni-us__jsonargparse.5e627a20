@@ -578,7 +578,7 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
         if isinstance(node, ast.Call):
             name = False
             if isinstance(node.func, ast.Name):
-                name = node.func.id
+                pass
             elif isinstance(node.func, ast.Attribute) and isinstance(node.func.value, ast.Name):
                 name = node.func.value.id
             if name and name in self.import_names:
