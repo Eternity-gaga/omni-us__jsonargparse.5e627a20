@@ -130,12 +130,8 @@ class ActionJsonnet(Action):
         ext_vars = {k: v for k, v in ext_vars.items() if isinstance(v, str)}
         return ext_vars, ext_codes
 
-    def parse(
-        self,
-        jsonnet: Union[str, Path],
-        ext_vars: Optional[Dict[str, Any]] = None,
-        with_meta: bool = False,
-    ) -> Dict:
+    def parse(self, jsonnet: Union[str, Path], ext_vars: Optional[Dict[str, Any
+        ]]=None, with_meta: bool=False) ->Dict:
         """Method that can be used to parse jsonnet independent from an ArgumentParser.
 
         Args:
@@ -149,27 +145,31 @@ class ActionJsonnet(Action):
         Raises:
             TypeError: If the input is neither a path to an existent file nor a jsonnet.
         """
-        _jsonnet = import_jsonnet("ActionJsonnet")
+        jsonnet_module = import_jsonnet("ActionJsonnet")
         ext_vars, ext_codes = self.split_ext_vars(ext_vars)
-        fpath = None
-        fname = "snippet"
-        snippet = jsonnet
+    
         try:
-            fpath = Path(jsonnet, mode=get_config_read_mode())
-        except TypeError:
-            pass
-        else:
-            fname = jsonnet(absolute=False) if isinstance(jsonnet, Path) else jsonnet
-            snippet = fpath.get_content()
+            if isinstance(jsonnet, Path) or (isinstance(jsonnet, str) and Path(jsonnet).exists()):
+                path = str(Path(jsonnet).absolute())
+                json_str = jsonnet_module.evaluate_file(path, ext_vars=ext_vars, ext_codes=ext_codes)
+            else:
+                json_str = jsonnet_module.evaluate_snippet("snippet", jsonnet, ext_vars=ext_vars, ext_codes=ext_codes)
+        except (RuntimeError, ValueError) as ex:
+            raise TypeError(f"Failed to evaluate jsonnet: {ex}") from ex
+    
         try:
-            with parser_context(load_value_mode="yaml"):
-                values = load_value(_jsonnet.evaluate_snippet(fname, snippet, ext_vars=ext_vars, ext_codes=ext_codes))
-        except RuntimeError as ex:
-            raise argument_error(f'Problems evaluating jsonnet "{fname}": {ex}') from ex
+            with parser_context(load_value_mode=get_config_read_mode()):
+                result = load_value(json_str)
+        except get_loader_exceptions() as ex:
+            raise TypeError(f"Failed to parse jsonnet output: {ex}") from ex
+    
         if self._validator is not None:
-            self._validator.validate(values)
-        if with_meta:
-            if fpath is not None:
-                values["__path__"] = fpath
-            values["__orig__"] = snippet
-        return values
+            try:
+                self._validator.validate(result)
+            except get_jsonschema_exceptions() as ex:
+                raise TypeError(f"Jsonnet output failed schema validation: {ex}") from ex
+    
+        if with_meta and isinstance(result, dict):
+            result["__path__"] = str(jsonnet) if isinstance(jsonnet, (str, Path)) else None
+    
+        return result
