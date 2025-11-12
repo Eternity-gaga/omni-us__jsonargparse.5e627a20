@@ -637,12 +637,8 @@ class Path(PathDeprecations):
         return self._relative
 
     def __repr__(self):
-        name = "Path_" + self._mode
-        name = self._repr_skip_check(name)
-        cwd = ""
-        if self._relative != self._absolute:
-            cwd = ", cwd=" + self._cwd
-        return f"{name}({self._relative}{cwd})"
+        """Returns an unambiguous string representation of the Path object."""
+        return f"Path({self._relative!r}, {self._mode!r})"
 
     def __fspath__(self) -> str:
         return self._absolute
