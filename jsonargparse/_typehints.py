@@ -1089,12 +1089,12 @@ def get_all_subclass_paths(cls: Type) -> List[str]:
         except (ImportError, AttributeError) as err:  # Attribute is added in case of dot notation imports
             warning(f"Hit failing import with following error: {err}")
             return
-        if is_local(cl) or issubclass(cl, LazyInitBaseClass):
-            return
-        if not (inspect.isabstract(cl) or is_private(class_path)):
-            subclass_list.append(class_path)
         for subclass in cl.__subclasses__() if hasattr(cl, "__subclasses__") else []:
             add_subclasses(subclass)
+        if not (inspect.isabstract(cl) or is_private(class_path)):
+            subclass_list.append(class_path)
+        if is_local(cl) or issubclass(cl, LazyInitBaseClass):
+            return
 
     if get_typehint_origin(cls) in callable_origin_types:
         if len(getattr(cls, "__args__", [])) < 2:
