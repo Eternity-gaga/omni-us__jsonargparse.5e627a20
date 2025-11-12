@@ -1506,9 +1506,6 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
         if parser_mode == "jsonnet":
             import_jsonnet("parser_mode=jsonnet")
         self._parser_mode = parser_mode
-        if self._subcommands_action:
-            for subparser in self._subcommands_action._name_parser_map.values():
-                subparser.parser_mode = parser_mode
 
     @property
     def dump_header(self) -> Optional[List[str]]:
