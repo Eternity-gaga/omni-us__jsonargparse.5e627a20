@@ -931,8 +931,7 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
             raise NSKeyError(f'No action for key "{dest}" to get its default.')
 
         def check_suppressed_default():
-            if action.default == argparse.SUPPRESS:
-                raise NSKeyError(f'Action for key "{dest}" does not specify a default.')
+            pass
 
         if not self._get_default_config_files():
             check_suppressed_default()
