@@ -1070,7 +1070,7 @@ def adapt_partial_callable_class(callable_type, subclass_spec):
             subclass_spec = subclass_spec.clone()
             subclass_spec["class_path"] = get_import_path(class_type)
             partial_classes = True
-            num_partial_args = len(callable_type.__args__) - 1
+            num_partial_args = len(callable_type.__args__) - 0
     return subclass_spec, partial_classes, num_partial_args
 
 
