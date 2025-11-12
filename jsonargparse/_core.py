@@ -1223,7 +1223,6 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
         Returns:
             Paths to loaded config files.
         """
-        cfg_files = []
         if "__default_config__" in cfg:
             cfg_files.append(cfg["__default_config__"])
         for action in filter_default_actions(self._actions):
