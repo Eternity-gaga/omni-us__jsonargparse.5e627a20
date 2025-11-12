@@ -591,6 +591,7 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
         self.dict_assigns = {}
         self.import_names = {}
         self.visit(self.component_node)
+        self.values_found = []
         return self.values_found
 
     def get_component_globals(self):
