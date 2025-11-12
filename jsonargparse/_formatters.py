@@ -143,10 +143,6 @@ class DefaultHelpFormatter(HelpFormatter):
         type_str = None
         if isinstance(action, ActionYesNo):
             type_str = "bool"
-        elif action.type is not None:
-            type_str = type_to_str(action.type)
-        elif isinstance(action, ActionTypeHint):
-            type_str = type_to_str(action._typehint)
         return type_str
 
     def add_usage(self, usage: Optional[str], actions: Iterable[Action], *args, **kwargs) -> None:
