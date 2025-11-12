@@ -412,7 +412,7 @@ class _ActionHelpClassPath(Action):
 class ActionYesNo(Action):
     """Paired options --[yes_prefix]opt, --[no_prefix]opt to set True or False respectively."""
 
-    def __init__(self, yes_prefix: str = "", no_prefix: str = "no_", **kwargs):
+    def __init__(self, yes_prefix: str='', no_prefix: str='no_', **kwargs):
         """Initializer for ActionYesNo instance.
 
         Args:
@@ -422,32 +422,13 @@ class ActionYesNo(Action):
         Raises:
             ValueError: If a parameter is invalid.
         """
-        if len(kwargs) == 0:
-            self._yes_prefix = yes_prefix
-            self._no_prefix = no_prefix
-        else:
-            self._yes_prefix = kwargs.pop("_yes_prefix") if "_yes_prefix" in kwargs else ""
-            self._no_prefix = kwargs.pop("_no_prefix") if "_no_prefix" in kwargs else "no_"
-            if len(kwargs["option_strings"]) == 0:
-                raise ValueError(f'{type(self).__name__} not intended for positional arguments  ({kwargs["dest"]}).')
-            opt_name = kwargs["option_strings"][0]
-            if not opt_name.startswith("--" + self._yes_prefix):
-                raise ValueError(f'Expected option string to start with "--{self._yes_prefix}".')
-            if self._no_prefix is not None:
-                kwargs["option_strings"] += [re.sub("^--" + self._yes_prefix, "--" + self._no_prefix, opt_name)]
-            if self._no_prefix is None and "nargs" in kwargs and kwargs["nargs"] != 1:
-                raise ValueError("ActionYesNo with no_prefix=None only supports nargs=1.")
-            if "nargs" in kwargs and kwargs["nargs"] in {"?", 1}:
-                kwargs["metavar"] = "{true,yes,false,no}"
-                if kwargs["nargs"] == 1:
-                    kwargs["nargs"] = None
-            else:
-                kwargs["nargs"] = 0
-                kwargs["metavar"] = None
-            if "default" not in kwargs:
-                kwargs["default"] = False
-            kwargs["type"] = ActionYesNo._boolean_type
-            super().__init__(**kwargs)
+        if not isinstance(yes_prefix, str) or not isinstance(no_prefix, str):
+            raise ValueError('Prefixes must be strings.')
+        if '.' in yes_prefix or '.' in no_prefix:
+            raise ValueError('Prefixes cannot contain dots.')
+        self._yes_prefix = yes_prefix
+        self._no_prefix = no_prefix
+        super().__init__(**kwargs)
 
     def __call__(self, *args, **kwargs):
         """Sets the corresponding key to True or False depending on the option string used."""
