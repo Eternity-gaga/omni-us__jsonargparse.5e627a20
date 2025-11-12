@@ -380,14 +380,6 @@ def class_from_function(
         func_return = inspect.signature(func).return_annotation
     if func_return is inspect.Signature.empty:
         raise ValueError(f"{func} does not have a return type annotation")
-    if isinstance(func_return, str):
-        try:
-            func_return = get_type_hints(func)["return"]
-            if isinstance(func_return, __import__("typing").ForwardRef):
-                func_return = func_return._evaluate(func.__globals__, {})
-        except Exception as ex:
-            func_return = inspect.signature(func).return_annotation
-            raise ValueError(f"Unable to dereference {func_return}, the return type of {func}: {ex}") from ex
 
     if not name:
         name = func.__qualname__.replace(".", "__") + "_class"
