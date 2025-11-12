@@ -1375,6 +1375,15 @@ def check_lazy_kwargs(class_type: Type, lazy_kwargs: dict):
 
 
 class LazyInitBaseClass:
+
+    def lazy_get_init_data(self):
+        init_args = self.lazy_get_init_args()
+        if is_dataclass_like(self._lazy_class_type):
+            return init_args
+        init = Namespace(class_path=get_import_path(self._lazy_class_type))
+        if len(self._lazy_kwargs) > 0:
+            init["init_args"] = init_args
+        return init
     def __init__(self, class_type: Type, lazy_kwargs: dict):
         assert not issubclass(class_type, LazyInitBaseClass)
         check_lazy_kwargs(class_type, lazy_kwargs)
@@ -1398,6 +1407,9 @@ class LazyInitBaseClass:
                     self._lazy.__call__ = lazy_method  # type: ignore[method-assign]
                 seen_methods[id(member)] = lazy_method
 
+    def lazy_get_init_args(self) -> Namespace:
+        return Namespace(self._lazy_kwargs)
+
     def _lazy_init(self):
         for name in self._lazy_methods:
             if name == "__call__":
@@ -1408,18 +1420,6 @@ class LazyInitBaseClass:
     def _lazy_init_then_call_method(self, method_name, *args, **kwargs):
         self._lazy_init()
         return self._lazy_methods[method_name](*args, **kwargs)
-
-    def lazy_get_init_args(self) -> Namespace:
-        return Namespace(self._lazy_kwargs)
-
-    def lazy_get_init_data(self):
-        init_args = self.lazy_get_init_args()
-        if is_dataclass_like(self._lazy_class_type):
-            return init_args
-        init = Namespace(class_path=get_import_path(self._lazy_class_type))
-        if len(self._lazy_kwargs) > 0:
-            init["init_args"] = init_args
-        return init
 
 
 def lazy_instance(class_type: Type[ClassType], **kwargs) -> ClassType:
