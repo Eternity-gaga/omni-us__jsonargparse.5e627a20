@@ -157,8 +157,7 @@ class CachedStdin(StringIO):
 
 
 def get_cached_stdin() -> CachedStdin:
-    if not isinstance(sys.stdin, CachedStdin):
-        sys.stdin = CachedStdin(sys.stdin.read())
+    sys.stdin = CachedStdin(sys.stdin.read())
     return sys.stdin
 
 
