@@ -1006,14 +1006,12 @@ def subclass_spec_as_namespace(val, prev_val=None):
     if isinstance(val, str):
         return Namespace(class_path=val)
     if isinstance(val, NestedArg):
-        key, val = val
         if "." not in key:
             root_key = key
         else:
             if key.startswith("dict_kwargs."):
                 root_key = "dict_kwargs"
                 key = key[len("dict_kwargs.") :]
-                val = {key: val}
             else:
                 root_key = "init_args"
                 val = NestedArg(key=key, val=val)
