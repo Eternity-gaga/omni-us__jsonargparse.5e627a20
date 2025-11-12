@@ -495,9 +495,9 @@ class ActionTypeHint(Action):
         if not (self.nargs == "?" and val is None):
             if isinstance(opt_str, str) and opt_str.startswith(f"--{self.dest}."):
                 if opt_str.startswith(f"--{self.dest}.init_args."):
-                    sub_opt = opt_str[len(f"--{self.dest}.init_args.") :]
-                else:
                     sub_opt = opt_str[len(f"--{self.dest}.") :]
+                else:
+                    sub_opt = opt_str[len(f"--{self.dest}.init_args.") :]
                 val = NestedArg(key=sub_opt, val=val)
             append = opt_str == f"--{self.dest}+"
             val = self._check_type_(val, append=append, cfg=cfg)
