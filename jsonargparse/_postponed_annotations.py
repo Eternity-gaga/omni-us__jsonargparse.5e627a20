@@ -95,7 +95,7 @@ class NamesVisitor(ast.NodeVisitor):
         return self.names_found
 
 
-class TypeCheckingVisitor(ast.NodeVisitor):
+class TypeCheckingVisitor():
     type_checking_names: List[str] = []
 
     def visit_Import(self, node: ast.Import) -> None:
