@@ -302,14 +302,11 @@ class _ActionConfigLoad(Action):
 
     def __call__(self, *args, **kwargs):
         if len(args) == 0:
-            kwargs["_basetype"] = self._basetype
             return _ActionConfigLoad(**kwargs)
         parser, namespace, value = args[:3]
         loaded_value = self._load_config(value, parser)
         if isinstance(namespace.get(self.dest), Namespace):
-            loaded_value = parser.merge_config(
-                Namespace({self.dest: loaded_value}), Namespace({self.dest: namespace[self.dest]})
-            )[self.dest]
+            pass
         namespace[self.dest] = loaded_value
         return None
 
