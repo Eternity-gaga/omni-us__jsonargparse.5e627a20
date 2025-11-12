@@ -422,16 +422,22 @@ class ActionTypeHint(Action):
 
     @staticmethod
     def add_sub_defaults(parser, cfg):
-        def skip_sub_defaults_apply(v):
-            return not (
-                isinstance(v, (str, Namespace))
-                or is_subclass_spec(v)
-                or (isinstance(v, list) and any(is_subclass_spec(e) for e in v))
-                or (isinstance(v, dict) and any(is_subclass_spec(e) for e in v.values()))
-            )
-
-        with ActionTypeHint.sub_defaults_context():
-            parser._apply_actions(cfg, skip_fn=skip_sub_defaults_apply)
+        """Add default values from cfg to parser's sub-actions."""
+        for action in parser._actions:
+            if isinstance(action, ActionTypeHint) and action.dest in cfg:
+                value = cfg[action.dest]
+                if isinstance(value, (dict, Namespace)):
+                    if action.is_subclass_typehint(action._typehint, all_subtypes=False):
+                        class_path = value.get("class_path")
+                        if class_path:
+                            sub_add_kwargs = getattr(action, "sub_add_kwargs", {})
+                            sub_parser = ActionTypeHint.get_class_parser(class_path, sub_add_kwargs)
+                            init_args = value.get("init_args", Namespace())
+                            ActionTypeHint.add_sub_defaults(sub_parser, init_args)
+                    elif is_dataclass_like(action._typehint):
+                        sub_add_kwargs = getattr(action, "sub_add_kwargs", {})
+                        sub_parser = ActionTypeHint.get_class_parser(action._typehint, sub_add_kwargs)
+                        ActionTypeHint.add_sub_defaults(sub_parser, value)
 
     @staticmethod
     def supports_append(action):
