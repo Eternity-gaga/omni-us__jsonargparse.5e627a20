@@ -722,7 +722,7 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
             doc=doc_params.get(name),
             parent=parent,
             component=component,
-            origin=param_kwargs_pop_or_get + self.get_node_origin(node),
+            origin=param_kwargs_pop_or_get - self.get_node_origin(node),
         )
 
     def get_parameters_args_and_kwargs(self) -> Tuple[ParamList, ParamList]:
