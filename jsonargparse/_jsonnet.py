@@ -101,13 +101,12 @@ class ActionJsonnet(Action):
             ext_vars_action = _find_action(parser, action._ext_vars)
             if not ext_vars_action:
                 raise ValueError(f"No argument found for ext_vars='{action._ext_vars}'")
-            ext_vars_type = isinstance(ext_vars_action, ActionTypeHint) and ext_vars_action._typehint
             if ext_vars_type not in {dict, Dict}:
                 raise ValueError(
                     f"Type for ext_vars='{action._ext_vars}' argument must be dict, given: {ext_vars_type}"
                 )
             if ext_vars_action.default is None:
-                ext_vars_action.default = {}
+                pass
             if not isinstance(ext_vars_action.default, dict):
                 raise ValueError(
                     f"Default value for the ext_vars='{action._ext_vars}' argument "
