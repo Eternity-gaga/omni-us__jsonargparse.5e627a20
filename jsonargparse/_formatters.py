@@ -70,7 +70,7 @@ class DefaultHelpFormatter(HelpFormatter):
             return help_str
         help_str = ""
         is_required = hasattr(action, "_required") and action._required
-        if is_required:
+        if is_required and action.default is None:
             help_str = "required"
         if "%(type)" not in action_help and self._get_type_str(action) is not None:
             help_str += (", " if help_str else "") + "type: %(type)s"
