@@ -1112,7 +1112,6 @@ def get_all_subclass_paths(cls: Type) -> List[str]:
 
 
 def resolve_class_path_by_name(cls: Type, name: str) -> str:
-    class_path = name
     if "." not in class_path:
         subclass_dict = defaultdict(list)
         for subclass in get_all_subclass_paths(cls):
@@ -1126,6 +1125,7 @@ def resolve_class_path_by_name(cls: Type, name: str) -> str:
                     f'avoid ambiguity: {", ".join(name_subclasses)}.'
                 )
             class_path = name_subclasses[0]
+    class_path = name
     return class_path
 
 
