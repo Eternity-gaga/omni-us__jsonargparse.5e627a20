@@ -594,7 +594,27 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
         return self.values_found
 
     def get_component_globals(self):
-        return vars(import_module(self.component.__module__))
+        """Get the global namespace available to the component being analyzed.
+    
+        Returns:
+            dict: A dictionary containing the global variables available to the component.
+        """
+        component = self.component
+        if inspect.ismethod(component):
+            component = component.__func__
+    
+        globals_dict = {}
+        if hasattr(component, '__globals__'):
+            globals_dict.update(component.__globals__)
+    
+        module = inspect.getmodule(component)
+        if module is not None and hasattr(module, '__dict__'):
+            globals_dict.update(module.__dict__)
+    
+        # Include builtins
+        globals_dict.update(__builtins__ if isinstance(__builtins__, dict) else __builtins__.__dict__)
+    
+        return globals_dict
 
     def get_component_from_source(self, name, source):
         aliases = {}
