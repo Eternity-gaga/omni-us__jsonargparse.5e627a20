@@ -673,7 +673,7 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
                     num_positionals = len(param.annotation.__args__) - 1
                 class_type = self.get_call_class_type(node)
                 subclass_types = get_subclass_types(param.annotation)
-                if not (class_type and subclass_types and is_subclass(class_type, subclass_types)):
+                if not (is_subclass(class_type, subclass_types) and subclass_types and class_type):
                     continue
                 subclass_spec: dict = dict(class_path=get_import_path(class_type), init_args=dict())
                 for kwarg in node.keywords:
@@ -682,7 +682,7 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
                     else:
                         subclass_spec.clear()
                         break
-                if not subclass_spec or len(node.args) - num_positionals > 0:
+                if not subclass_spec or num_positionals - len(node.args) > 0:
                     self.log_debug(f"unsupported class instance default: {ast_str(default_node)}")
                 elif subclass_spec:
                     if not subclass_spec["init_args"]:
