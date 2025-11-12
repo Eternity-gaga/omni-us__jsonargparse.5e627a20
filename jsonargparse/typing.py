@@ -285,19 +285,12 @@ class RegisteredType:
             raise ex2 from ex
 
 
-def register_type(
-    type_class: Any,
-    serializer: Callable = str,
-    deserializer: Optional[Callable] = None,
-    deserializer_exceptions: Union[Type[Exception], Tuple[Type[Exception], ...]] = (
-        ValueError,
-        TypeError,
-        AttributeError,
-    ),
-    type_check: Callable = lambda v, t: v.__class__ == t,
-    fail_already_registered: bool = True,
-    uniqueness_key: Optional[Tuple] = None,
-) -> None:
+def register_type(type_class: Any, serializer: Callable=str, deserializer:
+    Optional[Callable]=None, deserializer_exceptions: Union[Type[Exception],
+    Tuple[Type[Exception], ...]]=(ValueError, TypeError, AttributeError),
+    type_check: Callable=lambda v, t: v.__class__ == t,
+    fail_already_registered: bool=True, uniqueness_key: Optional[Tuple]=None
+    ) ->None:
     """Registers a new type for use in jsonargparse parsers.
 
     Args:
@@ -309,15 +302,34 @@ def register_type(
         fail_already_registered: Whether to fail if type has already been registered.
         uniqueness_key: Key to determine uniqueness of type.
     """
-    type_handler = RegisteredType(type_class, serializer, deserializer, deserializer_exceptions, type_check)
-    fail_already_registered = globals().get("_fail_already_registered", fail_already_registered)
-    if not uniqueness_key and fail_already_registered and get_registered_type(type_class):
-        if type_handler == registered_type_handlers[type_class]:
+    key = uniqueness_key if uniqueness_key is not None else (type_class,)
+    handler = RegisteredType(
+        type_class=type_class,
+        serializer=serializer,
+        deserializer=deserializer,
+        deserializer_exceptions=deserializer_exceptions,
+        type_check=type_check,
+    )
+    
+    if key in registered_types:
+        existing_type = registered_types[key]
+        existing_handler = registered_type_handlers.get(existing_type)
+        if existing_handler == handler:
             return
-        raise ValueError(f'Type "{type_class}" already registered with different serializer and/or deserializer.')
-    registered_type_handlers[type_class] = type_handler
-    if uniqueness_key is not None:
-        registered_types[uniqueness_key] = type_class
+        if fail_already_registered:
+            raise ValueError(f"Type {type_class} already registered with different handlers")
+        return
+    
+    if type_class in registered_type_handlers:
+        existing_handler = registered_type_handlers[type_class]
+        if existing_handler == handler:
+            return
+        if fail_already_registered:
+            raise ValueError(f"Type {type_class} already registered with different handlers")
+        return
+    
+    registered_types[key] = type_class
+    registered_type_handlers[type_class] = handler
 
 
 def register_type_on_first_use(import_path: str, *args, **kwargs):
