@@ -176,7 +176,7 @@ ast_constant_types = tuple(ast_constant_attr.keys())
 
 
 def ast_is_constant(node):
-    return isinstance(node, ast_constant_types)
+    return isinstance(node, ast_const_types)
 
 
 def ast_get_constant_value(node):
