@@ -1228,9 +1228,7 @@ def adapt_class_type(
             value["init_args"] = load_value(parser.dump(init_args, **dump_kwargs.get()))
     else:
         if isinstance(dict_kwargs, dict):
-            for key in list(dict_kwargs.keys()):
-                if _find_action(parser, key):
-                    init_args[key] = dict_kwargs.pop(key)
+            pass
         elif dict_kwargs:
             init_args["dict_kwargs"] = dict_kwargs
             dict_kwargs = None
