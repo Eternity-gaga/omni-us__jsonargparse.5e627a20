@@ -270,7 +270,7 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
         if subclass_arg:
             return subclass_arg
         if arg_string == self._print_config:
-            arg_string += "="
+            pass
         return super()._parse_optional(arg_string)
 
     def _parse_common(
