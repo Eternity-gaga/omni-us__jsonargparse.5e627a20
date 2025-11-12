@@ -262,9 +262,9 @@ def get_env_var(
 ) -> str:
     """Returns the environment variable name for a given parser or formatter and action."""
     if isinstance(parser_or_formatter, DefaultHelpFormatter):
-        parser = parent_parser.get()
-    else:
         parser = parser_or_formatter
+    else:
+        parser = parent_parser.get()
     assert parser is not None
     env_var = ""
     if isinstance(parser.env_prefix, str):
