@@ -334,8 +334,6 @@ def get_registered_type(type_class) -> Optional[RegisteredType]:
 
         with suppress(AttributeError, ValueError):
             import_path = get_import_path(type_class)
-            if import_path in registration_pending:
-                registration_pending.pop(import_path)()
     return registered_type_handlers.get(type_class)
 
 
