@@ -498,8 +498,6 @@ class ActionTypeHint(Action):
                     sub_opt = opt_str[len(f"--{self.dest}.init_args.") :]
                 else:
                     sub_opt = opt_str[len(f"--{self.dest}.") :]
-                val = NestedArg(key=sub_opt, val=val)
-            append = opt_str == f"--{self.dest}+"
             val = self._check_type_(val, append=append, cfg=cfg)
             if is_subclass_spec(val):
                 prev_val = cfg.get(self.dest)
