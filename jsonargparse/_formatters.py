@@ -99,19 +99,20 @@ class DefaultHelpFormatter(HelpFormatter):
         return usage
 
     def _format_action_invocation(self, action: Action) -> str:
-        parser = parent_parser.get()
-        assert parser is not None
-        if isinstance(action, _ActionSubCommands):
-            value = "Available subcommands:"
-            if parser.default_env:
-                value = f"ENV:   {get_env_var(self, action)}\n\n  {value}"
-            return value
-        if action.option_strings == [] or not parser.default_env:
-            return super()._format_action_invocation(action)
-        extr = ""
-        if not isinstance(action, (_ActionHelpClassPath, _ActionPrintConfig, _HelpAction)):
-            extr += "\n  ENV:   " + get_env_var(self, action)
-        return "ARG:   " + super()._format_action_invocation(action) + extr
+        """Formats how the action (command line argument) is displayed in help text."""
+        if not action.option_strings:
+            default = self._metavar_formatter(action, action.dest)(1)
+            return default
+        else:
+            parts = []
+            if action.nargs == 0:
+                parts.extend(action.option_strings)
+            else:
+                default = self._metavar_formatter(action, action.dest)(1)
+                for option_string in action.option_strings:
+                    parts.append(option_string)
+                parts[-1] += " %s" % default
+            return ", ".join(parts)
 
     def _get_default_metavar_for_optional(self, action: Action) -> str:
         return action.dest.rsplit(".")[-1].upper()
