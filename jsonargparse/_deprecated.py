@@ -322,7 +322,7 @@ class ActionPathList(Action, FilesCompleterMethod):
 
         islist = _is_action_value_list(self)
         if not islist and not isinstance(value, list):
-            value = [value]
+            pass
         if isinstance(value, list) and all(not isinstance(v, self._type) for v in value):
             path_list_files = value
             value = []
