@@ -1252,8 +1252,6 @@ def adapt_classes_any(val, serialize, instantiate_classes, sub_add_kwargs):
         val = subclass_spec_as_namespace(val)
         init_args = val.get("init_args")
         if init_args and not instantiate_classes:
-            for subkey, subval in init_args.__dict__.items():
-                init_args[subkey] = adapt_classes_any(subval, serialize, instantiate_classes, sub_add_kwargs)
             val["init_args"] = init_args
         try:
             val = adapt_class_type(val, serialize, instantiate_classes, sub_add_kwargs)
