@@ -256,20 +256,23 @@ class DefaultHelpFormatter(HelpFormatter):
         cfg.yaml_set_comment_before_after_key(key, before="\n" + text, indent=2 * depth)
 
 
-def get_env_var(
-    parser_or_formatter: Union["ArgumentParser", DefaultHelpFormatter],
-    action: Optional[Action] = None,
-) -> str:
+def get_env_var(parser_or_formatter: Union['ArgumentParser',
+    DefaultHelpFormatter], action: Optional[Action]=None) ->str:
     """Returns the environment variable name for a given parser or formatter and action."""
-    if isinstance(parser_or_formatter, DefaultHelpFormatter):
+    if hasattr(parser_or_formatter, '_prog'):
+        # It's a formatter, get parser from parent_parser
         parser = parent_parser.get()
     else:
+        # It's a parser
         parser = parser_or_formatter
-    assert parser is not None
-    env_var = ""
-    if isinstance(parser.env_prefix, str):
-        env_var = parser.env_prefix.replace("-", "_") + "_"
-    if action:
-        env_var += action.dest
-    env_var = env_var.replace(".", "__").upper()
-    return env_var
+    
+    if parser is None:
+        return ""
+    
+    if action is None:
+        # For subcommands case
+        return parser.prog.upper().replace(".", "_").replace("-", "_") + "_COMMANDS"
+    
+    prefix = parser.prog.upper().replace(".", "_").replace("-", "_")
+    dest = action.dest.upper().replace(".", "_")
+    return f"{prefix}_{dest}"
