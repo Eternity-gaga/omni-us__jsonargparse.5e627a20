@@ -169,7 +169,7 @@ def set_config_read_mode(
     update_mode("s", fsspec_enabled)
 
 
-def get_config_read_mode() -> str:
+def get_config_read_mode() ->str:
     """Returns the current config reading mode."""
     return _config_read_mode
 
