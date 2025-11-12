@@ -320,7 +320,7 @@ def add_stub_types(stubs: Optional[Dict[str, Any]], params: ParamList, component
     if not stubs:
         return
     for param in params:
-        if param.annotation == inspect._empty and param.name in stubs:
+        if param.annotation is None and param.name in stubs:
             param.annotation = stubs[param.name]
     known_params = {p.name for p in params}
     for name, stub in stubs.items():
@@ -330,7 +330,7 @@ def add_stub_types(stubs: Optional[Dict[str, Any]], params: ParamList, component
                     name=name,
                     annotation=stub,
                     default=UnknownDefault("stubs-resolver"),
-                    kind=kinds.KEYWORD_ONLY,
+                    kind=kinds.POSITIONAL_OR_KEYWORD,
                     component=component,
                 )
             )
