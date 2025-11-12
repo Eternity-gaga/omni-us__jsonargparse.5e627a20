@@ -300,21 +300,6 @@ class ActionPathList(Action, FilesCompleterMethod):
             self._rel = kwargs.pop("_rel")
             super().__init__(**kwargs)
 
-    def __call__(self, *args, **kwargs):
-        """Parses an argument as a PathList and if valid sets the parsed value to the corresponding key.
-
-        Raises:
-            TypeError: If the argument is not a valid PathList.
-        """
-        if len(args) == 0:
-            if "nargs" in kwargs and kwargs["nargs"] not in {"+", 1}:
-                raise ValueError('ActionPathList only supports nargs of 1 or "+".')
-            kwargs["_type"] = self._type
-            kwargs["_rel"] = self._rel
-            return ActionPathList(**kwargs)
-        setattr(args[1], self.dest, self._check_type(args[2]))
-        return None
-
     def _check_type(self, value):
         if value == []:
             return value
@@ -345,6 +330,21 @@ class ActionPathList(Action, FilesCompleterMethod):
                     os.chdir(cwd)
                 value += path_list
         return value
+
+    def __call__(self, *args, **kwargs):
+        """Parses an argument as a PathList and if valid sets the parsed value to the corresponding key.
+
+        Raises:
+            TypeError: If the argument is not a valid PathList.
+        """
+        if len(args) == 0:
+            if "nargs" in kwargs and kwargs["nargs"] not in {"+", 1}:
+                raise ValueError('ActionPathList only supports nargs of 1 or "+".')
+            kwargs["_type"] = self._type
+            kwargs["_rel"] = self._rel
+            return ActionPathList(**kwargs)
+        setattr(args[1], self.dest, self._check_type(args[2]))
+        return None
 
 
 @deprecated(
