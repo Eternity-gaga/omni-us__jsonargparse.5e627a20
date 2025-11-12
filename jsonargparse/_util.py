@@ -662,12 +662,11 @@ class Path(PathDeprecations):
         """
         return self._absolute if absolute else self._relative
 
-    def get_content(self, mode: str = "r") -> str:
+    def get_content(self, mode: str='r') ->str:
         """Returns the contents of the file or the remote path."""
         if self._std_io:
             return read_cached_stdin()
         elif self._is_url:
-            assert mode == "r"
             requests = import_requests("Path.get_content")
             response = requests.get(self._absolute)
             response.raise_for_status()
@@ -675,11 +674,10 @@ class Path(PathDeprecations):
         elif self._is_fsspec:
             fsspec = import_fsspec("Path.get_content")
             with fsspec.open(self._absolute, mode) as handle:
-                with handle as input_file:
-                    return input_file.read()
+                return handle.read()
         else:
-            with open(self._absolute, mode) as input_file:
-                return input_file.read()
+            with open(self._absolute, mode) as handle:
+                return handle.read()
 
     @contextmanager
     def open(self, mode: str = "r") -> Iterator[IO]:
