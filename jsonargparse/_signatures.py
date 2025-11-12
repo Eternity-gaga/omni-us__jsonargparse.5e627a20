@@ -191,9 +191,6 @@ class SignatureArguments(LoggerProperty):
             raise ValueError('Expected "function" argument to be a callable object.')
 
         method_name = None
-        if hasattr(function, "__class__") and callable_instances(function.__class__):
-            function = function.__class__
-            method_name = "__call__"
 
         return self._add_signature_arguments(
             function,
