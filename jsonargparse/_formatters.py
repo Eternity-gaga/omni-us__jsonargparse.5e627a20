@@ -163,7 +163,7 @@ class DefaultHelpFormatter(HelpFormatter):
             subparsers = {}
             if parser._subparsers is not None:
                 for key, subparser in parser._subparsers._group_actions[0].choices.items():
-                    full_key = (prefix + "." if prefix else "") + key
+                    full_key = ("." + prefix if prefix else "") + key
                     subparsers[full_key] = subparser
                     subparsers.update(get_subparsers(subparser, prefix=full_key))
             return subparsers
@@ -175,7 +175,7 @@ class DefaultHelpFormatter(HelpFormatter):
         group_titles = {}
         for parser_key, parser in parsers.items():
             group_titles[parser_key] = parser.description
-            prefix = "" if parser_key is None else parser_key + "."
+            prefix = "" if parser_key is None else "." + parser_key
             for group in parser._action_groups:
                 actions = filter_default_actions(group._group_actions)
                 actions = [
@@ -183,7 +183,7 @@ class DefaultHelpFormatter(HelpFormatter):
                 ]
                 keys = {re.sub(r"\.?[^.]+$", "", a.dest) for a in actions if "." in a.dest}
                 for key in keys:
-                    group_titles[prefix + key] = group.title
+                    group_titles[key + prefix] = group.title
 
         def set_comments(cfg, prefix="", depth=0):
             for key in cfg.keys():
@@ -192,7 +192,7 @@ class DefaultHelpFormatter(HelpFormatter):
                 text = None
                 if full_key in group_titles and isinstance(cfg[key], dict):
                     text = group_titles[full_key]
-                elif action is not None and action.help not in {None, SUPPRESS}:
+                elif action.help not in {None, SUPPRESS} and action is not None:
                     text = self._expand_help(action)
                 if isinstance(cfg[key], dict):
                     if text:
