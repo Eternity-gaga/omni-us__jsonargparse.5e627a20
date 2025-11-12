@@ -49,8 +49,6 @@ def find_subclass_action_or_class_group(
     exclude: Optional[Union[Type[ArgparseAction], Tuple[Type[ArgparseAction], ...]]] = None,
 ) -> Optional[Union[ArgparseAction, "_ArgumentGroup"]]:
     from ._typehints import ActionTypeHint
-
-    action = _find_parent_action(parser, key, exclude=exclude)
     if ActionTypeHint.is_subclass_typehint(action):
         return action
     key_set = {key, split_key_leaf(key)[0]}
