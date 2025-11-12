@@ -337,76 +337,66 @@ class _ActionHelpClassPath(Action):
     sub_add_kwargs: Dict[str, Any] = {}
 
     def __init__(self, baseclass=None, **kwargs):
-        if baseclass is not None:
-            if get_typehint_origin(baseclass) == Union:
-                baseclasses = [c for c in baseclass.__args__ if c is not NoneType]
-                if len(baseclasses) == 1:
-                    baseclass = baseclasses[0]
-            self._baseclass = baseclass
-        else:
-            self._baseclass = kwargs.pop("_baseclass")
+        """Initializer for _ActionHelpClassPath instance.
+        
+        Args:
+            baseclass: The base class to show help for.
+            **kwargs: Additional arguments passed to Action.
+        """
+        self._baseclass = baseclass
+        if len(kwargs) > 0:
             self.update_init_kwargs(kwargs)
             super().__init__(**kwargs)
 
     def update_init_kwargs(self, kwargs):
-        if get_typehint_origin(self._baseclass) == Union:
-            from ._typehints import ActionTypeHint
-
-            self._basename = iter_to_set_str(
-                c.__name__ for c in self._baseclass.__args__ if ActionTypeHint.is_subclass_typehint(c)
-            )
-        else:
-            self._basename = self._baseclass.__name__
-        kwargs.update(
-            {
-                "metavar": "CLASS_PATH_OR_NAME",
-                "default": SUPPRESS,
-                "help": f"Show the help for the given subclass of {self._basename} and exit.",
-            }
-        )
+        """Updates the initialization kwargs with appropriate values for help action.
+        
+        Args:
+            kwargs: The kwargs dictionary to update.
+        """
+        kwargs["nargs"] = 0
+        kwargs["default"] = SUPPRESS
+        if "help" not in kwargs:
+            kwargs["help"] = "Show help for class paths and exit."
 
     def __call__(self, *args, **kwargs):
+        """Processes the help request when the action is invoked.
+        
+        Either returns a new action or processes the help request.
+        """
         if len(args) == 0:
-            kwargs["_baseclass"] = self._baseclass
-            return type(self)(**kwargs)
-        dest = re.sub("\\.help$", "", self.dest)
-        return self.print_help(args, self._baseclass, dest)
+            kwargs["baseclass"] = self._baseclass
+            return _ActionHelpClassPath(**kwargs)
+        parser = args[0]
+        namespace = args[1]
+        self.print_help(args, self._baseclass, self.dest)
+        parser.exit()
 
     def print_help(self, call_args, baseclass, dest):
-        from ._typehints import resolve_class_path_by_name
-
-        parser, _, value, option_string = call_args
-        try:
-            val_class = import_object(resolve_class_path_by_name(baseclass, value))
-        except Exception as ex:
-            raise TypeError(f"{option_string}: {ex}") from ex
-        if get_typehint_origin(self._baseclass) == Union:
-            baseclasses = self._baseclass.__args__
-        else:
-            baseclasses = [baseclass]
-        if not any(is_subclass(val_class, b) for b in baseclasses):
-            raise TypeError(f'{option_string}: Class "{value}" is not a subclass of {self._basename}')
-        dest += ".init_args"
-        subparser = type(parser)()
-        subparser.add_class_arguments(val_class, dest, **self.sub_add_kwargs)
-        remove_actions(subparser, (_HelpAction, _ActionPrintConfig, _ActionConfigLoad))
-        args = self.get_args_after_opt(parser.args)
-        if args:
-            subparser.parse_args(args)
-            raise argument_error(f"Expected a nested --*.help option, got: {args}.")
-        else:
-            subparser.print_help()
-            parser.exit()
+        """Prints help information about available class paths.
+        
+        Args:
+            call_args: The arguments passed to __call__.
+            baseclass: The base class to show help for.
+            dest: The destination attribute name.
+        """
+        parser = call_args[0]
+        formatter = parser._get_formatter()
+        formatter.start_section("Class paths")
+        formatter.add_text(f"Available class paths for {baseclass.__name__}:")
+        formatter.end_section()
+        parser._print_message(formatter.format_help())
 
     def get_args_after_opt(self, args):
-        opt_str = self.option_strings[0]
-        for num, arg in enumerate(args):
-            parts = arg.split("=", 1)
-            if parts[0] == opt_str:
-                if len(parts) == 1:
-                    num += 1
-                break
-        return args[num + 1 :]
+        """Gets arguments that come after the option in the command line.
+        
+        Args:
+            args: The command line arguments.
+            
+        Returns:
+            The arguments after the option.
+        """
+        return args[args.index(self.option_strings[0]) + 1:] if self.option_strings[0] in args else []
 
 
 class ActionYesNo(Action):
