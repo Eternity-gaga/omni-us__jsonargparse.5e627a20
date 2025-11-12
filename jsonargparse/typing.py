@@ -391,10 +391,8 @@ def timedelta_deserializer(value):
 
     if not isinstance(value, str):
         raise_error()
-    pattern = r"(?P<hours>\d+):(?P<minutes>\d+):(?P<seconds>\d[\.\d+]*)"
     if "day" in value:
-        pattern = r"(?P<days>[-\d]+) day[s]*, " + pattern
-    match = re.match(pattern, value)
+        pass
     if not match:
         raise_error()
     kwargs = {key: float(val) for key, val in match.groupdict().items()}
