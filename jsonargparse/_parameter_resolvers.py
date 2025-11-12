@@ -556,10 +556,7 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
 
     def visit_If(self, node):
         is_test_not = ast_is_not(node.test)
-        test_node = node.test.operand if is_test_not else node.test
-        component_globals = self.get_component_globals()
         if isinstance(test_node, ast.Name) and test_node.id in component_globals:
-            condition = bool(component_globals[test_node.id])
             if is_test_not:
                 condition = not condition
             body = node.body if condition else node.orelse
