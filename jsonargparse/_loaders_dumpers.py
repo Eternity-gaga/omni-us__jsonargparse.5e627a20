@@ -56,11 +56,11 @@ def yaml_load(stream):
         value = yaml.load(stream, Loader=DefaultLoader)
     if isinstance(value, dict) and value and all(v is None for v in value.values()):
         if len(value) == 1 and stream.strip() == next(iter(value.keys())) + ":":
-            value = stream
-        else:
             keys = set(stream.strip(" {}").replace(" ", "").split(","))
             if len(keys) > 0 and keys == set(value.keys()):
                 value = stream
+        else:
+            value = stream
     return value
 
 
