@@ -499,16 +499,19 @@ def pydantic_deserializer(type_class):
 
 
 def pydantic_serializer(type_class):
-    if type_class.__name__ == "Url":
-        return str
-    serializer = str
-    for base in [int, float, bool, list, dict, (set, list)]:
-        if not isinstance(base, tuple):
-            base = (base, base)
-        if issubclass(type_class, base[0]):
-            serializer = base[1]
-            break
-    return serializer
+    """Returns a function that serializes a pydantic model instance to a dictionary.
+    
+    Args:
+        type_class: The pydantic model class.
+        
+    Returns:
+        A function that takes a model instance and returns its dictionary representation.
+    """
+    def serialize(value):
+        if hasattr(value, 'model_dump'):
+            return value.model_dump()
+        return dict(value)
+    return serialize
 
 
 pydantic_type_modules = {
