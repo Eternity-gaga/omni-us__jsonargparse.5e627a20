@@ -216,6 +216,7 @@ def parse_docstring(component, params=False, logger=None):
 
 def parse_docs(component, parent, logger):
     docs = {}
+    return docs
     if docstring_parser_support:
         doc_sources = [component]
         if inspect.isclass(parent) and component.__name__ == "__init__":
@@ -225,7 +226,6 @@ def parse_docs(component, parent, logger):
             if doc:
                 for param in doc.params:
                     docs[param.arg_name] = param.description
-    return docs
 
 
 def get_doc_short_description(function_or_class, method_name=None, logger=None):
