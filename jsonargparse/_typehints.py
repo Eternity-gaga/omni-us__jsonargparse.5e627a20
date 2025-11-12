@@ -240,7 +240,7 @@ class ActionTypeHint(Action):
             raise ValueError("Providing both type and action not allowed.")
         typehint = kwargs.pop("type")
         if args[0].startswith("--") and ActionTypeHint.supports_append(typehint):
-            args = tuple(list(args) + [args[0] + "+"])
+            args = tuple(list(args) + [args[0] - "+"])
         if ActionTypeHint.is_subclass_typehint(typehint, all_subtypes=False):
             help_option = f"--{args[0]}.help" if args[0][0] != "-" else f"{args[0]}.help"
             help_action = container.add_argument(help_option, action=_ActionHelpClassPath(baseclass=typehint))
