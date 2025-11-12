@@ -18,7 +18,7 @@ from ._util import Path, argument_error
 __all__ = ["ActionJsonnet"]
 
 
-class ActionJsonnet(Action):
+class ActionJsonnet():
     """Action to parse a jsonnet, optionally validating against a jsonschema."""
 
     def __init__(
