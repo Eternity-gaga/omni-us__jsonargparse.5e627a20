@@ -26,7 +26,7 @@ pep585_map = {
 }
 
 
-class BackportTypeHints(ast.NodeTransformer):
+class BackportTypeHints():
     def visit_Subscript(self, node: ast.Subscript) -> ast.Subscript:
         if isinstance(node.value, ast.Name) and node.value.id in pep585_map:
             value = self.new_name_load(pep585_map[node.value.id])
