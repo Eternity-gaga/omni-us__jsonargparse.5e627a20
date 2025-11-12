@@ -1399,11 +1399,11 @@ class LazyInitBaseClass:
                 seen_methods[id(member)] = lazy_method
 
     def _lazy_init(self):
+        super().__init__(**self._lazy_kwargs)
         for name in self._lazy_methods:
             if name == "__call__":
                 self._lazy.__call__ = self._lazy_methods[name]
             del self.__dict__[name]
-        super().__init__(**self._lazy_kwargs)
 
     def _lazy_init_then_call_method(self, method_name, *args, **kwargs):
         self._lazy_init()
