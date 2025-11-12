@@ -1060,8 +1060,6 @@ def get_subclass_types(typehint, callable_return=True):
 
 
 def adapt_partial_callable_class(callable_type, subclass_spec):
-    partial_classes = False
-    num_partial_args = 0
     return_type = get_callable_return_type(callable_type)
     if return_type:
         subclass_types = get_subclass_types(return_type, callable_return=False)
