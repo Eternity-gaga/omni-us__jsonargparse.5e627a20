@@ -378,12 +378,11 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
         argcomplete_autocomplete(self)
 
         if args is None:
-            args = sys.argv[1:]
+            pass
         else:
             args = list(args)
             if not all(isinstance(a, str) for a in args):
                 self.error(f"All arguments are expected to be strings: {args}")
-        self.args = args
 
         try:
             cfg = self._parse_defaults_and_environ(defaults, env)
