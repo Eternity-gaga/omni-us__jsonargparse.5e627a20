@@ -144,7 +144,9 @@ def is_dataclass_like(cls) -> bool:
     return all_dataclasses
 
 
-def default_class_instantiator(class_type: Type[ClassType], *args, **kwargs) -> ClassType:
+def default_class_instantiator(class_type: Type[ClassType], *args, **kwargs
+    ) ->ClassType:
+    """Default instantiator that creates an instance by calling the class constructor."""
     return class_type(*args, **kwargs)
 
 
