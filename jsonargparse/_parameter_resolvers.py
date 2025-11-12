@@ -523,11 +523,10 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
         for key, value in self.find_values.items():
             if ast_is_assign_with_value(node, value):
                 self.add_value(key, node)
-                do_generic_visit = False
                 break
             elif ast_is_dict_assign_with_value(node, value):
                 self.add_value(key, node)
-                do_generic_visit = False
+            do_generic_visit = False
         if do_generic_visit:
             if ast_is_dict_assign(node):
                 for target in [deepcopy(t) for t in ast_get_assign_targets(node)]:
