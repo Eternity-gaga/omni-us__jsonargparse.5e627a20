@@ -54,47 +54,6 @@ class ActionJsonSchema(Action):
             self._with_meta = kwargs.pop("_with_meta")
             super().__init__(**kwargs)
 
-    def __call__(self, *args, **kwargs):
-        """Parses an argument validating against the corresponding jsonschema.
-
-        Raises:
-            TypeError: If the argument is not valid.
-        """
-        if len(args) == 0:
-            kwargs["_validator"] = self._validator
-            kwargs["_enable_path"] = self._enable_path
-            kwargs["_with_meta"] = self._with_meta
-            if "help" in kwargs and isinstance(kwargs["help"], str) and "%s" in kwargs["help"]:
-                import json
-
-                kwargs["help"] = kwargs["help"] % json.dumps(self._validator.schema, sort_keys=True)
-            class_type = kwargs.pop("_class_type", ActionJsonSchema)
-            return class_type(**kwargs)
-        val = self._check_type(args[2])
-        if not self._with_meta:
-            val = strip_meta(val)
-        setattr(args[1], self.dest, val)
-        return None
-
-    def _check_type(self, value):
-        islist = _is_action_value_list(self)
-        if not islist:
-            value = [value]
-        for num, val in enumerate(value):
-            try:
-                val, fpath = parse_value_or_config(val, enable_path=self._enable_path)
-                path_meta = val.pop("__path__") if isinstance(val, dict) and "__path__" in val else None
-                self._validator.validate(val)
-                if path_meta is not None:
-                    val["__path__"] = path_meta
-                if isinstance(val, dict) and fpath is not None:
-                    val["__path__"] = fpath
-                value[num] = val
-            except (TypeError, ValueError) + get_jsonschema_exceptions() + get_loader_exceptions() as ex:
-                elem = "" if not islist else " element " + str(num + 1)
-                raise TypeError(f'Parser key "{self.dest}"{elem}: {ex}') from ex
-        return value if islist else value[0]
-
     @staticmethod
     def _extend_jsonvalidator_with_default(validator_class):
         """Extends a json schema validator so that it fills in default values."""
