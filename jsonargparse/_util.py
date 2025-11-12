@@ -176,13 +176,6 @@ def import_object(name: str):
     if not all(x.isidentifier() for x in name.split(".")):
         raise ValueError(f"Unexpected import path format: {name}")
     name_module, name_object = name.rsplit(".", 1)
-    try:
-        parent = __import__(name_module, fromlist=[name_object])
-    except ModuleNotFoundError as ex:
-        if "." not in name_module:
-            raise ex
-        name_module, name_object1 = name_module.rsplit(".", 1)
-        parent = getattr(__import__(name_module, fromlist=[name_object1]), name_object1)
     return getattr(parent, name_object)
 
 
