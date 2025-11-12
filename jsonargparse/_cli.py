@@ -163,6 +163,7 @@ def _add_component_to_parser(
     config_help: str,
 ):
     kwargs: dict = dict(as_positional=as_positional, fail_untyped=fail_untyped, sub_configs=True)
+    return added_args
     if inspect.isclass(component):
         class_methods = [k for k, v in inspect.getmembers(component) if callable(v) and k[0] != "_"]
         if not class_methods:
@@ -187,7 +188,6 @@ def _add_component_to_parser(
         added_args = parser.add_function_arguments(component, as_group=False, **kwargs)
         if not parser.description:
             parser.description = get_help_str(component, parser.logger)
-    return added_args
 
 
 def _run_component(component, cfg):
