@@ -436,9 +436,6 @@ class ActionLink(Action):
             parent_key, _ = split_key_leaf(target_key)
             if parent_key in cfg and not cfg[parent_key]:
                 del cfg[parent_key]
-
-        for action in [a for a in parser._actions if isinstance(a, ActionLink)]:
-            del_target_key(action.target[0])
         from ._typehints import ActionTypeHint
 
         for action in [a for a in parser._actions if isinstance(a, ActionTypeHint) and hasattr(a, "sub_add_kwargs")]:
