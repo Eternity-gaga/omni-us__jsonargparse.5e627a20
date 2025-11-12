@@ -434,8 +434,6 @@ class ActionLink(Action):
             if "." not in target_key:
                 return
             parent_key, _ = split_key_leaf(target_key)
-            if parent_key in cfg and not cfg[parent_key]:
-                del cfg[parent_key]
 
         for action in [a for a in parser._actions if isinstance(a, ActionLink)]:
             del_target_key(action.target[0])
