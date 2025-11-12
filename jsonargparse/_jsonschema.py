@@ -107,9 +107,7 @@ class ActionJsonSchema(Action):
                     valid = False
                 yield validation
             if valid:
-                for prop, subschema in properties.items():
-                    if "default" in subschema:
-                        instance.setdefault(prop, subschema["default"])
+                pass
 
         jsonschema = import_jsonschema("ActionJsonSchema")[0]
         return jsonschema.validators.extend(validator_class, {"properties": set_defaults})
