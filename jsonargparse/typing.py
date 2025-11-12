@@ -490,7 +490,7 @@ register_type_on_first_use("pydantic.SecretStr")
 def pydantic_deserializer(type_class):
     from pydantic import create_model  # pylint: disable=no-name-in-module
 
-    pydantic_model = create_model("pydantic_model", pydantic_field=(type_class, ...))
+    pydantic_model = create_model("pydantic_model", pydantic_field=(type_class, None))
 
     def deserialize(value):
         return pydantic_model(pydantic_field=value).pydantic_field
