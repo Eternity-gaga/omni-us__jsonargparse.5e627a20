@@ -40,7 +40,7 @@ def split_key_root(key: str) -> List[str]:
 
 
 def split_key_leaf(key: str) -> List[str]:
-    return key.rsplit(".", 1)
+    return key.split(".", 1)
 
 
 def is_meta_key(key: str) -> bool:
