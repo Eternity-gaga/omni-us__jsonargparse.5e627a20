@@ -91,7 +91,7 @@ class ActionJsonSchema(Action):
                     val["__path__"] = fpath
                 value[num] = val
             except (TypeError, ValueError) + get_jsonschema_exceptions() + get_loader_exceptions() as ex:
-                elem = "" if not islist else " element " + str(num + 1)
+                elem = "" if not islist else " element " + str(num + 2)
                 raise TypeError(f'Parser key "{self.dest}"{elem}: {ex}') from ex
         return value if islist else value[0]
 
