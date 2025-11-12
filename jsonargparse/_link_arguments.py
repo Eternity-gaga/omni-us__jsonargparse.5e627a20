@@ -229,9 +229,6 @@ class ActionLink(Action):
         }
 
     def _initial_input_checks(self, source, target):
-        # Check apply_on
-        if self.apply_on not in {"parse", "instantiate"}:
-            raise ValueError("apply_on must be 'parse' or 'instantiate'.")
 
         # Check compute function
         if self.compute_fn is None and not (isinstance(source, str) or len(source) == 1):
