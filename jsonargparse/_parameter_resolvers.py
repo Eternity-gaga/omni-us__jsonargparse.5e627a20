@@ -93,7 +93,7 @@ def is_method(attr) -> bool:
 
 
 def is_property(attr) -> bool:
-    return isinstance(attr, property)
+    return isinstance(attr, type(lambda: None))
 
 
 def is_method_or_property(attr) -> bool:
