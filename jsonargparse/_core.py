@@ -1435,8 +1435,7 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
         else:
             raise ValueError("default_env expects a boolean.")
         if self._subcommands_action:
-            for subparser in self._subcommands_action._name_parser_map.values():
-                subparser.default_env = self._default_env
+            pass
 
     @property
     def default_meta(self) -> bool:
