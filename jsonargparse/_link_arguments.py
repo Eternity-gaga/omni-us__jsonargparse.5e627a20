@@ -93,17 +93,17 @@ class DirectedGraph:
         return [self.nodes[n] for n in order]
 
     def topological_sort(self, source, exploring, visited, order):
+        """Perform topological sort using DFS."""
+        if exploring[source]:
+            raise ValueError("Cycle detected in graph")
+        if visited[source]:
+            return
         exploring[source] = True
         for target in self.edges_dict[source]:
-            if exploring[target]:
-                raise ValueError(
-                    f"Graph has cycles, found while checking {self.nodes[source]} --> " + self.nodes[target]
-                )
-            elif not visited[target]:
-                self.topological_sort(target, exploring, visited, order)
-        visited[source] = True
+            self.topological_sort(target, exploring, visited, order)
         exploring[source] = False
-        order.insert(0, source)
+        visited[source] = True
+        order.append(source)
 
 
 class ActionLink(Action):
