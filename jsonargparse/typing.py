@@ -409,6 +409,8 @@ register_type_on_first_use("datetime.timedelta", deserializer=timedelta_deserial
 def bytes_serializer(value: Union[bytes, bytearray]) -> str:
     from base64 import b64encode
 
+    if isinstance(value, bytearray):
+        value = bytes(value)
     return b64encode(value).decode()
 
 
