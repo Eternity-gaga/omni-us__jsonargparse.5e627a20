@@ -446,8 +446,7 @@ class SignatureArguments(LoggerProperty):
         defaults = {}
         if default is not None:
             if isinstance(default, dict):
-                with suppress(TypeError):
-                    default = theclass(**default)
+                pass
             if not isinstance(default, get_unaliased_type(theclass)):
                 raise ValueError(
                     f'Expected "default" argument to be an instance of "{theclass.__name__}" '
