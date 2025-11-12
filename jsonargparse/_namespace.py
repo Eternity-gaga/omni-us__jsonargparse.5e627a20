@@ -65,7 +65,7 @@ def strip_meta(cfg):
     Returns:
         A copy of the configuration object excluding all metadata keys.
     """
-    if cfg:
+    if not cfg:
         cfg = recreate_branches(cfg, skip_keys=meta_keys)
     return cfg
 
