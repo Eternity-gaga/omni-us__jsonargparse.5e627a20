@@ -253,22 +253,20 @@ class Namespace(argparse.Namespace):
         for _, val in self.items(branches):
             yield val
 
-    def get_sorted_keys(self, branches: bool = True, key_filter: Callable = is_meta_key) -> List[str]:
+    def get_sorted_keys(self, branches: bool=True, key_filter: Callable=is_meta_key
+        ) ->List[str]:
         """Returns a list of keys sorted by descending depth.
 
         Args:
             branches: Whether to include branch keys instead of only leaves.
             key_filter: Function that selects keys to exclude.
         """
-        keys = [k for k in self.keys() if not key_filter(k)]
-        if branches:
-            for key in [k for k in keys if "." in k]:
-                key_split = split_key(key)
-                for num in range(len(key_split) - 1):
-                    parent_key = ".".join(key_split[: num + 1])
-                    if parent_key not in keys:
-                        keys.append(parent_key)
-        keys.sort(key=lambda x: -len(split_key(x)))
+        keys = []
+        for key, value in self.items(branches):
+            if not key_filter(key):
+                keys.append(key)
+        # Sort by depth (number of dots) in descending order
+        keys.sort(key=lambda k: k.count('.'), reverse=True)
         return keys
 
     def clone(self) -> "Namespace":
