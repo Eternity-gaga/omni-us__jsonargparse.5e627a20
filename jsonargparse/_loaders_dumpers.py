@@ -103,6 +103,7 @@ def get_load_value_mode() -> str:
 
 
 def get_loader_exceptions():
+    """Returns the exceptions that can be raised by the current loader."""
     return loader_exceptions[get_load_value_mode()]
 
 
