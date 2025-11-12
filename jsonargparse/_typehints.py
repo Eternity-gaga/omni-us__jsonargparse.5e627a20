@@ -1148,7 +1148,6 @@ def discard_init_args_on_class_path_change(parser_or_action, prev_val, value):
     if prev_val and "init_args" in prev_val and prev_val["class_path"] != value["class_path"]:
         parser = parser_or_action
         if isinstance(parser_or_action, ActionTypeHint):
-            sub_add_kwargs = getattr(parser_or_action, "sub_add_kwargs", {})
             parser = ActionTypeHint.get_class_parser(value["class_path"], sub_add_kwargs)
         del_args = {}
         prev_val = subclass_spec_as_namespace(prev_val)
