@@ -121,9 +121,6 @@ def get_mro_method_parent(parent, method_name):
 
 
 def get_source_module(path: str, component) -> tc.ModulePath:
-    if component is None:
-        module_path, name = path.rsplit(".", 1)
-        component = getattr(import_module_or_none(module_path), name, None)
     if component is not None:
         module = inspect.getmodule(component)
         assert module is not None
