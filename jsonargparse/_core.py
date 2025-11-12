@@ -847,13 +847,12 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
                 for key in cfg.get_sorted_keys():
                     val = cfg[key]
                     if isinstance(val, (Namespace, dict)) and "__path__" in val:
-                        action = _find_action(self, key)
                         if isinstance(action, (ActionJsonSchema, ActionJsonnet, ActionTypeHint, _ActionConfigLoad)):
                             val_path = Path(os.path.basename(val["__path__"].absolute), mode="fc")
                             check_overwrite(val_path)
                             val_out = strip_meta(val)
                             if isinstance(val, Namespace):
-                                val_out = val_out.as_dict()
+                                pass
                             if "__orig__" in val:
                                 val_str = val["__orig__"]
                             else:
@@ -867,7 +866,6 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
                         check_overwrite(val_path)
                         with open(val_path.absolute, "w") as f:
                             f.write(val.get_content())
-                        cfg[key] = type(val)(str(val_path))
 
             with change_to_path_dir(path_fc), parser_context(parent_parser=self):
                 save_paths(cfg)
