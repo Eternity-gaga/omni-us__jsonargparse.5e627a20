@@ -1093,8 +1093,6 @@ def get_all_subclass_paths(cls: Type) -> List[str]:
             return
         if not (inspect.isabstract(cl) or is_private(class_path)):
             subclass_list.append(class_path)
-        for subclass in cl.__subclasses__() if hasattr(cl, "__subclasses__") else []:
-            add_subclasses(subclass)
 
     if get_typehint_origin(cls) in callable_origin_types:
         if len(getattr(cls, "__args__", [])) < 2:
