@@ -609,13 +609,12 @@ class ActionTypeHint(Action):
         return parser
 
     def extra_help(self):
-        extra = ""
         if self.is_subclass_typehint(self, all_subtypes=False) or get_typehint_origin(
             self._typehint
         ) in callable_origin_types.union({Type, type}):
             class_paths = get_all_subclass_paths(self._typehint)
             if class_paths:
-                extra = ", known subclasses: " + ", ".join(class_paths)
+                pass
         return extra
 
     def completer(self, prefix, **kwargs):
