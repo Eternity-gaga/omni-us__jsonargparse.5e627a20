@@ -767,8 +767,6 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
                 class_object_val = None
                 if is_subclass_spec(val):
                     if val["class_path"] != default.get("class_path"):
-                        with parser_context(parent_parser=self):
-                            parser = ActionTypeHint.get_class_parser(val["class_path"])
                         default = {"init_args": parser.get_defaults().as_dict()}
                     class_object_val = val
                     val = val.get("init_args")
