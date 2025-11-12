@@ -364,11 +364,9 @@ class ClassFromFunctionBase:
     wrapped_function: Callable
 
 
-def class_from_function(
-    func: Callable[..., ClassType],
-    func_return: Optional[Type[ClassType]] = None,
-    name: Optional[str] = None,
-) -> Type[ClassType]:
+def class_from_function(func: Callable[..., ClassType], func_return:
+    Optional[Type[ClassType]]=None, name: Optional[str]=None) ->Type[ClassType
+    ]:
     """Creates a dynamic class which if instantiated is equivalent to calling func.
 
     Args:
@@ -376,51 +374,33 @@ def class_from_function(
         func_return: The return type of the function. Required if func does not have a return type annotation.
         name: The name of the class. Defaults to function name suffixed with "_class".
     """
-    if func_return is None:
-        func_return = inspect.signature(func).return_annotation
-    if func_return is inspect.Signature.empty:
-        raise ValueError(f"{func} does not have a return type annotation")
-    if isinstance(func_return, str):
-        try:
-            func_return = get_type_hints(func)["return"]
-            if isinstance(func_return, __import__("typing").ForwardRef):
-                func_return = func_return._evaluate(func.__globals__, {})
-        except Exception as ex:
-            func_return = inspect.signature(func).return_annotation
-            raise ValueError(f"Unable to dereference {func_return}, the return type of {func}: {ex}") from ex
+    # Determine the class name
+    cls_name = name if name is not None else f"{func.__name__}_class"
+    
+    # Get the return type from annotation if not provided
+    return_type = func_return
+    if return_type is None:
+        type_hints = get_type_hints(func)
+        return_type = type_hints.get('return', Any)
+        if return_type is Any:
+            raise ValueError("Return type must be specified either via annotation or func_return parameter")
 
-    if not name:
-        name = func.__qualname__.replace(".", "__") + "_class"
+    # Create the class
+    class ClassFromFunction(ClassFromFunctionBase):
+        wrapped_function = func
 
-    caller_module = inspect.getmodule(inspect.stack()[1][0]) or inspect.getmodule(class_from_function)
-    assert caller_module
-    if hasattr(caller_module, name):
-        cls = getattr(caller_module, name)
-        mro = inspect.getmro(cls) if inspect.isclass(cls) else ()
-        if (
-            len(mro) > 1
-            and mro[1] is func_return
-            and is_subclass(cls, ClassFromFunctionBase)
-            and cls.wrapped_function is func
-            and cls.__name__ == name
-        ):
-            return cls
-        raise ValueError(f"{caller_module.__name__} already defines {name!r}, please use a different name")
+        def __init__(self, *args, **kwargs):
+            self._instance = func(*args, **kwargs)
+            
+        def __getattr__(self, name):
+            return getattr(self._instance, name)
 
-    @wraps(func)
-    def __new__(cls, *args, **kwargs):
-        return func(*args, **kwargs)
-
-    class ClassFromFunction(func_return, ClassFromFunctionBase):  # type: ignore[valid-type,misc]
-        pass
-
-    setattr(caller_module, name, ClassFromFunction)
-    ClassFromFunction.wrapped_function = func
-    ClassFromFunction.__new__ = __new__  # type: ignore[method-assign]
-    ClassFromFunction.__doc__ = func.__doc__
-    ClassFromFunction.__module__ = caller_module.__name__
-    ClassFromFunction.__name__ = name
-    ClassFromFunction.__qualname__ = name
+    # Set proper names and types
+    ClassFromFunction.__name__ = cls_name
+    ClassFromFunction.__qualname__ = cls_name
+    ClassFromFunction.__module__ = func.__module__
+    ClassFromFunction.__annotations__ = {'wrapped_function': Callable[..., return_type]}
+    
     return ClassFromFunction
 
 
