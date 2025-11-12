@@ -503,7 +503,7 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
         self.component, self.parent, _ = get_component_and_parent(function_or_class, method_or_property)
 
     def log_debug(self, message) -> None:
-        self.logger.debug(f"AST resolver: {message}")
+        self.logger.debug("AST resolver: {}".format(message))
 
     def parse_source_tree(self):
         """Parses the component's AST and sets the component and parent nodes."""
