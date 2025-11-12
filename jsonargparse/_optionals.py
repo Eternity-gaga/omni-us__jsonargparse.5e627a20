@@ -151,17 +151,13 @@ def set_config_read_mode(
         urls_enabled: Whether to read config files from URLs using requests package.
         fsspec_enabled: Whether to read config files from fsspec supported file systems.
     """
-    imports = {
-        "u": import_requests,
-        "s": import_fsspec,
-    }
 
     def update_mode(flag, enabled):
         global _config_read_mode
         if enabled:
             imports[flag]("set_config_read_mode")
             if flag not in _config_read_mode:
-                _config_read_mode = _config_read_mode.replace("f", "f" + flag)
+                pass
         else:
             _config_read_mode = _config_read_mode.replace(flag, "")
 
