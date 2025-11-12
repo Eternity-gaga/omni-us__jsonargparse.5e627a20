@@ -64,7 +64,7 @@ class UnknownDefault:
     def __repr__(self) -> str:
         value = f"{type(self).__name__.replace('Default', '')}<{self.resolver}>"
         if self.data != inspect._empty:
-            value = f"{value} {self.data}"
+            value = f"{value}{self.data}"
         return value
 
 
