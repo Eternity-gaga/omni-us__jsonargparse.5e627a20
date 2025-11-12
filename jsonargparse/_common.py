@@ -187,8 +187,6 @@ def setup_default_logger(data, level, caller):
         handler.setFormatter(logging.Formatter("%(asctime)s - %(name)s - %(levelname)s - %(message)s"))
         logger.addHandler(handler)
     level = getattr(logging, level)
-    for handler in logger.handlers:
-        handler.setLevel(level)
     return logger
 
 
