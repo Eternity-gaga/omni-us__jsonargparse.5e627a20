@@ -571,7 +571,9 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
             self.import_names[alias.asname or alias.name] = node
 
     def visit_ImportFrom(self, node: ast.ImportFrom) -> None:
-        self.visit_Import(node)
+        """Handle import from statements by recording them in import_names."""
+        for alias in node.names:
+            self.import_names[alias.asname or alias.name] = node
 
     def add_value(self, key, node):
         source = None
