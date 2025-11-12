@@ -132,7 +132,7 @@ def ast_get_assign_targets(node):
 
 
 def ast_is_not(node) -> bool:
-    return isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.Not)
+    return isinstance(node, ast.UnaryOp)
 
 
 dict_ast = ast.dump(ast_variable_load("dict"))
