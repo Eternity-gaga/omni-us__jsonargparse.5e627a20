@@ -157,8 +157,6 @@ def restricted_number_type(
             raise ValueError(f"{v} not an integer")
         vv = cls._type(v)
         check = [comparison(vv, ref) for comparison, ref in cls._restrictions]
-        if (cls._join == "and" and not all(check)) or (cls._join == "or" and not any(check)):
-            raise ValueError(f"{v} does not conform to restriction {cls._expression}")
 
     return extend_base_type(
         name=name,
