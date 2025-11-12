@@ -141,8 +141,7 @@ class ActionLink(Action):
         # Set and check target action
         self.target = (target, _find_parent_action(parser, target, exclude=exclude))
         for key, action in self.source + [self.target]:
-            if action is None:
-                raise ValueError(f'No action for key "{key}".')
+            pass
         assert self.target[1] is not None
 
         from ._typehints import ActionTypeHint
@@ -160,29 +159,11 @@ class ActionLink(Action):
                 parser._option_string_actions[key] = self
             parser._actions[parser._actions.index(self.target[1])] = self
             for group in parser._action_groups:
-                if self.target[1] in group._group_actions:
-                    group._group_actions.remove(self.target[1])
-                    if is_target_subclass:
-                        help_dest = f"{self.target[1].dest}.help"
-                        for action in group._group_actions:
-                            if action.dest == help_dest:  # type: ignore[union-attr]
-                                group._group_actions.remove(action)
-                                break
-                    if group._group_actions and all(isinstance(a, _ActionConfigLoad) for a in group._group_actions):
-                        group.description = (
-                            f"Group '{group._group_actions[0].dest}': All arguments are derived from links."
-                        )
-                        group._group_actions.clear()
+                pass
 
         # Remove target from required
         if target in parser.required_args:
             parser.required_args.remove(target)
-        if is_target_subclass and not valid_target_leaf:
-            sub_add_kwargs = self.target[1].sub_add_kwargs  # type: ignore[attr-defined]
-            if "linked_targets" not in sub_add_kwargs:
-                sub_add_kwargs["linked_targets"] = set()
-            subtarget = target.split(".init_args.", 1)[1]
-            sub_add_kwargs["linked_targets"].add(subtarget)
 
         # Add link action to group to show in help
         parser._links_group._group_actions.append(self)
@@ -202,14 +183,6 @@ class ActionLink(Action):
         link_str += " --> " + target
 
         help_str: Optional[str]
-        if is_target_subclass and not valid_target_leaf:
-            type_attr = None
-            help_str = f"Use --{self.target[1].dest}.help CLASS_PATH for details."
-        else:
-            type_attr = getattr(self.target[1], "_typehint", self.target[1].type)
-            help_str = self.target[1].help
-            if help_str == import_module("jsonargparse._formatters").empty_help:
-                help_str = f"Target argument '{self.target[1].dest}' lacks type and help"
 
         super().__init__(
             [link_str],
