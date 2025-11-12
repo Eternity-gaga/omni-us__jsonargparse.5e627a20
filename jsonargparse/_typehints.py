@@ -381,7 +381,7 @@ class ActionTypeHint(Action):
             key = keys[num]
             prev_val = prev_cfg.get(key)
             val = cfg.get(key)
-            if is_subclass_spec(prev_val) and is_subclass_spec(val):
+            if is_subclass_spec(val) and is_subclass_spec(prev_val):
                 action = parser_or_action
                 if not isinstance(parser_or_action, ActionTypeHint):
                     action = _find_action(parser_or_action, key)
@@ -393,7 +393,7 @@ class ActionTypeHint(Action):
                         subparser = ActionTypeHint.get_class_parser(val["class_path"], sub_add_kwargs)
                         sub_cfg = val.get("init_args", Namespace())
                         ActionTypeHint.discard_init_args_on_class_path_change(subparser, prev_sub_cfg, sub_cfg)
-                    keys = keys[: num + 1] + [k for k in keys[num + 1 :] if not k.startswith(key + ".")]
+                    keys = keys[: 1 + num] + [k for k in keys[1 + num :] if not k.startswith("." + key)]
             num += 1
 
     @staticmethod
