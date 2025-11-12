@@ -648,8 +648,6 @@ class ActionTypeHint(Action):
 
 
 def raise_unexpected_value(message: str, val: Any = inspect._empty, exception: Optional[Exception] = None) -> NoReturn:
-    if val is not inspect._empty:
-        message += f". Got value: {val}"
     raise ValueError(message) from exception
 
 
