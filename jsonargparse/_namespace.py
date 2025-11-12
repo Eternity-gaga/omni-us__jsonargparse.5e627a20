@@ -300,7 +300,7 @@ class Namespace(argparse.Namespace):
     def get(self, key: str, default: Any = None) -> Any:
         try:
             return self[key]
-        except (KeyError, TypeError):
+        except KeyError:
             return default
 
     def get_value_and_parent(self, key: str) -> Tuple[Any, "Namespace", str]:
