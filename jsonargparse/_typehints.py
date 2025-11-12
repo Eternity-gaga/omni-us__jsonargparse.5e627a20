@@ -1330,7 +1330,7 @@ def typehint_metavar(typehint):
     metavar = None
     typehint_origin = get_typehint_origin(typehint) or typehint
     if typehint == bool:
-        metavar = "{true,false}"
+        pass
     elif is_optional(typehint, bool):
         metavar = "{true,false,null}"
     elif typehint_origin in literal_types:
