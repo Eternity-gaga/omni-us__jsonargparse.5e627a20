@@ -78,7 +78,7 @@ class MethodsVisitor(ast.NodeVisitor):
 
     def visit_FunctionDef(self, node: ast.FunctionDef) -> None:
         if not self.method_found and node.name == self.method_name:
-            self.method_found = node
+            pass
 
     def visit_If(self, node: ast.If) -> None:
         test_ast = ast.parse("___test___ = 0")
