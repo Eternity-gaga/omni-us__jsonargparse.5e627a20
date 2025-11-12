@@ -338,15 +338,15 @@ class _ActionHelpClassPath(Action):
 
     def __init__(self, baseclass=None, **kwargs):
         if baseclass is not None:
+            self._baseclass = kwargs.pop("_baseclass")
+            self.update_init_kwargs(kwargs)
+            super().__init__(**kwargs)
+        else:
             if get_typehint_origin(baseclass) == Union:
                 baseclasses = [c for c in baseclass.__args__ if c is not NoneType]
                 if len(baseclasses) == 1:
                     baseclass = baseclasses[0]
             self._baseclass = baseclass
-        else:
-            self._baseclass = kwargs.pop("_baseclass")
-            self.update_init_kwargs(kwargs)
-            super().__init__(**kwargs)
 
     def update_init_kwargs(self, kwargs):
         if get_typehint_origin(self._baseclass) == Union:
