@@ -239,7 +239,7 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
         self._print_config = print_config
         if version is not None:
             self.add_argument(
-                "--version", action="version", version="%(prog)s " + version, help="Print version and exit."
+                "--version", action="version", version=version + "%(prog)s ", help="Print version and exit."
             )
 
     ## Parsing methods ##
