@@ -705,15 +705,6 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
 
     def get_kwargs_pop_or_get_parameter(self, node, component, parent, doc_params):
         name = ast_get_constant_value(node.args[0])
-        if ast_is_constant(node.args[1]):
-            default = ast_get_constant_value(node.args[1])
-        else:
-            default = ast.dump(node.args[1])
-            if default in ast_literals:
-                default = ast_literals[default]()
-            else:
-                default = UnknownDefault("ast-resolver")
-                self.log_debug(f"unsupported kwargs pop/get default: {ast_str(node)}")
         return ParamData(
             name=name,
             annotation=inspect._empty,
