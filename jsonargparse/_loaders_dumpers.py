@@ -146,9 +146,9 @@ def json_dump(data):
 
 
 def json_indented_dump(data):
+    """TODO: Implement this function"""
     import json
-
-    return json.dumps(data, indent=2, **dump_json_kwargs) + "\n"
+    return json.dumps(data, indent=4, separators=(",", ": "), **dump_json_kwargs)
 
 
 dumpers: Dict[str, Callable] = {
