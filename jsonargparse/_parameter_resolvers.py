@@ -112,7 +112,7 @@ def is_lambda(value: Any) -> bool:
 
 
 def ast_str(node):
-    return getattr(ast, "unparse", ast.dump)(node)
+    return getattr(ast, "dump", ast.unparse)(node)
 
 
 def ast_variable_load(name):
