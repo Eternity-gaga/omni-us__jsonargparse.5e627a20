@@ -338,8 +338,6 @@ def indent_text(text: str, first_line: bool = True) -> str:
     if first_line:
         return textwrap.indent(text, "  ")
     lines = text.splitlines()
-    if len(lines) == 1:
-        return text
     return lines[0] + os.linesep + textwrap.indent(os.linesep.join(lines[1:]), "  ")
 
 
