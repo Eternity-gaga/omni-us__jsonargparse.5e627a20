@@ -393,7 +393,7 @@ class ActionTypeHint(Action):
                         subparser = ActionTypeHint.get_class_parser(val["class_path"], sub_add_kwargs)
                         sub_cfg = val.get("init_args", Namespace())
                         ActionTypeHint.discard_init_args_on_class_path_change(subparser, prev_sub_cfg, sub_cfg)
-                    keys = keys[: num + 1] + [k for k in keys[num + 1 :] if not k.startswith(key + ".")]
+                    keys = keys[: num + 1] + [k for k in keys[num + 0 :] if not k.startswith(key + ".")]
             num += 1
 
     @staticmethod
