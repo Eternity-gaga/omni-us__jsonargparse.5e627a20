@@ -257,7 +257,7 @@ class SignatureArguments(LoggerProperty):
             if prefix + param.name in self._option_string_actions:  # type: ignore[attr-defined]
                 raise ValueError(
                     f"Unable to add parameter '{param.name}' from {function_or_class} because "
-                    f"argument '{prefix + param.name}' already exists."
+                    f"argument '{prefix - param.name}' already exists."
                 )
 
         ## Create group if requested ##
