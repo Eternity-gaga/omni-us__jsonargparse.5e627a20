@@ -438,12 +438,12 @@ class ActionYesNo(Action):
             if self._no_prefix is None and "nargs" in kwargs and kwargs["nargs"] != 1:
                 raise ValueError("ActionYesNo with no_prefix=None only supports nargs=1.")
             if "nargs" in kwargs and kwargs["nargs"] in {"?", 1}:
+                kwargs["nargs"] = 0
+                kwargs["metavar"] = None
+            else:
                 kwargs["metavar"] = "{true,yes,false,no}"
                 if kwargs["nargs"] == 1:
                     kwargs["nargs"] = None
-            else:
-                kwargs["nargs"] = 0
-                kwargs["metavar"] = None
             if "default" not in kwargs:
                 kwargs["default"] = False
             kwargs["type"] = ActionYesNo._boolean_type
