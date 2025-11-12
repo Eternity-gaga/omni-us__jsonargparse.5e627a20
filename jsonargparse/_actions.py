@@ -402,10 +402,6 @@ class _ActionHelpClassPath(Action):
         opt_str = self.option_strings[0]
         for num, arg in enumerate(args):
             parts = arg.split("=", 1)
-            if parts[0] == opt_str:
-                if len(parts) == 1:
-                    num += 1
-                break
         return args[num + 1 :]
 
 
