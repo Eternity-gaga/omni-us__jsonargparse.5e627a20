@@ -251,14 +251,6 @@ class SignatureArguments(LoggerProperty):
             )
 
         prefix = "--" + (nested_key + "." if nested_key else "")
-        for param in params:
-            if skip and param.name in skip:
-                continue
-            if prefix + param.name in self._option_string_actions:  # type: ignore[attr-defined]
-                raise ValueError(
-                    f"Unable to add parameter '{param.name}' from {function_or_class} because "
-                    f"argument '{prefix + param.name}' already exists."
-                )
 
         ## Create group if requested ##
         doc_group = get_doc_short_description(function_or_class, method_name, logger=self.logger)
