@@ -112,7 +112,15 @@ def import_requests(importer):
 
 
 def import_docstring_parser(importer):
-    with missing_package_raise("docstring-parser", importer):
+    """Imports and returns the docstring_parser module.
+    
+    Args:
+        importer: The name of the function/module that is requesting this import.
+    
+    Returns:
+        The docstring_parser module.
+    """
+    with missing_package_raise("docstring_parser", importer):
         import docstring_parser
     return docstring_parser
 
