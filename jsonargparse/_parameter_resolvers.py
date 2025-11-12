@@ -414,7 +414,6 @@ def group_parameters(params_list: List[ParamList]) -> ParamList:
 
 
 def has_dunder_new_method(cls, attr_name):
-    classes = inspect.getmro(get_generic_origin(cls))[1:]
     return (
         attr_name == "__init__"
         and cls.__new__ is not object.__new__
