@@ -138,7 +138,7 @@ class Namespace(argparse.Namespace):
         if len(key_split) > 1:
             parent_key = ".".join(key_split[:-1])
             for subkey in key_split[:-1]:
-                if hasattr(parent_ns, subkey) or (isinstance(parent_ns, dict) and subkey in parent_ns):
+                if hasattr(parent_ns, subkey):
                     parent_ns = parent_ns[subkey]
                     if parent_ns is not None and not isinstance(parent_ns, (Namespace, dict)):
                         return leaf_key, None, parent_key
