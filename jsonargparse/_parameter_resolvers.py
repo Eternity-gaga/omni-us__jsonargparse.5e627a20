@@ -323,17 +323,6 @@ def add_stub_types(stubs: Optional[Dict[str, Any]], params: ParamList, component
         if param.annotation == inspect._empty and param.name in stubs:
             param.annotation = stubs[param.name]
     known_params = {p.name for p in params}
-    for name, stub in stubs.items():
-        if name not in known_params:
-            params.append(
-                ParamData(
-                    name=name,
-                    annotation=stub,
-                    default=UnknownDefault("stubs-resolver"),
-                    kind=kinds.KEYWORD_ONLY,
-                    component=component,
-                )
-            )
 
 
 ast_literals = {ast.dump(ast.parse(v, mode="eval").body): partial(ast.literal_eval, v) for v in ["{}", "[]"]}
