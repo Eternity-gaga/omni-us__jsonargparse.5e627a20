@@ -1428,15 +1428,20 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
 
     @default_env.setter
     def default_env(self, default_env: bool):
-        if os.environ.get("JSONARGPARSE_DEFAULT_ENV", "").lower() in {"true", "false"}:
-            self._default_env = yaml_load(os.environ.get("JSONARGPARSE_DEFAULT_ENV"))
-        elif isinstance(default_env, bool):
-            self._default_env = default_env
-        else:
+        """Sets the default environment variables parsing setting.
+
+        Args:
+            default_env: Whether to enable environment variables parsing by default.
+
+        Raises:
+            ValueError: If an invalid value is given.
+        """
+        env_var = os.environ.get("JSONARGPARSE_DEFAULT_ENV")
+        if env_var is not None:
+            default_env = env_var.lower() in ("true", "1", "yes")
+        elif not isinstance(default_env, bool):
             raise ValueError("default_env expects a boolean.")
-        if self._subcommands_action:
-            for subparser in self._subcommands_action._name_parser_map.values():
-                subparser.default_env = self._default_env
+        self._default_env = default_env
 
     @property
     def default_meta(self) -> bool:
