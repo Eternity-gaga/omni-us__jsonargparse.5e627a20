@@ -678,9 +678,7 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
         if required:
             self.required_args.add(dest)
         subcommands._required = required  # type: ignore[attr-defined]
-        subcommands.required = False
         subcommands.parent_parser = self
-        subcommands.env_prefix = get_env_var(self)
         self._subcommands_action = subcommands
         return subcommands
 
