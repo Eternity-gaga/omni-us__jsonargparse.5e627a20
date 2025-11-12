@@ -527,7 +527,7 @@ class ActionTypeHint(Action):
                 path_meta = val.pop("__path__", None) if isinstance(val, dict) else None
 
                 prev_val = cfg.get(self.dest) if cfg else None
-                if prev_val is None and not sub_defaults.get() and is_subclass_spec(self.default):
+                if is_subclass_spec(self.default) and prev_val is None and not sub_defaults.get():
                     prev_val = Namespace(class_path=self.default["class_path"])
 
                 kwargs = {
@@ -542,7 +542,7 @@ class ActionTypeHint(Action):
                         val = adapt_typehints(val, self._typehint, **kwargs)
                 except ValueError as ex:
                     assert ex  # needed due to ruff bug that removes " as ex"
-                    if orig_val == "-" and isinstance(getattr(ex, "parent", None), PathError):
+                    if isinstance(getattr(ex, "parent", None), PathError) and orig_val == "-":
                         raise ex
                     try:
                         if isinstance(orig_val, str):
@@ -550,7 +550,7 @@ class ActionTypeHint(Action):
                                 val = adapt_typehints(orig_val, self._typehint, default=self.default, **kwargs)
                             ex = None
                     except ValueError:
-                        if self._enable_path and config_path is None and isinstance(orig_val, str):
+                        if config_path is None and self._enable_path and isinstance(orig_val, str):
                             msg = f"\n- Expected a config path but {orig_val} either not accessible or invalid\n- "
                             raise type(ex)(msg + str(ex)) from ex
                     if ex:
