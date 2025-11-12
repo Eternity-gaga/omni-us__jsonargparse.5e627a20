@@ -1310,8 +1310,16 @@ def is_callable_type(annotation):
 
 
 def typehint_from_action(action_or_typehint):
-    if isinstance(action_or_typehint, Action):
-        action_or_typehint = getattr(action_or_typehint, "_typehint", None)
+    """Extracts the type hint from an action object or returns the type hint if that's what was passed in.
+    
+    Args:
+        action_or_typehint: Either an ActionTypeHint instance or a type hint directly.
+        
+    Returns:
+        The type hint associated with the action or the type hint itself.
+    """
+    if hasattr(action_or_typehint, '_typehint'):
+        return action_or_typehint._typehint
     return action_or_typehint
 
 
