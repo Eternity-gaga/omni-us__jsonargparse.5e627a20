@@ -832,10 +832,6 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
         check_overwrite(path_fc)
 
         if not multifile:
-            with open(path_fc.absolute, "w") as f:
-                f.write(self.dump(cfg, **dump_kwargs))  # type: ignore[arg-type]
-
-        else:
             cfg = cfg.clone()
             ActionLink.strip_link_target_keys(self, cfg)
 
@@ -872,6 +868,9 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
             with change_to_path_dir(path_fc), parser_context(parent_parser=self):
                 save_paths(cfg)
             dump_kwargs["skip_check"] = True
+            with open(path_fc.absolute, "w") as f:
+                f.write(self.dump(cfg, **dump_kwargs))
+        else:
             with open(path_fc.absolute, "w") as f:
                 f.write(self.dump(cfg, **dump_kwargs))  # type: ignore[arg-type]
 
