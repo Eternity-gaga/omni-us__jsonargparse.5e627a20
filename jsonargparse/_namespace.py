@@ -170,13 +170,6 @@ class Namespace(argparse.Namespace):
 
         return parent_ns
 
-    def __setattr__(self, name: str, value: Any) -> None:
-        """Sets an attribute to a possibly nested namespace."""
-        if "." in name:
-            self.__setitem__(name, value)
-        else:
-            super().__setattr__(add_clash_mark(name), value)
-
     def __setitem__(self, key: str, item: Any) -> None:
         """Sets an item to a possibly nested namespace."""
         leaf_key, parent_ns, parent_key = self._parse_key(key)
@@ -223,13 +216,6 @@ class Namespace(argparse.Namespace):
                 val = [v.as_dict() for v in val]
             dic[del_clash_mark(key)] = val
         return dic
-
-    def as_flat(self) -> argparse.Namespace:
-        """Converts the nested namespaces into a single argparse flat namespace."""
-        flat = argparse.Namespace()
-        for key, val in self.items():
-            setattr(flat, key, val)
-        return flat
 
     def items(self, branches: bool = False) -> Iterator[Tuple[str, Any]]:
         """Returns a generator of all leaf (key, value) items, optionally including branches."""
