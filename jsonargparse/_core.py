@@ -273,17 +273,9 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
             arg_string += "="
         return super()._parse_optional(arg_string)
 
-    def _parse_common(
-        self,
-        cfg: Namespace,
-        env: Optional[bool],
-        defaults: bool,
-        with_meta: Optional[bool],
-        skip_check: bool,
-        skip_required: bool = False,
-        skip_subcommands: bool = False,
-        fail_no_subcommand: bool = True,
-    ) -> Namespace:
+    def _parse_common(self, cfg: Namespace, env: Optional[bool], defaults: bool,
+        with_meta: Optional[bool], skip_check: bool, skip_required: bool=False,
+        skip_subcommands: bool=False, fail_no_subcommand: bool=True) ->Namespace:
         """Common parsing code used by other parse methods.
 
         Args:
@@ -299,31 +291,51 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
         Returns:
             A config object with all parsed values.
         """
-        if env is None and self._default_env:
-            env = True
+        cfg = cfg.clone()
+    
+        # Handle environment variables if enabled
+        if env or (env is None and self.default_env):
+            with parser_context(load_value_mode=self.parser_mode):
+                cfg_env = self._load_env_vars(env=os.environ, defaults=defaults)
+            cfg = self.merge_config(cfg_env, cfg)
 
-        if not skip_subcommands:
-            _ActionSubCommands.handle_subcommands(
-                self, cfg, env=env, defaults=defaults, fail_no_subcommand=fail_no_subcommand
+        # Handle subcommands if not skipped
+        if not skip_subcommands and self._subcommands_action:
+            subcommand, subparser = _ActionSubCommands.get_subcommand(
+                self, cfg, fail_no_subcommand=fail_no_subcommand
             )
+            if subcommand is not None and subparser is not None:
+                subcfg = cfg.get(subcommand, Namespace())
+                if isinstance(subcfg, dict):
+                    subcfg = Namespace(subcfg)
+                parsed_subcfg = subparser._parse_common(
+                    cfg=subcfg,
+                    env=env,
+                    defaults=defaults,
+                    with_meta=with_meta,
+                    skip_check=skip_check,
+                    skip_required=skip_required,
+                )
+                cfg[subcommand] = parsed_subcfg
 
-        if defaults:
-            with parser_context(lenient_check=True):
-                ActionTypeHint.add_sub_defaults(self, cfg)
+        # Apply actions and check values
+        with parser_context(load_value_mode=self.parser_mode):
+            cfg = self._apply_actions(cfg)
+            if not skip_check:
+                self.check_config(
+                    cfg,
+                    skip_none=True,
+                    skip_required=skip_required,
+                )
 
-        _ActionPrintConfig.print_config_if_requested(self, cfg)
-
-        with parser_context(parent_parser=self):
-            try:
-                ActionLink.apply_parsing_links(self, cfg)
-            except Exception as ex:
-                self.error(str(ex), ex)
-
-            if not skip_check and not lenient_check.get():
-                self.check_config(cfg, skip_required=skip_required)
-
-        if not (with_meta or (with_meta is None and self._default_meta)):
-            cfg = strip_meta(cfg)
+        # Handle metadata
+        if with_meta or (with_meta is None and self.default_meta):
+            if not hasattr(cfg, "__meta__"):
+                cfg.__meta__ = Namespace()
+            cfg.__meta__.env = env
+            cfg.__meta__.defaults = defaults
+        elif not with_meta:
+            cfg.pop("__meta__", None)
 
         return cfg
 
