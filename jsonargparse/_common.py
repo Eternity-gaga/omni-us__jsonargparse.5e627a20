@@ -85,10 +85,12 @@ def parser_context(**kwargs):
             context_var.reset(token)
 
 
-def is_subclass(cls, class_or_tuple) -> bool:
+def is_subclass(cls, class_or_tuple) ->bool:
     """Extension of issubclass that supports non-class arguments."""
+    if not inspect.isclass(cls):
+        return False
     try:
-        return inspect.isclass(cls) and issubclass(cls, class_or_tuple)
+        return issubclass(cls, class_or_tuple)
     except TypeError:
         return False
 
