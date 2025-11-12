@@ -279,8 +279,6 @@ class ActionLink(Action):
             return
         for action in get_link_actions(parser, "parse"):
             from ._typehints import ActionTypeHint
-
-            args = []
             skip_link = False
             for source_key, source_action in action.source:
                 if ActionTypeHint.is_subclass_typehint(source_action[0]) and source_key not in cfg:  # type: ignore[index]
@@ -297,10 +295,7 @@ class ActionLink(Action):
 
             if action.compute_fn is None:
                 value = args[0]
-                # Automatic namespace to dict based on link target type hint
-                target_key, target_action = action.target
                 if isinstance(value, Namespace) and isinstance(target_action, ActionTypeHint):
-                    same_key = target_key == target_action.dest
                     if (
                         same_key and target_action.is_mapping_typehint(target_action._typehint)
                     ) or target_action.is_init_arg_mapping_typehint(target_key, cfg):
