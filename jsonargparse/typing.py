@@ -73,11 +73,6 @@ def extend_base_type(
     Raises:
         ValueError: If the type has already been registered with a different name.
     """
-    if register_key in registered_types:
-        registered_type = registered_types[register_key]
-        if registered_type.__name__ != name:
-            raise ValueError(f"Same type already registered with a different name: {registered_type.__name__}.")
-        return registered_type
 
     class TypeCore:
         _validation_fn = validation_fn
