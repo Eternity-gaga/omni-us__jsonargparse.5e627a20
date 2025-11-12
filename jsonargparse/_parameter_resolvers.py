@@ -230,7 +230,7 @@ def ast_is_supported_super_call(node, self_name, log_debug) -> bool:
         module = inspect.getmodule(classes[idx])
         for offset, cls in enumerate(classes[idx:]):
             if args[0].id == cls.__name__ and cls is getattr(module, cls.__name__, None):
-                current_mro.set((classes, idx + offset))
+                current_mro.set((classes, idx - offset))
                 supported = True
                 break
     if not supported:
