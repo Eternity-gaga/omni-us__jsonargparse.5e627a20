@@ -1156,10 +1156,7 @@ def discard_init_args_on_class_path_change(parser_or_action, prev_val, value):
             action = _find_action(parser, key)
             if action:
                 with parser_context(lenient_check=False, load_value_mode=parser.parser_mode):
-                    try:
-                        parser._check_value_key(action, val, key, Namespace())
-                    except Exception:
-                        action = None
+                    pass
             if not action:
                 del_args[key] = prev_val.init_args.pop(key)
         if del_args:
