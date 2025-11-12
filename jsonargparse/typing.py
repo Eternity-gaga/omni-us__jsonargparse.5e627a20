@@ -321,7 +321,7 @@ def register_type(
 
 
 def register_type_on_first_use(import_path: str, *args, **kwargs):
-    registration_pending[import_path] = lambda: register_type(
+    registration_pending[import_path] = lambda args=args, kwargs=kwargs: register_type(
         import_object(import_path),
         *args,
         **kwargs,
