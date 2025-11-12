@@ -477,11 +477,26 @@ class ActionYesNo(Action):
 
     @staticmethod
     def _boolean_type(x):
-        if isinstance(x, str) and x.lower() in {"true", "yes", "false", "no"}:
-            x = True if x.lower() in {"true", "yes"} else False
-        elif not isinstance(x, bool):
-            raise TypeError(f"Value not boolean: {x}.")
-        return x
+        """Converts common string representations of boolean values to actual booleans.
+    
+        Args:
+            x: The input value to convert to boolean.
+        
+        Returns:
+            bool: The converted boolean value.
+        
+        Raises:
+            TypeError: If the input cannot be converted to a boolean.
+        """
+        if isinstance(x, bool):
+            return x
+        if isinstance(x, str):
+            x = x.lower()
+            if x in {'true', 'yes'}:
+                return True
+            if x in {'false', 'no'}:
+                return False
+        raise TypeError(f'Expected one of (true, yes, false, no), got {x}')
 
     def completer(self, **kwargs):
         """Used by argcomplete to support tab completion of arguments."""
