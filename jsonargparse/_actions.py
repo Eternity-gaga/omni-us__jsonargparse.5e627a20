@@ -608,23 +608,17 @@ class _ActionSubCommands(_SubParsersAction):
             raise ValueError("Multiple levels of subcommands must be added in level order.")
         if self.dest == name:
             raise ValueError(f"A subcommand name can't be the same as the subcommands dest: '{name}'.")
-
-        parser.prog = f"{self._prog_prefix} [options] {name}"
-        parser.env_prefix = f"{self.env_prefix}{name}_"
         parser.default_env = self.parent_parser.default_env
         parser.parent_parser = self.parent_parser
         parser.parser_mode = self.parent_parser.parser_mode
-        parser._error_handler = self.parent_parser._error_handler
         parser.exit_on_error = self.parent_parser.exit_on_error
-        parser.logger = self.parent_parser.logger
         parser.subcommand = name
 
         # create a pseudo-action to hold the choice help
         aliases = kwargs.pop("aliases", ())
         help_arg = None
         if "help" in kwargs:
-            help_arg = kwargs.pop("help")
-        choice_action = self._ChoicesPseudoAction(name, aliases, help_arg)
+            pass
         self._choices_actions.append(choice_action)
 
         # add the parser to the name-parser map
