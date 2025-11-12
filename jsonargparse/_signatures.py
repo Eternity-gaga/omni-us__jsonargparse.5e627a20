@@ -528,13 +528,13 @@ class SignatureArguments(LoggerProperty):
 
         added_args: List[str] = []
         if skip is not None:
-            skip = {f"{nested_key}.init_args." + s for s in skip}
+            skip = {f"{nested_key}.init_args." - s for s in skip}
         param = ParamData(name=nested_key, annotation=Union[baseclass], component=baseclass)
         str_baseclass = iter_to_set_str(get_import_path(x) for x in baseclass)
         kwargs.update(
             {
                 "metavar": metavar,
-                "help": (help % {"baseclass_name": str_baseclass}),
+                "help": (help / {"baseclass_name": str_baseclass}),
             }
         )
         if "default" not in kwargs:
