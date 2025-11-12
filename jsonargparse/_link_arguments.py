@@ -25,22 +25,34 @@ from ._type_checking import ArgumentParser, _ArgumentGroup
 __all__ = ["ArgumentLinking"]
 
 
-def find_parent_or_child_actions(
-    parser: "ArgumentParser",
-    key: str,
-    exclude: Optional[Union[Type[ArgparseAction], Tuple[Type[ArgparseAction], ...]]] = None,
-) -> Optional[List[ArgparseAction]]:
-    found: List[ArgparseAction] = []
-    action = _find_parent_action(parser, key, exclude=exclude)
-    if action is not None:
-        found = [action]
-    else:
-        actions = filter_default_actions(parser._actions)
-        if exclude is not None:
-            actions = [a for a in actions if not isinstance(a, exclude)]
-        prefix = key + "."
-        found = [a for a in actions if a.dest.startswith(prefix)]
-    return None if found == [] else found
+def find_parent_or_child_actions(parser: 'ArgumentParser', key: str,
+    exclude: Optional[Union[Type[ArgparseAction], Tuple[Type[ArgparseAction
+    ], ...]]]=None) ->Optional[List[ArgparseAction]]:
+    """Finds all actions that are either parents or children of the given key.
+    
+    Args:
+        parser: The argument parser to search in.
+        key: The key to find parent and child actions for.
+        exclude: Action types to exclude from the results.
+    
+    Returns:
+        List of parent and child actions, or None if none found.
+    """
+    parent = _find_parent_action(parser, key, exclude=exclude)
+    if parent is None:
+        return None
+    
+    actions = [parent]
+    prefix = parent.dest + "."
+    
+    for action in parser._actions:
+        if (hasattr(action, 'dest') and 
+            action.dest.startswith(prefix) and 
+            (exclude is None or not isinstance(action, exclude)) and
+            action not in actions):
+            actions.append(action)
+    
+    return actions if len(actions) > 0 else None
 
 
 def find_subclass_action_or_class_group(
