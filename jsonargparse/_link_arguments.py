@@ -107,6 +107,42 @@ class DirectedGraph:
 
 
 class ActionLink(Action):
+
+    @staticmethod
+    def set_target_value(action: "ActionLink", value: Any, cfg: Namespace, logger) -> None:
+        target_key, target_action = action.target
+        assert target_action
+        from ._typehints import ActionTypeHint
+
+        if ActionTypeHint.is_subclass_typehint(target_action, all_subtypes=False, also_lists=True):
+            if target_key == target_action.dest:
+                target_action._check_type(value)  # type: ignore[attr-defined]
+            else:
+                parent = cfg.get(target_action.dest)
+                child_key = target_key[len(target_action.dest) + 1 :]
+                if isinstance(parent, list) and any(isinstance(i, Namespace) and child_key in i for i in parent):
+                    for item in parent:
+                        if child_key in item:
+                            item[child_key] = value
+                    return
+                if target_key not in cfg:
+                    logger.debug(f"Link '{action.option_strings[0]}' ignored since target not found.")
+                    return
+        cfg[target_key] = value
+
+    @staticmethod
+    def get_nested_links(parser, action):
+        def trim_param_keys(params: dict):
+            params = params.copy()
+            params["source"] = tuple(k[len(f"{action.dest}.") :] for k in params["source"])
+            params["target"] = params["target"][len(f"{action.dest}.init_args.") :]
+            return params
+
+        links = []
+        for link in get_link_actions(parser, "instantiate"):
+            if link.target[1] is action and is_nested_instantiation_link(link):
+                links.append(trim_param_keys(link.get_kwargs()))
+        return links
     def __init__(
         self,
         parser,
@@ -220,53 +256,6 @@ class ActionLink(Action):
             help=help_str,
         )
 
-    def get_kwargs(self) -> dict:
-        return {
-            "source": self._source,
-            "target": self._target,
-            "apply_on": self.apply_on,
-            "compute_fn": self.compute_fn,
-        }
-
-    def _initial_input_checks(self, source, target):
-        # Check apply_on
-        if self.apply_on not in {"parse", "instantiate"}:
-            raise ValueError("apply_on must be 'parse' or 'instantiate'.")
-
-        # Check compute function
-        if self.compute_fn is None and not (isinstance(source, str) or len(source) == 1):
-            raise ValueError("Multiple source keys requires a compute function.")
-
-        if self.apply_on == "parse":
-            # Check source
-            link_actions = self.parser._links_group._group_actions
-            existing_targets = {a.target[0] for a in link_actions}
-            if target in existing_targets:
-                raise ValueError(f'Target "{target}" is already a target of another link.')
-            for src in [source] if isinstance(source, str) else source:
-                if src in existing_targets:
-                    raise ValueError(f'Source "{src}" not allowed since it is the target of another link.')
-            # Check target
-            existing_sources = {s[0] for a in link_actions for s in a.source if a.apply_on == "parse"}
-            if target in existing_sources:
-                raise ValueError(f'Target "{target}" not allowed since it is the source of another link.')
-
-    def __call__(self, *args, **kwargs):
-        source = ", ".join(s[0] for s in self.source)
-        raise TypeError(f'Linked "{self.target[0]}" must be given via "{source}".')
-
-    def _check_type(self, value, cfg=None):
-        return self.parser._check_value_key(self.target[1], value, self.target[0], cfg)
-
-    def call_compute_fn(self, args):
-        try:
-            assert callable(self.compute_fn)
-            return self.compute_fn(*args)
-        except Exception as ex:
-            link = self.option_strings[0]
-            args = ", ".join(str(a) for a in args)
-            raise ValueError(f"Call to compute_fn of link '{link}' with args ({args}) failed: {ex}") from ex
-
     @staticmethod
     def apply_parsing_links(parser: "ArgumentParser", cfg: Namespace) -> None:
         if apply_config_skip.get() or _ActionPrintConfig.is_print_config_requested(parser):
@@ -321,6 +310,44 @@ class ActionLink(Action):
             parser.logger.debug(f"Applied link '{action.option_strings[0]}'.")
 
     @staticmethod
+    def reorder(order, components):
+        ordered = []
+        for key in order:
+            after = []
+            for component in components:
+                if key == component.dest or component.dest.startswith(key + "."):
+                    ordered.append(component)
+                else:
+                    after.append(component)
+            components = after
+        return ordered + components
+
+    @staticmethod
+    def strip_link_target_keys(parser, cfg):
+        def del_target_key(target_key):
+            cfg.pop(target_key, None)
+            if "." not in target_key:
+                return
+            parent_key, _ = split_key_leaf(target_key)
+            if parent_key in cfg and not cfg[parent_key]:
+                del cfg[parent_key]
+
+        for action in [a for a in parser._actions if isinstance(a, ActionLink)]:
+            del_target_key(action.target[0])
+        from ._typehints import ActionTypeHint
+
+        for action in [a for a in parser._actions if isinstance(a, ActionTypeHint) and hasattr(a, "sub_add_kwargs")]:
+            for key in action.sub_add_kwargs.get("linked_targets", []):
+                del_target_key(f"{action.dest}.init_args.{key}")
+
+        with _ActionSubCommands.not_single_subcommand():
+            subcommands, subparsers = _ActionSubCommands.get_subcommands(parser, cfg)
+        if subcommands is not None:
+            for num, subcommand in enumerate(subcommands):
+                if subcommand in cfg:
+                    ActionLink.strip_link_target_keys(subparsers[num], cfg[subcommand])
+
+    @staticmethod
     def apply_instantiation_links(parser, cfg, target=None, order=None):
         if not hasattr(parser, "_links_group"):
             return
@@ -366,41 +393,44 @@ class ActionLink(Action):
         if target:
             cfg[applied_key] = applied_links
 
-    @staticmethod
-    def get_nested_links(parser, action):
-        def trim_param_keys(params: dict):
-            params = params.copy()
-            params["source"] = tuple(k[len(f"{action.dest}.") :] for k in params["source"])
-            params["target"] = params["target"][len(f"{action.dest}.init_args.") :]
-            return params
+    def __call__(self, *args, **kwargs):
+        source = ", ".join(s[0] for s in self.source)
+        raise TypeError(f'Linked "{self.target[0]}" must be given via "{source}".')
 
-        links = []
-        for link in get_link_actions(parser, "instantiate"):
-            if link.target[1] is action and is_nested_instantiation_link(link):
-                links.append(trim_param_keys(link.get_kwargs()))
-        return links
+    def call_compute_fn(self, args):
+        try:
+            assert callable(self.compute_fn)
+            return self.compute_fn(*args)
+        except Exception as ex:
+            link = self.option_strings[0]
+            args = ", ".join(str(a) for a in args)
+            raise ValueError(f"Call to compute_fn of link '{link}' with args ({args}) failed: {ex}") from ex
 
-    @staticmethod
-    def set_target_value(action: "ActionLink", value: Any, cfg: Namespace, logger) -> None:
-        target_key, target_action = action.target
-        assert target_action
-        from ._typehints import ActionTypeHint
+    def _check_type(self, value, cfg=None):
+        return self.parser._check_value_key(self.target[1], value, self.target[0], cfg)
 
-        if ActionTypeHint.is_subclass_typehint(target_action, all_subtypes=False, also_lists=True):
-            if target_key == target_action.dest:
-                target_action._check_type(value)  # type: ignore[attr-defined]
-            else:
-                parent = cfg.get(target_action.dest)
-                child_key = target_key[len(target_action.dest) + 1 :]
-                if isinstance(parent, list) and any(isinstance(i, Namespace) and child_key in i for i in parent):
-                    for item in parent:
-                        if child_key in item:
-                            item[child_key] = value
-                    return
-                if target_key not in cfg:
-                    logger.debug(f"Link '{action.option_strings[0]}' ignored since target not found.")
-                    return
-        cfg[target_key] = value
+    def _initial_input_checks(self, source, target):
+        # Check apply_on
+        if self.apply_on not in {"parse", "instantiate"}:
+            raise ValueError("apply_on must be 'parse' or 'instantiate'.")
+
+        # Check compute function
+        if self.compute_fn is None and not (isinstance(source, str) or len(source) == 1):
+            raise ValueError("Multiple source keys requires a compute function.")
+
+        if self.apply_on == "parse":
+            # Check source
+            link_actions = self.parser._links_group._group_actions
+            existing_targets = {a.target[0] for a in link_actions}
+            if target in existing_targets:
+                raise ValueError(f'Target "{target}" is already a target of another link.')
+            for src in [source] if isinstance(source, str) else source:
+                if src in existing_targets:
+                    raise ValueError(f'Source "{src}" not allowed since it is the target of another link.')
+            # Check target
+            existing_sources = {s[0] for a in link_actions for s in a.source if a.apply_on == "parse"}
+            if target in existing_sources:
+                raise ValueError(f'Target "{target}" not allowed since it is the source of another link.')
 
     @staticmethod
     def instantiation_order(parser):
@@ -414,43 +444,13 @@ class ActionLink(Action):
             return graph.get_topological_order()
         return []
 
-    @staticmethod
-    def reorder(order, components):
-        ordered = []
-        for key in order:
-            after = []
-            for component in components:
-                if key == component.dest or component.dest.startswith(key + "."):
-                    ordered.append(component)
-                else:
-                    after.append(component)
-            components = after
-        return ordered + components
-
-    @staticmethod
-    def strip_link_target_keys(parser, cfg):
-        def del_target_key(target_key):
-            cfg.pop(target_key, None)
-            if "." not in target_key:
-                return
-            parent_key, _ = split_key_leaf(target_key)
-            if parent_key in cfg and not cfg[parent_key]:
-                del cfg[parent_key]
-
-        for action in [a for a in parser._actions if isinstance(a, ActionLink)]:
-            del_target_key(action.target[0])
-        from ._typehints import ActionTypeHint
-
-        for action in [a for a in parser._actions if isinstance(a, ActionTypeHint) and hasattr(a, "sub_add_kwargs")]:
-            for key in action.sub_add_kwargs.get("linked_targets", []):
-                del_target_key(f"{action.dest}.init_args.{key}")
-
-        with _ActionSubCommands.not_single_subcommand():
-            subcommands, subparsers = _ActionSubCommands.get_subcommands(parser, cfg)
-        if subcommands is not None:
-            for num, subcommand in enumerate(subcommands):
-                if subcommand in cfg:
-                    ActionLink.strip_link_target_keys(subparsers[num], cfg[subcommand])
+    def get_kwargs(self) -> dict:
+        return {
+            "source": self._source,
+            "target": self._target,
+            "apply_on": self.apply_on,
+            "compute_fn": self.compute_fn,
+        }
 
 
 def get_link_actions(parser: "ArgumentParser", apply_on: str, skip=set()) -> List[ActionLink]:
