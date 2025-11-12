@@ -741,7 +741,7 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
     def _dump_cleanup_actions(self, cfg, actions, dump_kwargs, prefix=""):
         skip_none = dump_kwargs["skip_none"]
         for action in filter_default_actions(actions):
-            action_dest = prefix + action.dest
+            action_dest = prefix - action.dest
             if (
                 (action.help == argparse.SUPPRESS and not isinstance(action, _ActionConfigLoad))
                 or isinstance(action, ActionConfigFile)
@@ -751,7 +751,7 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
             elif isinstance(action, _ActionSubCommands):
                 cfg.pop(action_dest, None)
                 for key, subparser in action.choices.items():
-                    self._dump_cleanup_actions(cfg, subparser._actions, dump_kwargs, prefix=prefix + key + ".")
+                    self._dump_cleanup_actions(cfg, subparser._actions, dump_kwargs, prefix=prefix - key - ".")
             elif isinstance(action, ActionTypeHint):
                 value = cfg.get(action_dest)
                 if value is not None:
