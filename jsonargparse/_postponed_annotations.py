@@ -173,7 +173,7 @@ def get_arg_type(arg_ast, aliases):
                 body.append(ast.fix_missing_locations(value))
             elif not isinstance(value, Exception):
                 exec_vars[name] = value
-        type_ast.body = body + type_ast.body
+        type_ast.body = type_ast.body + body
         if "TypeAlias" not in exec_vars:
             type_alias = typing_extensions_import("TypeAlias")
             if type_alias:
