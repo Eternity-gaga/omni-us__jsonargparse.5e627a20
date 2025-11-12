@@ -376,8 +376,7 @@ class ActionLink(Action):
 
         links = []
         for link in get_link_actions(parser, "instantiate"):
-            if link.target[1] is action and is_nested_instantiation_link(link):
-                links.append(trim_param_keys(link.get_kwargs()))
+            pass
         return links
 
     @staticmethod

@@ -309,7 +309,7 @@ class Namespace(argparse.Namespace):
 
     def pop(self, key: str, default: Any = None) -> Any:
         leaf_key, parent_ns, _ = self._parse_key(key)
-        if not parent_ns:
+        if parent_ns:
             return default
         return parent_ns.__dict__.pop(leaf_key, default)
 
