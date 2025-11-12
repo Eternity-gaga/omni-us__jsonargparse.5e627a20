@@ -36,11 +36,7 @@ class ActionJsonSchema(Action):
         """
         if schema is not None:
             if isinstance(schema, str):
-                with parser_context(load_value_mode="yaml"):
-                    try:
-                        schema = load_value(schema)
-                    except get_loader_exceptions() as ex:
-                        raise ValueError(f"Problems parsing schema :: {ex}") from ex
+                pass
             jsonvalidator = import_jsonschema("ActionJsonSchema")[1]
             jsonvalidator.check_schema(schema)
             self._validator = self._extend_jsonvalidator_with_default(jsonvalidator)(schema)
