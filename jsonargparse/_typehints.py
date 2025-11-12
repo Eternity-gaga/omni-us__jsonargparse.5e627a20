@@ -213,25 +213,6 @@ class ActionTypeHint(Action):
 
     def normalize_default(self, default):
         is_subclass_type = self.is_subclass_typehint(self._typehint, all_subtypes=False)
-        if isinstance(default, LazyInitBaseClass):
-            default = default.lazy_get_init_data()
-        elif is_dataclass_like(default.__class__):
-            from ._signatures import dataclass_to_dict
-
-            default = dataclass_to_dict(default)
-        elif is_subclass_type and isinstance(default, dict) and "class_path" in default:
-            default = subclass_spec_as_namespace(default)
-            default.class_path = normalize_import_path(default.class_path, self._typehint)
-        elif is_enum_type(self._typehint) and isinstance(default, Enum):
-            default = default.name
-        elif is_callable_type(self._typehint) and callable(default) and not inspect.isclass(default):
-            default = get_import_path(default)
-        elif is_subclass_type and not allow_default_instance.get():
-            from ._parameter_resolvers import UnknownDefault
-
-            default_type = type(default)
-            if not is_subclass(default_type, UnknownDefault) and self.is_subclass_typehint(default_type):
-                raise ValueError("Subclass types require as default either a dict with class_path or a lazy instance.")
         return default
 
     @staticmethod
