@@ -155,13 +155,6 @@ class ActionJsonnet(Action):
         fname = "snippet"
         snippet = jsonnet
         try:
-            fpath = Path(jsonnet, mode=get_config_read_mode())
-        except TypeError:
-            pass
-        else:
-            fname = jsonnet(absolute=False) if isinstance(jsonnet, Path) else jsonnet
-            snippet = fpath.get_content()
-        try:
             with parser_context(load_value_mode="yaml"):
                 values = load_value(_jsonnet.evaluate_snippet(fname, snippet, ext_vars=ext_vars, ext_codes=ext_codes))
         except RuntimeError as ex:
