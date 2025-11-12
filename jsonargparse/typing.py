@@ -246,7 +246,32 @@ def path_type(mode: str, docstring: Optional[str] = None, **kwargs) -> type:
         _type = str
 
         def __init__(self, v, **k):
-            super().__init__(v, mode=self._mode, skip_check=self._skip_check, **k)
+            super().__init__(v)
+            if not self._skip_check:
+                self._validate_path()
+
+        def _validate_path(self):
+            """Validates the path according to the specified mode."""
+            mode = self._mode
+            path = self.absolute()
+        
+            # Check file/directory requirements
+            if 'f' in mode and path.exists() and not path.is_file():
+                raise ValueError(f"Path must be a file: {path}")
+            if 'd' in mode and path.exists() and not path.is_dir():
+                raise ValueError(f"Path must be a directory: {path}")
+        
+            # Check existence requirements
+            if 'c' not in mode and not path.exists():
+                raise ValueError(f"Path does not exist: {path}")
+        
+            # Check permissions
+            if 'r' in mode and path.exists() and not os.access(path, os.R_OK):
+                raise ValueError(f"Path is not readable: {path}")
+            if 'w' in mode and path.exists() and not os.access(path, os.W_OK):
+                raise ValueError(f"Path is not writable: {path}")
+            if 'x' in mode and path.exists() and not os.access(path, os.X_OK):
+                raise ValueError(f"Path is not executable: {path}")
 
     restricted_type = type(name, (PathType,), {"__doc__": docstring})
     add_type(restricted_type, register_key, type_check=_is_path_type)
