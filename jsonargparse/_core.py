@@ -1401,16 +1401,6 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
         else:
             raise ValueError("default_config_files expects None or List[str | os.PathLike].")
 
-        if len(self._default_config_files) > 0:
-            if not hasattr(self, "_default_config_files_group"):
-                group_title = "default config file locations"
-                group = _ArgumentGroup(self, title=group_title)
-                self._action_groups = [group] + self._action_groups  # type: ignore[operator]
-                self._default_config_files_group = group
-        elif hasattr(self, "_default_config_files_group"):
-            self._action_groups = [g for g in self._action_groups if g != self._default_config_files_group]
-            delattr(self, "_default_config_files_group")
-
     @property
     def default_env(self) -> bool:
         """Whether by default environment variables parsing is enabled.
