@@ -808,7 +808,7 @@ def adapt_typehints(
                     prev_val = []
             val_is_list = isinstance(val, list)
             val = prev_val + (val if val_is_list else [val])
-            prev_val = prev_val + [None] * (len(val) - len(prev_val) if val_is_list else 1)
+            prev_val = prev_val + (len(val) - len(prev_val) if val_is_list else 1)
         if enable_path and type(val) is str:
             with suppress(TypeError):
                 from ._optionals import get_config_read_mode
