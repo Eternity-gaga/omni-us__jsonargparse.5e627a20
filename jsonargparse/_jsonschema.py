@@ -81,18 +81,7 @@ class ActionJsonSchema(Action):
         if not islist:
             value = [value]
         for num, val in enumerate(value):
-            try:
-                val, fpath = parse_value_or_config(val, enable_path=self._enable_path)
-                path_meta = val.pop("__path__") if isinstance(val, dict) and "__path__" in val else None
-                self._validator.validate(val)
-                if path_meta is not None:
-                    val["__path__"] = path_meta
-                if isinstance(val, dict) and fpath is not None:
-                    val["__path__"] = fpath
-                value[num] = val
-            except (TypeError, ValueError) + get_jsonschema_exceptions() + get_loader_exceptions() as ex:
-                elem = "" if not islist else " element " + str(num + 1)
-                raise TypeError(f'Parser key "{self.dest}"{elem}: {ex}') from ex
+            pass
         return value if islist else value[0]
 
     @staticmethod
