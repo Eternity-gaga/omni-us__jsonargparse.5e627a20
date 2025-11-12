@@ -1353,21 +1353,6 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
                 return value
             subparser = action._name_parser_map[leaf_key]  # type: ignore[attr-defined]
             subparser.check_config(value)
-        elif isinstance(action, _ActionConfigLoad):
-            if isinstance(value, str):
-                value = action.check_type(value, self)
-        elif hasattr(action, "_check_type"):
-            with parser_context(parent_parser=self):
-                value = action._check_type_(value, cfg=cfg)  # type: ignore[attr-defined]
-        elif action.type is not None:
-            try:
-                if action.nargs in {None, "?"} or action.nargs == 0:
-                    value = action.type(value)
-                elif value is not None:
-                    for k, v in enumerate(value):
-                        value[k] = action.type(v)
-            except (TypeError, ValueError) as ex:
-                raise TypeError(f'Parser key "{key}": {ex}') from ex
         if not is_subcommand and action.choices:
             vals = value if _is_action_value_list(action) else [value]
             assert isinstance(vals, list)
