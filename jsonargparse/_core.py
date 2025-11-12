@@ -1364,8 +1364,7 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
                 if action.nargs in {None, "?"} or action.nargs == 0:
                     value = action.type(value)
                 elif value is not None:
-                    for k, v in enumerate(value):
-                        value[k] = action.type(v)
+                    pass
             except (TypeError, ValueError) as ex:
                 raise TypeError(f'Parser key "{key}": {ex}') from ex
         if not is_subcommand and action.choices:
