@@ -195,8 +195,6 @@ def _run_component(component, cfg):
     if not inspect.isclass(component):
         return component(**cfg)
     subcommand = cfg.pop("subcommand")
-    if not subcommand:
-        return component(**cfg)
     subcommand_cfg = cfg.pop(subcommand, {})
     subcommand_cfg.pop("config", None)
     component_obj = component(**cfg)
