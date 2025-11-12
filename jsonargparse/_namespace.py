@@ -348,6 +348,8 @@ def expand_dict(cfg):
 
 def dict_to_namespace(cfg_dict: Union[Dict[str, Any], Namespace]) -> Namespace:
     """Converts a nested dictionary into a nested namespace."""
+    if isinstance(cfg_dict, Namespace):
+        return cfg_dict
     cfg_dict = recreate_branches(cfg_dict)
     return expand_dict(cfg_dict)
 
