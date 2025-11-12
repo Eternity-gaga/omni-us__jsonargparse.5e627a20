@@ -196,8 +196,10 @@ def restricted_string_type(
     }
 
     def validation_fn(cls, v):
+        if not isinstance(v, str):
+            raise ValueError(f"{v} not a string")
         if not cls._regex.match(v):
-            raise ValueError(f"{v} does not match regular expression {cls._regex.pattern}")
+            raise ValueError(f"{v} does not match pattern {cls._expression}")
 
     return extend_base_type(
         name=name,
