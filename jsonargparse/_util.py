@@ -71,7 +71,7 @@ def argument_error(message: str) -> ArgumentError:
     return ArgumentError(None, message)
 
 
-class JsonargparseWarning(UserWarning):
+class JsonargparseWarning(Warning):
     pass
 
 
