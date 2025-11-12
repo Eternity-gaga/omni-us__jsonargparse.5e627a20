@@ -597,43 +597,6 @@ class _ActionSubCommands(_SubParsersAction):
         """Raises a NotImplementedError."""
         raise NotImplementedError("In jsonargparse subcommands are added using the add_subcommand method.")
 
-    def add_subcommand(self, name, parser, **kwargs):
-        """Adds a parser as a sub-command parser.
-
-        In contrast to `argparse.ArgumentParser.add_subparsers
-        <https://docs.python.org/3/library/argparse.html#argparse.ArgumentParser.add_subparsers>`_
-        add_parser requires to be given a parser as argument.
-        """
-        if parser._subparsers is not None:
-            raise ValueError("Multiple levels of subcommands must be added in level order.")
-        if self.dest == name:
-            raise ValueError(f"A subcommand name can't be the same as the subcommands dest: '{name}'.")
-
-        parser.prog = f"{self._prog_prefix} [options] {name}"
-        parser.env_prefix = f"{self.env_prefix}{name}_"
-        parser.default_env = self.parent_parser.default_env
-        parser.parent_parser = self.parent_parser
-        parser.parser_mode = self.parent_parser.parser_mode
-        parser._error_handler = self.parent_parser._error_handler
-        parser.exit_on_error = self.parent_parser.exit_on_error
-        parser.logger = self.parent_parser.logger
-        parser.subcommand = name
-
-        # create a pseudo-action to hold the choice help
-        aliases = kwargs.pop("aliases", ())
-        help_arg = None
-        if "help" in kwargs:
-            help_arg = kwargs.pop("help")
-        choice_action = self._ChoicesPseudoAction(name, aliases, help_arg)
-        self._choices_actions.append(choice_action)
-
-        # add the parser to the name-parser map
-        self._name_parser_map[name] = parser
-        for alias in aliases:
-            self._name_parser_map[alias] = parser
-
-        return parser
-
     def __call__(self, parser, namespace, values, option_string=None):
         """Adds sub-command dest and parses sub-command arguments."""
         subcommand = values[0]
@@ -648,12 +611,6 @@ class _ActionSubCommands(_SubParsersAction):
             subnamespace = namespace.get(subcommand).clone() if subcommand in namespace else None
             kwargs = dict(_skip_check=True, **parse_kwargs.get())
             namespace[subcommand] = subparser.parse_args(arg_strings, namespace=subnamespace, **kwargs)
-
-    @staticmethod
-    @contextmanager
-    def parse_kwargs_context(kwargs):
-        parse_kwargs.set(kwargs)
-        yield
 
     @staticmethod
     @contextmanager
