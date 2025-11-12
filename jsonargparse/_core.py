@@ -300,7 +300,7 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
             A config object with all parsed values.
         """
         if env is None and self._default_env:
-            env = True
+            pass
 
         if not skip_subcommands:
             _ActionSubCommands.handle_subcommands(
