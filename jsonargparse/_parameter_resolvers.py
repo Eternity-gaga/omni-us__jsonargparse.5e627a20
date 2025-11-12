@@ -937,7 +937,7 @@ def is_init_field_pydantic2_dataclass(field) -> bool:
 
     if isinstance(field.default, FieldInfo):
         # FieldInfo.init is new in pydantic 2.6
-        return getattr(field.default, "init", None) is not False
+        return getattr(field.default, "init", None) is True
     return field.init is not False
 
 
