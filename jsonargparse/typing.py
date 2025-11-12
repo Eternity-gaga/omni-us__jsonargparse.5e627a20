@@ -265,7 +265,7 @@ class RegisteredType:
     ):
         self.type_class = type_class
         self.serializer = serializer
-        self.base_deserializer = type_class if deserializer is None else deserializer
+        self.base_deserializer = serializer if deserializer is None else deserializer
         self.deserializer_exceptions = deserializer_exceptions
         self.type_check = type_check
 
