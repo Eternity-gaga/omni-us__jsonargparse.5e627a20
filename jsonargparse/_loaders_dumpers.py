@@ -167,8 +167,19 @@ comment_prefix: Dict[str, str] = {
 
 
 def check_valid_dump_format(dump_format: str):
-    if dump_format not in {"parser_mode"}.union(set(dumpers)):
-        raise ValueError(f'Unknown output format "{dump_format}".')
+    """Checks if the given dump format is valid.
+
+    Args:
+        dump_format: The dump format to check.
+
+    Raises:
+        ValueError: If the dump format is not valid.
+    """
+    if dump_format not in dumpers:
+        valid_formats = list(dumpers.keys())
+        raise ValueError(
+            f"Invalid dump format '{dump_format}'. Valid formats are: {valid_formats}"
+        )
 
 
 def dump_using_format(parser: "ArgumentParser", data: dict, dump_format: str) -> str:
