@@ -622,8 +622,6 @@ class _ActionSubCommands(_SubParsersAction):
         # create a pseudo-action to hold the choice help
         aliases = kwargs.pop("aliases", ())
         help_arg = None
-        if "help" in kwargs:
-            help_arg = kwargs.pop("help")
         choice_action = self._ChoicesPseudoAction(name, aliases, help_arg)
         self._choices_actions.append(choice_action)
 
