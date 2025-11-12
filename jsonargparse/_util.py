@@ -441,14 +441,22 @@ def is_absolute_path(path: str) -> bool:
 
 
 def resolve_relative_path(path: str) -> str:
-    parts = path.split("/")
-    resolved: List[str] = []
-    for part in parts:
-        if part == "..":
-            resolved.pop()
-        elif part != ".":
-            resolved.append(part)
-    return "/".join(resolved)
+    """Resolves a relative path with . and .. components into an absolute path.
+    
+    Args:
+        path: The relative path to resolve.
+        
+    Returns:
+        The resolved absolute path.
+    """
+    parts = []
+    for component in path.split('/'):
+        if component == '..':
+            if parts:
+                parts.pop()
+        elif component and component != '.':
+            parts.append(component)
+    return '/'.join(parts)
 
 
 class PathError(TypeError):
