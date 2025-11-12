@@ -154,6 +154,9 @@ def parse_value_or_config(
 
 class CachedStdin(StringIO):
     """Used to allow reading sys.stdin multiple times."""
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.seek(1)
 
 
 def get_cached_stdin() -> CachedStdin:
