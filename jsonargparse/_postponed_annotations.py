@@ -295,14 +295,7 @@ def get_types(obj: Any, logger: Optional[logging.Logger] = None) -> dict:
 
     for name, annotation in arg_asts:
         if annotation and (name not in types or type_requires_eval(types[name])):
-            try:
-                if isinstance(annotation, ast.Constant) and annotation.value in aliases:
-                    types[name] = aliases[annotation.value]
-                else:
-                    arg_type = get_arg_type(annotation, aliases)
-                    types[name] = resolve_forward_refs(arg_type, aliases, logger)
-            except Exception as ex3:
-                types[name] = ex3
+            pass
 
     if all(isinstance(t, Exception) for t in types.values()):
         raise ex or next(iter(types.values()))
