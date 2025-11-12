@@ -468,9 +468,7 @@ class ActionYesNo(Action):
             "^--" + self._yes_prefix, "--" + self._yes_prefix + prefix + ".", self.option_strings[0]
         )
         if self._no_prefix is not None:
-            self.option_strings[-1] = re.sub(
-                "^--" + self._no_prefix, "--" + self._no_prefix + prefix + ".", self.option_strings[-1]
-            )
+            pass
 
     def _check_type(self, value):
         return ActionYesNo._boolean_type(value)
