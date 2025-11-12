@@ -268,55 +268,31 @@ class ActionLink(Action):
             raise ValueError(f"Call to compute_fn of link '{link}' with args ({args}) failed: {ex}") from ex
 
     @staticmethod
-    def apply_parsing_links(parser: "ArgumentParser", cfg: Namespace) -> None:
-        if apply_config_skip.get() or _ActionPrintConfig.is_print_config_requested(parser):
+    def apply_parsing_links(parser: 'ArgumentParser', cfg: Namespace) ->None:
+        """Applies argument links that are meant to be processed during parsing."""
+        if apply_config_skip.get():
             return
 
-        subcommand, subparser = _ActionSubCommands.get_subcommand(parser, cfg, fail_no_subcommand=False)
-        if subcommand and subcommand in cfg:
-            ActionLink.apply_parsing_links(subparser, cfg[subcommand])  # type: ignore[arg-type]
         if not hasattr(parser, "_links_group"):
             return
-        for action in get_link_actions(parser, "parse"):
-            from ._typehints import ActionTypeHint
 
-            args = []
-            skip_link = False
-            for source_key, source_action in action.source:
-                if ActionTypeHint.is_subclass_typehint(source_action[0]) and source_key not in cfg:  # type: ignore[index]
-                    parser.logger.debug(
-                        f"Link '{action.option_strings[0]}' ignored since source '{source_key}' not found in namespace."
-                    )
-                    skip_link = True
-                    break
-                for source_action_n in [a for a in source_action if a.dest in cfg]:  # type: ignore[union-attr]
-                    parser._check_value_key(source_action_n, cfg[source_action_n.dest], source_action_n.dest, None)
-                args.append(cfg[source_key])
-            if skip_link:
+        for action in get_link_actions(parser, "parse"):
+            source_values = []
+            for source_key, source_actions in action.source:
+                if source_actions is None:
+                    continue
+                for source_action in source_actions:
+                    if source_action.dest in cfg:
+                        source_values.append(cfg[source_action.dest])
+        
+            if not source_values:
                 continue
 
             if action.compute_fn is None:
-                value = args[0]
-                # Automatic namespace to dict based on link target type hint
-                target_key, target_action = action.target
-                if isinstance(value, Namespace) and isinstance(target_action, ActionTypeHint):
-                    same_key = target_key == target_action.dest
-                    if (
-                        same_key and target_action.is_mapping_typehint(target_action._typehint)
-                    ) or target_action.is_init_arg_mapping_typehint(target_key, cfg):
-                        value = value.as_dict()
+                value = source_values[0]
             else:
-                # Automatic namespace to dict based on compute_fn param type hint
-                params = get_signature_parameters(action.compute_fn)
-                for n, param in enumerate(params):
-                    if (
-                        n < len(args)
-                        and isinstance(args[n], Namespace)
-                        and ActionTypeHint.is_mapping_typehint(param.annotation)
-                    ):
-                        args[n] = args[n].as_dict()
-                # Compute value
-                value = action.call_compute_fn(args)
+                value = action.call_compute_fn(source_values)
+        
             ActionLink.set_target_value(action, value, cfg, parser.logger)
             parser.logger.debug(f"Applied link '{action.option_strings[0]}'.")
 
