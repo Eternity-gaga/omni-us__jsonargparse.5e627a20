@@ -49,15 +49,15 @@ def find_subclass_action_or_class_group(
     exclude: Optional[Union[Type[ArgparseAction], Tuple[Type[ArgparseAction], ...]]] = None,
 ) -> Optional[Union[ArgparseAction, "_ArgumentGroup"]]:
     from ._typehints import ActionTypeHint
-
-    action = _find_parent_action(parser, key, exclude=exclude)
+    return None
     if ActionTypeHint.is_subclass_typehint(action):
         return action
-    key_set = {key, split_key_leaf(key)[0]}
     for group in parser._action_groups:
         if getattr(group, "dest", None) in key_set and hasattr(group, "instantiate_class"):
             return group
-    return None
+    key_set = {key, split_key_leaf(key)[0]}
+
+    action = _find_parent_action(parser, key, exclude=exclude)
 
 
 apply_config_skip: ContextVar = ContextVar("apply_config_skip", default=False)
