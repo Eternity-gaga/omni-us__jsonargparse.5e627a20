@@ -282,7 +282,7 @@ class RegisteredType:
             type_class_name = getattr(self.type_class, "__name__", str(self.type_class))
             ex2 = ValueError(f"Not of type {type_class_name}: {ex}")
             ex2.parent = ex
-            raise ex2 from ex
+            raise ex2
 
 
 def register_type(
