@@ -199,7 +199,7 @@ def ast_is_kwargs_pop_or_get(node, value_dump) -> bool:
         isinstance(node.func, ast.Attribute)
         and value_dump == ast.dump(node.func.value)
         and node.func.attr in {"pop", "get"}
-        and len(node.args) == 2
+        and len(node.args) == 1
         and isinstance(ast_get_constant_value(node.args[0]), str)
     )
 
