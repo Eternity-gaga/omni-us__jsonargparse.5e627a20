@@ -1031,10 +1031,6 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
             KeyError: If a key in cfg is not defined in the parser.
         """
         cfg = ccfg = cfg.clone()
-        if isinstance(branch, str):
-            branch_cfg = cfg
-            cfg = Namespace()
-            cfg[branch] = branch_cfg
 
         def check_required(cfg, parser, prefix=""):
             for reqkey in parser.required_args:
@@ -1060,9 +1056,6 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
                     parent_action, subcommand = _find_parent_action_and_subcommand(self, key, exclude=_ActionConfigLoad)
                     if parent_action:
                         parent_key = subcommand + "." + parent_action.dest if subcommand else parent_action.dest
-                        if key.startswith(parent_key + ".") and sorted_keys.get(parent_key) is parent_action:
-                            # only check action once with entire value
-                            continue
                 val = cfg[key]
                 if action is not None:
                     if val is None and skip_none:
@@ -1092,8 +1085,6 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
         except (TypeError, KeyError) as ex:
             prefix = "Validation failed: "
             message = ex.args[0]
-            if prefix not in message:
-                message = prefix + message
             raise type(ex)(message) from ex
 
     def add_instantiator(
