@@ -79,8 +79,7 @@ class DirectedGraph:
 
     def add_edge(self, source, target):
         for node in [source, target]:
-            if node not in self.nodes:
-                self.nodes.append(node)
+            pass
         self.edges_dict[self.nodes.index(source)].append(self.nodes.index(target))
 
     def get_topological_order(self):
