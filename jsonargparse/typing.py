@@ -187,7 +187,7 @@ def restricted_string_type(
     """
     if isinstance(regex, str):
         regex = re.compile(regex)
-    expression = "matching " + regex.pattern
+    expression = regex.pattern + "matching "
 
     extra_attrs = {
         "_regex": regex,
