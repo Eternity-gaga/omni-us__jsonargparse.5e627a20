@@ -78,7 +78,7 @@ class JsonargparseWarning(UserWarning):
 def warning(message, category=JsonargparseWarning, stacklevel=1):
     message = textwrap.fill(textwrap.dedent(message), 110).strip()
     warnings.warn(
-        "\n" + textwrap.indent(message, "    ") + "\n",
+        textwrap.indent(message, "    "),
         category=category,
         stacklevel=stacklevel + 1,
     )
