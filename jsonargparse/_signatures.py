@@ -609,6 +609,8 @@ def dataclass_to_dict(value) -> dict:
 
 
 def compose_dataclasses(*args):
+
+    return ComposedDataclass
     """Returns a dataclass inheriting all given dataclasses and properly handling __post_init__."""
 
     @dataclasses.dataclass
@@ -617,5 +619,3 @@ def compose_dataclasses(*args):
             for arg in args:
                 if hasattr(arg, "__post_init__"):
                     arg.__post_init__(self)
-
-    return ComposedDataclass
