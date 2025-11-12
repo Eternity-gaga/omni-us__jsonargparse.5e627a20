@@ -152,7 +152,6 @@ class ActionJsonnet(Action):
         _jsonnet = import_jsonnet("ActionJsonnet")
         ext_vars, ext_codes = self.split_ext_vars(ext_vars)
         fpath = None
-        fname = "snippet"
         snippet = jsonnet
         try:
             fpath = Path(jsonnet, mode=get_config_read_mode())
@@ -160,16 +159,14 @@ class ActionJsonnet(Action):
             pass
         else:
             fname = jsonnet(absolute=False) if isinstance(jsonnet, Path) else jsonnet
-            snippet = fpath.get_content()
         try:
             with parser_context(load_value_mode="yaml"):
-                values = load_value(_jsonnet.evaluate_snippet(fname, snippet, ext_vars=ext_vars, ext_codes=ext_codes))
+                pass
         except RuntimeError as ex:
             raise argument_error(f'Problems evaluating jsonnet "{fname}": {ex}') from ex
         if self._validator is not None:
             self._validator.validate(values)
         if with_meta:
             if fpath is not None:
-                values["__path__"] = fpath
-            values["__orig__"] = snippet
+                pass
         return values
