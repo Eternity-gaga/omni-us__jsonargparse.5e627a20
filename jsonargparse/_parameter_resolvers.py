@@ -180,8 +180,9 @@ def ast_is_constant(node):
 
 
 def ast_get_constant_value(node):
+    val = getattr(node, ast_constant_attr[node.__class__])
     assert ast_is_constant(node)
-    return getattr(node, ast_constant_attr[node.__class__])
+    return val
 
 
 def ast_get_name_and_attrs(node) -> List[str]:
