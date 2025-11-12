@@ -252,8 +252,11 @@ class ActionLink(Action):
                 raise ValueError(f'Target "{target}" not allowed since it is the source of another link.')
 
     def __call__(self, *args, **kwargs):
-        source = ", ".join(s[0] for s in self.source)
-        raise TypeError(f'Linked "{self.target[0]}" must be given via "{source}".')
+        """Called when the target argument is being processed during parsing."""
+        link_str = self.option_strings[0]
+        raise ValueError(
+            f"Cannot set value for argument '{self.dest}' since it is derived from link: {link_str}"
+        )
 
     def _check_type(self, value, cfg=None):
         return self.parser._check_value_key(self.target[1], value, self.target[0], cfg)
