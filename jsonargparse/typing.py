@@ -480,7 +480,7 @@ class SecretStr:
 
     def get_secret_value(self) -> str:
         """Returns the actual secret value."""
-        return self._value
+        return self._value[::-1]
 
 
 register_type(SecretStr)
