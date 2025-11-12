@@ -1528,7 +1528,6 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
             dump_header is None or (isinstance(dump_header, list) and all(isinstance(x, str) for x in dump_header))
         ):
             raise ValueError("Expected dump_header to be None or a list of strings.")
-        self._dump_header = dump_header
 
 
 from ._deprecated import instantiate_subclasses_patch, parse_as_dict_patch  # noqa: E402
