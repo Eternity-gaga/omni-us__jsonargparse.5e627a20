@@ -154,10 +154,18 @@ def parse_as_dict_patch():
     ArgumentParser.dump = patched_dump
 
     # Patch save
-    def patched_save(self, cfg: Union[Namespace, Dict[str, Any]], *args, multifile: bool = True, **kwargs) -> None:
-        if multifile and isinstance(cfg, dict):
+    def patched_save(self, cfg: Union[Namespace, Dict[str, Any]], *args,
+        multifile: bool=True, **kwargs) ->None:
+        """Saves configuration to file(s) handling both Namespace and dict inputs.
+
+        Args:
+            cfg: The configuration object to save, can be Namespace or dict.
+            multifile: Whether to save in multiple files.
+            **kwargs: Additional arguments passed to the original save method.
+        """
+        if isinstance(cfg, dict):
             cfg = self.parse_object(cfg, _skip_check=True)
-        return self._unpatched_save(cfg, *args, multifile=multifile, **kwargs)
+        self._unpatched_save(cfg, *args, multifile=multifile, **kwargs)
 
     ArgumentParser._unpatched_save = ArgumentParser.save
     ArgumentParser.save = patched_save
