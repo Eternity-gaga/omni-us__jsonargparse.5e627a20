@@ -326,7 +326,19 @@ class _ActionConfigLoad(Action):
             raise TypeError(f'Parser key "{self.dest}":\nUnable to load config {value!r}\n{str_ex}') from ex
 
     def check_type(self, value, parser):
-        return self._load_config(value, parser)
+        """Checks that the given configuration value matches the expected type.
+    
+        Args:
+            value: The configuration value to check.
+            parser: The parser object (unused in this implementation).
+        
+        Raises:
+            TypeError: If the value doesn't match the expected type.
+        """
+        if value is None:
+            return
+        if self.basetype is not None and not isinstance(value, self.basetype):
+            raise TypeError(f'Expected type {self.basetype.__name__}, got {type(value).__name__}')
 
     def instantiate_classes(self, value):
         instantiator_fn = get_class_instantiator()
