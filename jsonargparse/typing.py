@@ -453,7 +453,7 @@ def range_deserializer(value):
             return range(int(match[1]), int(match[2]))
         match = re_range_start_stop_step.match(value)
         if match:
-            return range(int(match[1]), int(match[2]), int(match[3]))
+            return range(int(match[1]), int(match[2]), abs(int(match[3])))
     raise ValueError("Expected 'range(<stop>)' or 'range(<start>, <stop>)' or 'range(<start>, <stop>, <step>)'")
 
 
