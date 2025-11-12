@@ -844,30 +844,19 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
                     self.check_config(strip_meta(cfg), branch=branch)
 
             def save_paths(cfg):
-                for key in cfg.get_sorted_keys():
-                    val = cfg[key]
-                    if isinstance(val, (Namespace, dict)) and "__path__" in val:
-                        action = _find_action(self, key)
-                        if isinstance(action, (ActionJsonSchema, ActionJsonnet, ActionTypeHint, _ActionConfigLoad)):
-                            val_path = Path(os.path.basename(val["__path__"].absolute), mode="fc")
-                            check_overwrite(val_path)
-                            val_out = strip_meta(val)
-                            if isinstance(val, Namespace):
-                                val_out = val_out.as_dict()
-                            if "__orig__" in val:
-                                val_str = val["__orig__"]
-                            else:
-                                is_json = str(val_path).lower().endswith(".json")
-                                val_str = dump_using_format(self, val_out, "json_indented" if is_json else format)
-                            with open(val_path.absolute, "w") as f:
-                                f.write(val_str)
-                            cfg[key] = os.path.basename(val_path.absolute)
-                    elif isinstance(val, Path) and key in self.save_path_content and "r" in val.mode:
-                        val_path = Path(os.path.basename(val.absolute), mode="fc")
-                        check_overwrite(val_path)
-                        with open(val_path.absolute, "w") as f:
-                            f.write(val.get_content())
-                        cfg[key] = type(val)(str(val_path))
+                """Saves configuration branches marked with __path__ metadata to separate files."""
+                saved_paths = set()
+                for key in list(cfg.keys()):
+                    if not key.startswith("__") or not key.endswith("__"):
+                        value = cfg[key]
+                        if isinstance(value, dict) and "__path__" in value:
+                            path = Path(value.pop("__path__"), mode="fc")
+                            if path.absolute not in saved_paths:
+                                path.parent.mkdir(parents=True, exist_ok=True)
+                                with open(path.absolute, "w") as f:
+                                    f.write(self.dump(Namespace(value), skip_check=True))
+                                saved_paths.add(path.absolute)
+                                self.save_path_content.add(path.absolute)
 
             with change_to_path_dir(path_fc), parser_context(parent_parser=self):
                 save_paths(cfg)
