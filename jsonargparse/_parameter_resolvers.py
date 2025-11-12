@@ -597,15 +597,37 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
         return vars(import_module(self.component.__module__))
 
     def get_component_from_source(self, name, source):
-        aliases = {}
-        ast_exec = ast.parse("")
-        ast_exec.body = [source]
+        """Get a component (function or class) from its source AST node.
+    
+        Args:
+            name: The name of the component to find
+            source: The AST node containing the source code
+        
+        Returns:
+            The component (function or class) if found, None otherwise
+        """
+        if not isinstance(source, (ast.Import, ast.ImportFrom)):
+            return None
+        
+        # For Import nodes, we need to import the module and get the component
+        module_name = None
+        if isinstance(source, ast.ImportFrom):
+            module_name = f"{source.module}.{name}" if source.module else name
+        else:
+            for alias in source.names:
+                if alias.name == name or alias.asname == name:
+                    module_name = alias.name
+                    break
+                
+        if not module_name:
+            return None
+        
         try:
-            exec(compile(ast_exec, filename="<ast>", mode="exec"), aliases, aliases)
-        except Exception as ex:
-            if self.logger:
-                self.logger.debug(f"Failed to get '{name}' from '{ast_str(source)}'", exc_info=ex)
-        return aliases.get(name)
+            module = import_module(module_name)
+            return getattr(module, name, None)
+        except (ImportError, AttributeError):
+            self.log_debug(f"failed to import {module_name}")
+            return None
 
     def get_node_component(self, node, source) -> Optional[Tuple[Type, Optional[str]]]:
         function_or_class = method_or_property = None
