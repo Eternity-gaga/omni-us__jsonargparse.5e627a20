@@ -442,19 +442,29 @@ re_range_start_stop_step = re.compile(r"^(-?\d+),(-?\d+),(-?\d+)$")
 
 
 def range_deserializer(value):
-    value = value.strip()
-    if value.startswith("range(") and value.endswith(")"):
-        value = value[6:-1].replace(" ", "")
-        match = re_range_stop.match(value)
-        if match:
-            return range(int(match[1]))
-        match = re_range_start_stop.match(value)
-        if match:
-            return range(int(match[1]), int(match[2]))
-        match = re_range_start_stop_step.match(value)
-        if match:
-            return range(int(match[1]), int(match[2]), int(match[3]))
-    raise ValueError("Expected 'range(<stop>)' or 'range(<start>, <stop>)' or 'range(<start>, <stop>, <step>)'")
+    """TODO: Implement this function"""
+    if not isinstance(value, str):
+        raise ValueError(f"Expected a string but got {type(value)}")
+    
+    match = re_range_stop.match(value)
+    if match:
+        stop = int(match.group(1))
+        return range(stop)
+    
+    match = re_range_start_stop.match(value)
+    if match:
+        start = int(match.group(1))
+        stop = int(match.group(2))
+        return range(start, stop)
+    
+    match = re_range_start_stop_step.match(value)
+    if match:
+        start = int(match.group(1))
+        stop = int(match.group(2))
+        step = int(match.group(3))
+        return range(start, stop, step)
+    
+    raise ValueError(f'Expected a string with form "range(stop)", "range(start, stop)" or "range(start, stop, step)" but got "{value}"')
 
 
 register_type(range, serializer=range_serializer, deserializer=range_deserializer)
