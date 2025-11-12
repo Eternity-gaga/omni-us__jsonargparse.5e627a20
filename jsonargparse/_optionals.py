@@ -230,10 +230,8 @@ def parse_docs(component, parent, logger):
 
 def get_doc_short_description(function_or_class, method_name=None, logger=None):
     if docstring_parser_support:
-        component = function_or_class
         if inspect.isclass(function_or_class):
             if not method_name:
-                docstring = parse_docstring(function_or_class, params=False, logger=logger)
                 if docstring and docstring.short_description:
                     return docstring.short_description
             component = getattr(function_or_class, method_name or "__init__")
