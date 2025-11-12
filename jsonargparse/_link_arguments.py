@@ -107,118 +107,42 @@ class DirectedGraph:
 
 
 class ActionLink(Action):
-    def __init__(
-        self,
-        parser,
-        source: Union[str, Tuple[str, ...]],
-        target: str,
-        compute_fn: Optional[Callable] = None,
-        apply_on: str = "parse",
-    ):
+    def __init__(self, parser, source: Union[str, Tuple[str, ...]], target: str,
+        compute_fn: Optional[Callable]=None, apply_on: str='parse'):
+        """TODO: Implement this function"""
+        self.parser = parser
+        self._source = source if isinstance(source, tuple) else (source,)
+        self._target = target
+        self.compute_fn = compute_fn
+        self.apply_on = apply_on
+
+        # Convert source to tuple of (key, action) pairs
+        source_actions = []
+        for src in self._source:
+            action = _find_parent_action(parser, src)
+            if action is None:
+                raise ValueError(f'Could not find action for source key "{src}".')
+            source_actions.append((src, action))
+        self.source = tuple(source_actions)
+
+        # Get target action
+        target_action = _find_parent_action(parser, target)
+        if target_action is None:
+            raise ValueError(f'Could not find action for target key "{target}".')
+        self.target = (target, target_action)
+
+        # Initial input validation
+        self._initial_input_checks(self._source, target)
+
+        # Setup action metadata
+        self.option_strings = [f"--link.{self.target[0]}"]
+        self.dest = self.target[0]
+        self.help = SUPPRESS
+
+        # Add to links group
         if not hasattr(parser, "_links_group"):
             parser._links_group = parser.add_argument_group("Linked arguments")
-        self.parser = parser
-        self._target = target
-        self._source = source = (source,) if isinstance(source, str) else source
-        self.apply_on = apply_on
-        self.compute_fn = compute_fn
-        self._initial_input_checks(source, target)
-
-        # Set and check source actions or group
-        exclude = (ActionLink, _ActionConfigLoad, _ActionSubCommands, ActionConfigFile)
-        if apply_on == "instantiate":
-            self.source = [(s, find_subclass_action_or_class_group(parser, s, exclude=exclude)) for s in source]
-            for key, action in self.source:
-                if action is None:
-                    raise ValueError(
-                        f"Links applied on instantiation require source to be a subclass action or a class group: {key}"
-                    )
-        else:
-            self.source = [
-                (s, find_parent_or_child_actions(parser, s, exclude=exclude)) for s in source  # type: ignore[misc]
-            ]
-
-        # Set and check target action
-        self.target = (target, _find_parent_action(parser, target, exclude=exclude))
-        for key, action in self.source + [self.target]:
-            if action is None:
-                raise ValueError(f'No action for key "{key}".')
-        assert self.target[1] is not None
-
-        from ._typehints import ActionTypeHint
-
-        is_target_subclass = ActionTypeHint.is_subclass_typehint(self.target[1], all_subtypes=False, also_lists=True)
-        valid_target_init_arg = is_target_subclass and target.startswith(f"{self.target[1].dest}.init_args.")
-        valid_target_leaf = self.target[1].dest == target
-        if not valid_target_leaf and is_target_subclass and not valid_target_init_arg:
-            prefix = f"{self.target[1].dest}.init_args."
-            raise ValueError(f'Target key expected to start with "{prefix}", got "{target}".')
-
-        # Replace target action with link action
-        if not is_target_subclass or valid_target_leaf:
-            for key in self.target[1].option_strings:
-                parser._option_string_actions[key] = self
-            parser._actions[parser._actions.index(self.target[1])] = self
-            for group in parser._action_groups:
-                if self.target[1] in group._group_actions:
-                    group._group_actions.remove(self.target[1])
-                    if is_target_subclass:
-                        help_dest = f"{self.target[1].dest}.help"
-                        for action in group._group_actions:
-                            if action.dest == help_dest:  # type: ignore[union-attr]
-                                group._group_actions.remove(action)
-                                break
-                    if group._group_actions and all(isinstance(a, _ActionConfigLoad) for a in group._group_actions):
-                        group.description = (
-                            f"Group '{group._group_actions[0].dest}': All arguments are derived from links."
-                        )
-                        group._group_actions.clear()
-
-        # Remove target from required
-        if target in parser.required_args:
-            parser.required_args.remove(target)
-        if is_target_subclass and not valid_target_leaf:
-            sub_add_kwargs = self.target[1].sub_add_kwargs  # type: ignore[attr-defined]
-            if "linked_targets" not in sub_add_kwargs:
-                sub_add_kwargs["linked_targets"] = set()
-            subtarget = target.split(".init_args.", 1)[1]
-            sub_add_kwargs["linked_targets"].add(subtarget)
-
-        # Add link action to group to show in help
-        parser._links_group._group_actions.append(self)
-
-        # Check instantiation link does not create cycle
-        if apply_on == "instantiate":
-            try:
-                self.instantiation_order(parser)
-            except ValueError as ex:
-                raise ValueError(f"Invalid link {source[0]} --> {target}: {ex}") from ex
-
-        # Initialize link action
-        if compute_fn is None:
-            link_str = source[0]
-        else:
-            link_str = getattr(compute_fn, "__name__", str(compute_fn)) + "(" + ", ".join(source) + ")"
-        link_str += " --> " + target
-
-        help_str: Optional[str]
-        if is_target_subclass and not valid_target_leaf:
-            type_attr = None
-            help_str = f"Use --{self.target[1].dest}.help CLASS_PATH for details."
-        else:
-            type_attr = getattr(self.target[1], "_typehint", self.target[1].type)
-            help_str = self.target[1].help
-            if help_str == import_module("jsonargparse._formatters").empty_help:
-                help_str = f"Target argument '{self.target[1].dest}' lacks type and help"
-
-        super().__init__(
-            [link_str],
-            dest=target,
-            default=SUPPRESS,
-            metavar=f"[applied on {self.apply_on}]",
-            type=type_attr,
-            help=help_str,
-        )
+        parser._links_group._add_action(self)
 
     def get_kwargs(self) -> dict:
         return {
