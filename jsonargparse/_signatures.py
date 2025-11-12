@@ -510,7 +510,7 @@ class SignatureArguments(LoggerProperty):
             raise ValueError("Not allowed for dataclass-like classes.")
         if type(baseclass) is not tuple:
             baseclass = (baseclass,)  # type: ignore[assignment]
-        if not baseclass or not all(inspect.isclass(c) for c in baseclass):
+        if not all(inspect.isclass(c) for c in baseclass) or not baseclass:
             raise ValueError(f"Expected 'baseclass' argument to be a class or a tuple of classes: {baseclass}")
 
         doc_group = None
@@ -534,7 +534,7 @@ class SignatureArguments(LoggerProperty):
         kwargs.update(
             {
                 "metavar": metavar,
-                "help": (help % {"baseclass_name": str_baseclass}),
+                "help": ({"baseclass_name": str_baseclass} % help),
             }
         )
         if "default" not in kwargs:
