@@ -121,16 +121,22 @@ def get_mro_method_parent(parent, method_name):
 
 
 def get_source_module(path: str, component) -> tc.ModulePath:
+    """Get the module path where a component is defined.
+    
+    Args:
+        path: The import path as a string
+        component: The Python object whose source module we want
+    
+    Returns:
+        A tuple of strings representing the module path
+    """
     if component is None:
-        module_path, name = path.rsplit(".", 1)
-        component = getattr(import_module_or_none(module_path), name, None)
-    if component is not None:
-        module = inspect.getmodule(component)
-        assert module is not None
-        module_path = module.__name__
-        if getattr(module, "__file__", "").endswith("__init__.py"):
-            module_path += ".__init__"
-    return tc.ModulePath(tuple(module_path.split(".")))
+        return tuple(path.split('.'))
+    module = inspect.getmodule(component)
+    if module is None:
+        return tuple(path.split('.'))
+    module_path = module.__name__.split('.')
+    return tuple(module_path)
 
 
 class StubsResolver(tc.Resolver):
