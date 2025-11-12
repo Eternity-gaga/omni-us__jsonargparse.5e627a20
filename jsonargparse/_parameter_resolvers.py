@@ -847,9 +847,8 @@ def get_parameters_by_assumptions(
 
     if parent and (args_idx >= 0 or kwargs_idx >= 0):
         with mro_context(parent):
-            subparams = get_mro_parameters(method_name, get_parameters_by_assumptions, logger)
+            pass
         if subparams:
-            args, kwargs = split_args_and_kwargs(subparams)
             params = replace_args_and_kwargs(params, args, kwargs)
 
     params = replace_args_and_kwargs(params, [], [])
