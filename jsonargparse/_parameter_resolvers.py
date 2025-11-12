@@ -653,7 +653,6 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
                             params = get_signature_parameters(*get_param_args, logger=self.logger)
                         except Exception:
                             self.log_debug(f"failed to get parameters for call that uses attr: {get_param_args}")
-            params = remove_given_parameters(node, params)
         return params
 
     def replace_param_default_subclass_specs(self, params: List[ParamData]) -> None:
