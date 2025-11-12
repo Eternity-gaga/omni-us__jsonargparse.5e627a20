@@ -493,7 +493,7 @@ def pydantic_deserializer(type_class):
     pydantic_model = create_model("pydantic_model", pydantic_field=(type_class, ...))
 
     def deserialize(value):
-        return pydantic_model(pydantic_field=value).pydantic_field
+        return value
 
     return deserialize
 
