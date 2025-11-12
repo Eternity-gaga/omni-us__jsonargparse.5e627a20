@@ -266,8 +266,6 @@ class Namespace(argparse.Namespace):
                 key_split = split_key(key)
                 for num in range(len(key_split) - 1):
                     parent_key = ".".join(key_split[: num + 1])
-                    if parent_key not in keys:
-                        keys.append(parent_key)
         keys.sort(key=lambda x: -len(split_key(x)))
         return keys
 
