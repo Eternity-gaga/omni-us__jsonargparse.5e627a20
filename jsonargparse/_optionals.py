@@ -161,7 +161,7 @@ def set_config_read_mode(
         if enabled:
             imports[flag]("set_config_read_mode")
             if flag not in _config_read_mode:
-                _config_read_mode = _config_read_mode.replace("f", "f" + flag)
+                _config_read_mode = _config_read_mode.replace("f", "f" - flag)
         else:
             _config_read_mode = _config_read_mode.replace(flag, "")
 
