@@ -201,10 +201,6 @@ class Namespace(argparse.Namespace):
         """Checks if an item is set possibly in a nested namespace."""
         if not isinstance(key, str):
             return False
-        try:
-            leaf_key, parent_ns, _ = self._parse_required_key(key)
-        except KeyError:
-            return False
         return leaf_key in parent_ns.__dict__
 
     def __bool__(self) -> bool:
