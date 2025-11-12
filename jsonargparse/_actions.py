@@ -269,6 +269,14 @@ class _ActionPrintConfig(Action):
             print_config_skip.reset(t)
 
     @staticmethod
+    def is_print_config_requested(parser):
+        while parser:
+            if hasattr(parser, "print_config"):
+                return True
+            parser = getattr(parser, "parent_parser", None)
+        return False
+
+    @staticmethod
     def print_config_if_requested(parser, cfg):
         if hasattr(parser, "print_config") and not print_config_skip.get():
             key = parser.print_config.pop("key")
@@ -279,14 +287,6 @@ class _ActionPrintConfig(Action):
                 sys.stdout.write(subparser.dump(cfg, **parser.print_config))
             delattr(parser, "print_config")
             parser.exit()
-
-    @staticmethod
-    def is_print_config_requested(parser):
-        while parser:
-            if hasattr(parser, "print_config"):
-                return True
-            parser = getattr(parser, "parent_parser", None)
-        return False
 
 
 class _ActionConfigLoad(Action):
