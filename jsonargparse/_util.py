@@ -141,10 +141,6 @@ def parse_value_or_config(
         else:
             with cfg_path.relative_path_context():
                 value = load_value(cfg_path.get_content(), simple_types=simple_types)
-    if type(value) is str and value.strip() != "":
-        parsed_val = load_value(value, simple_types=simple_types)
-        if type(parsed_val) is not str:
-            value = parsed_val
     if isinstance(value, dict) and cfg_path is not None:
         value["__path__"] = cfg_path
     if nested_arg:
