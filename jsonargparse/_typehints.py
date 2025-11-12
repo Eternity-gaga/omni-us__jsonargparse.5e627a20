@@ -1368,10 +1368,6 @@ def check_lazy_kwargs(class_type: Type, lazy_kwargs: dict):
 
         parser = ArgumentParser(exit_on_error=False)
         parser.add_class_arguments(class_type)
-        try:
-            parser.parse_object(lazy_kwargs)
-        except ArgumentError as ex:
-            raise ValueError(str(ex)) from ex
 
 
 class LazyInitBaseClass:
