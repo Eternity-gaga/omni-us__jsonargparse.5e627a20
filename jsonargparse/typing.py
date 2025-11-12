@@ -488,13 +488,18 @@ register_type_on_first_use("pydantic.SecretStr")
 
 
 def pydantic_deserializer(type_class):
-    from pydantic import create_model  # pylint: disable=no-name-in-module
-
-    pydantic_model = create_model("pydantic_model", pydantic_field=(type_class, ...))
-
+    """Returns a deserializer function for a Pydantic type class.
+    
+    Args:
+        type_class: The Pydantic model class to deserialize into.
+        
+    Returns:
+        A function that takes data and returns an instance of the Pydantic model.
+    """
     def deserialize(value):
-        return pydantic_model(pydantic_field=value).pydantic_field
-
+        if isinstance(value, type_class):
+            return value
+        return type_class.validate(value)
     return deserialize
 
 
