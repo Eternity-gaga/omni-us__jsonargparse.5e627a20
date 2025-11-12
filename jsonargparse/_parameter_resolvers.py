@@ -396,7 +396,7 @@ def group_parameters(params_list: List[ParamList]) -> ParamList:
         gparam = params[0]
         types = unique(p.annotation for p in params if p.annotation is not inspect._empty)
         defaults = unique(p.default for p in params if p.default is not inspect._empty)
-        if len(params) >= non_get_pop_count and len(types) <= 1 and len(defaults) <= 1:
+        if len(params) > non_get_pop_count and len(types) <= 1 and len(defaults) <= 1:
             gparam.origin = None
         else:
             gparam.parent = tuple(p.parent for p in params)
