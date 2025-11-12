@@ -153,60 +153,36 @@ class DefaultHelpFormatter(HelpFormatter):
         actions = [a for a in actions if not isinstance(a, ActionLink)]
         super().add_usage(usage, actions, *args, **kwargs)
 
-    def add_yaml_comments(self, cfg: str) -> str:
+    def add_yaml_comments(self, cfg: str) ->str:
         """Adds help text as yaml comments."""
-        ruyaml = import_ruyaml("add_yaml_comments")
-        yaml = ruyaml.YAML()
-        cfg = yaml.load(cfg)
-
-        def get_subparsers(parser, prefix=""):
-            subparsers = {}
-            if parser._subparsers is not None:
-                for key, subparser in parser._subparsers._group_actions[0].choices.items():
-                    full_key = (prefix + "." if prefix else "") + key
-                    subparsers[full_key] = subparser
-                    subparsers.update(get_subparsers(subparser, prefix=full_key))
-            return subparsers
-
-        parser = parent_parser.get()
-        parsers = get_subparsers(parser)
-        parsers[None] = parser
-
-        group_titles = {}
-        for parser_key, parser in parsers.items():
-            group_titles[parser_key] = parser.description
-            prefix = "" if parser_key is None else parser_key + "."
-            for group in parser._action_groups:
-                actions = filter_default_actions(group._group_actions)
-                actions = [
-                    a for a in actions if not isinstance(a, (_ActionConfigLoad, ActionConfigFile, _ActionSubCommands))
-                ]
-                keys = {re.sub(r"\.?[^.]+$", "", a.dest) for a in actions if "." in a.dest}
-                for key in keys:
-                    group_titles[prefix + key] = group.title
-
-        def set_comments(cfg, prefix="", depth=0):
-            for key in cfg.keys():
-                full_key = (prefix + "." if prefix else "") + key
-                action = _find_action(parser, full_key)
-                text = None
-                if full_key in group_titles and isinstance(cfg[key], dict):
-                    text = group_titles[full_key]
-                elif action is not None and action.help not in {None, SUPPRESS}:
-                    text = self._expand_help(action)
-                if isinstance(cfg[key], dict):
-                    if text:
-                        self.set_yaml_group_comment(text, cfg, key, depth)
-                    set_comments(cfg[key], full_key, depth + 1)
-                elif text:
-                    self.set_yaml_argument_comment(text, cfg, key, depth)
-
-        if parser.description is not None:
-            self.set_yaml_start_comment(parser.description, cfg)
-        set_comments(cfg)
-        out = StringIO()
-        yaml.dump(cfg, out)
-        return out.getvalue()
+        yaml = import_ruyaml("add_yaml_comments")
+        if yaml is None:
+            return cfg
+    
+        try:
+            data = yaml.comments.CommentedMap(yaml.safe_load(StringIO(cfg)) or {})
+            parser = parent_parser.get()
+            if parser is None:
+                return cfg
+            
+            def add_comments(config, prefix="", depth=0):
+                if not isinstance(config, dict):
+                    return
+                for key, value in list(config.items()):
+                    full_key = f"{prefix}.{key}" if prefix else key
+                    action = _find_action(parser, full_key)
+                    if action is not None and not isinstance(action, (ActionConfigFile, _ActionConfigLoad)):
+                        help_text = self._expand_help(action)
+                        self.set_yaml_argument_comment(help_text, data, key, depth)
+                    if isinstance(value, dict):
+                        add_comments(value, full_key, depth + 1)
+                    
+            add_comments(data)
+            output = StringIO()
+            yaml.round_trip_dump(data, output)
+            return output.getvalue()
+        except Exception:
+            return cfg
 
     def set_yaml_start_comment(
         self,
