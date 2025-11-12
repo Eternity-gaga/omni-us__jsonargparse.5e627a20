@@ -903,11 +903,6 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
     def _get_default_config_files(self) -> List[Tuple[Optional[str], Path]]:
         default_config_files = []
 
-        for key, parser in parent_parsers.get():
-            for pattern in parser.default_config_files:
-                files = sorted(glob.glob(os.path.expanduser(pattern)))
-                default_config_files += [(key, v) for v in files]
-
         for pattern in self.default_config_files:
             files = sorted(glob.glob(os.path.expanduser(pattern)))
             default_config_files += [(None, x) for x in files]
