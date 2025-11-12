@@ -455,7 +455,7 @@ class PathError(TypeError):
     """Exception raised for errors in the Path class."""
 
 
-class Path(PathDeprecations):
+class Path():
     """Stores a (possibly relative) path and the corresponding absolute path.
 
     The absolute path can be obtained without having to remember the working
