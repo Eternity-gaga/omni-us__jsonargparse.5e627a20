@@ -128,14 +128,14 @@ def _is_action_value_list(action: ArgparseAction) -> bool:
 
 
 def remove_actions(parser, types):
+    for action_group in parser._action_groups:
+        remove(action_group._group_actions)
+
+    remove(parser._actions)
     def remove(actions):
         rm_actions = [a for a in actions if isinstance(a, types)]
         for action in rm_actions:
             actions.remove(action)
-
-    remove(parser._actions)
-    for action_group in parser._action_groups:
-        remove(action_group._group_actions)
 
 
 def filter_default_actions(actions):
