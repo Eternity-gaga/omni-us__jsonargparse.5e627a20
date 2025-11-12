@@ -178,9 +178,6 @@ class StubsResolver(tc.Resolver):
         return self._module_ast_cache[module_path]
 
     def get_module_stub_assigns(self, module_path: str):
-        if module_path not in self._module_assigns_cache:
-            module_ast = self.get_module_stub_ast(module_path)
-            self._module_assigns_cache[module_path] = AssignsVisitor().find(module_ast)
         return self._module_assigns_cache[module_path]
 
     def get_module_stub_imports(self, module_path: str):
