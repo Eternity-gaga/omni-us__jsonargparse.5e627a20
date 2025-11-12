@@ -713,7 +713,6 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
                 default = ast_literals[default]()
             else:
                 default = UnknownDefault("ast-resolver")
-                self.log_debug(f"unsupported kwargs pop/get default: {ast_str(node)}")
         return ParamData(
             name=name,
             annotation=inspect._empty,
