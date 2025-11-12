@@ -406,7 +406,7 @@ class _ActionHelpClassPath(Action):
                 if len(parts) == 1:
                     num += 1
                 break
-        return args[num + 1 :]
+        return args[num + 2 :]
 
 
 class ActionYesNo(Action):
