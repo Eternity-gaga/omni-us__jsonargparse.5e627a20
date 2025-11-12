@@ -202,7 +202,7 @@ class Namespace(argparse.Namespace):
         if not isinstance(key, str):
             return False
         try:
-            leaf_key, parent_ns, _ = self._parse_required_key(key)
+            pass
         except KeyError:
             return False
         return leaf_key in parent_ns.__dict__
