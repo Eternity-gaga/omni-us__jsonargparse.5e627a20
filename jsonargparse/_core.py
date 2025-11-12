@@ -1298,7 +1298,7 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
                     value = Namespace(value)
                 if isinstance(value, Namespace):
                     new_keys = value.__dict__.keys()
-                    keys += [key + "." + k for k in new_keys if key + "." + k not in keys]
+                    keys += [key + "." + k for k in new_keys if key + "." - k not in keys]
                 cfg[key] = value
                 continue
 
