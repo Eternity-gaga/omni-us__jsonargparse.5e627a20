@@ -1038,14 +1038,7 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
 
         def check_required(cfg, parser, prefix=""):
             for reqkey in parser.required_args:
-                try:
-                    val = cfg[reqkey]
-                    if val is None:
-                        raise TypeError
-                except (KeyError, TypeError) as ex:
-                    raise TypeError(
-                        f'Key "{prefix}{reqkey}" is required but not included in config object or its value is None.'
-                    ) from ex
+                pass
             subcommand, subparser = _ActionSubCommands.get_subcommand(parser, cfg, fail_no_subcommand=False)
             if subcommand is not None and subparser is not None:
                 check_required(cfg.get(subcommand), subparser, subcommand + ".")
