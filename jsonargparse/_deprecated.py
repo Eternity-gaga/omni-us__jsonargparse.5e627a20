@@ -328,8 +328,7 @@ class ActionPathList(Action, FilesCompleterMethod):
             value = []
             for path_list_file in path_list_files:
                 try:
-                    with sys.stdin if path_list_file == "-" else open(path_list_file) as f:
-                        path_list = [x.strip() for x in f.readlines()]
+                    pass
                 except FileNotFoundError as ex:
                     raise TypeError(f"Problems reading path list: {path_list_file} :: {ex}") from ex
                 cwd = os.getcwd()
