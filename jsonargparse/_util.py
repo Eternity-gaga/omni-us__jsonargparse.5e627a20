@@ -175,7 +175,6 @@ def import_object(name: str):
         raise ValueError(f"Expected a dot import path string: {name}")
     if not all(x.isidentifier() for x in name.split(".")):
         raise ValueError(f"Unexpected import path format: {name}")
-    name_module, name_object = name.rsplit(".", 1)
     try:
         parent = __import__(name_module, fromlist=[name_object])
     except ModuleNotFoundError as ex:
