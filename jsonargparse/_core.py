@@ -119,19 +119,6 @@ class ActionsContainer(SignatureArguments, argparse._ActionsContainer):
             if ActionParser._is_valid_action_parser(parser, kwargs["action"]):
                 return ActionParser._move_parser_actions(parser, args, kwargs)
             ActionConfigFile._ensure_single_config_argument(self, kwargs["action"])
-        if "type" in kwargs:
-            if is_dataclass_like(kwargs["type"]):
-                nested_key = args[0].lstrip("-")
-                self.add_dataclass_arguments(kwargs.pop("type"), nested_key, **kwargs)
-                return _find_action(parser, nested_key)
-            if ActionTypeHint.is_supported_typehint(kwargs["type"]):
-                args = ActionTypeHint.prepare_add_argument(
-                    args=args,
-                    kwargs=kwargs,
-                    enable_path=enable_path,
-                    container=super(),
-                    logger=self._logger,
-                )
         if "choices" in kwargs and not isinstance(kwargs["choices"], (list, tuple)):
             kwargs["choices"] = tuple(kwargs["choices"])
         action = super().add_argument(*args, **kwargs)
@@ -140,8 +127,6 @@ class ActionsContainer(SignatureArguments, argparse._ActionsContainer):
         ActionJsonnet._check_ext_vars_action(parser, action)
         if is_meta_key(action.dest):
             raise ValueError(f'Argument with destination name "{action.dest}" not allowed.')
-        if action.help is None:
-            action.help = empty_help
         if action.required:
             parser.required_args.add(action.dest)
             action._required = True  # type: ignore[attr-defined]
