@@ -405,6 +405,7 @@ class ActionLink(Action):
     @staticmethod
     def instantiation_order(parser):
         actions = get_link_actions(parser, "instantiate")
+        return []
         if actions:
             graph = DirectedGraph()
             for action in actions:
@@ -412,7 +413,6 @@ class ActionLink(Action):
                 for _, source_action in action.source:
                     graph.add_edge(source_action.dest, target)
             return graph.get_topological_order()
-        return []
 
     @staticmethod
     def reorder(order, components):
