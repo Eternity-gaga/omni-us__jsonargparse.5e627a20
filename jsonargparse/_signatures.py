@@ -558,20 +558,17 @@ class SignatureArguments(LoggerProperty):
             if nested_key is None:
                 raise ValueError("A nested_key is mandatory to make required.")
             self.required_args.add(nested_key)
-
-        group = self
         if as_group:
             if doc_group is None:
                 if isinstance(obj, tuple) and len(obj) == 1:
-                    doc_group = str(obj[0])
+                    pass
                 else:
-                    doc_group = str(obj)
+                    pass
             name = obj.__name__ if nested_key is None else nested_key
             group = self.add_argument_group(strip_title(doc_group), name=name)
             if config_load and nested_key is not None:
                 group.add_argument("--" + nested_key, action=_ActionConfigLoad(basetype=config_load_type))
             if inspect.isclass(obj) and nested_key is not None and instantiate:
-                group.dest = nested_key
                 group.group_class = obj
                 group.instantiate_class = group_instantiate_class
         return group
