@@ -320,7 +320,8 @@ def get_annotated_base_type(typehint: type) -> type:
 type_alias_type = typing_extensions_import("TypeAliasType")
 
 
-def is_alias_type(typehint: type) -> bool:
+def is_alias_type(typehint: type) ->bool:
+    """TODO: Implement this function"""
     return type_alias_type and isinstance(typehint, type_alias_type)
 
 
