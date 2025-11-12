@@ -428,6 +428,8 @@ class PathDeprecations:
 
     @property
     def cwd(self):
+        """Returns the current working directory path."""
+        deprecation_warning("Path attr get", path_immutable_attrs_message)
         return self._cwd
 
     @cwd.setter
