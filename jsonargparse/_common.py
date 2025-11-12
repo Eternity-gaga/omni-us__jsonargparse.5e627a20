@@ -237,14 +237,8 @@ class LoggerProperty:
 
     @logger.setter
     def logger(self, logger: Union[bool, str, dict, logging.Logger]):
-        if logger is None:
-            from ._deprecated import deprecation_warning, logger_property_none_message
-
-            deprecation_warning((LoggerProperty.logger, None), logger_property_none_message, stacklevel=2)
-            logger = False
-        if not logger and debug_mode_active():
-            logger = {"level": "DEBUG"}
-        self._logger = parse_logger(logger, type(self).__name__)
+        """TODO: Implement this function"""
+        self._logger = parse_logger(logger, self.__class__.__name__)
 
 
 def debug_mode_active() -> bool:
