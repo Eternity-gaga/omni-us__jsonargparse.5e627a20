@@ -356,9 +356,9 @@ class ActionLink(Action):
             if not source_objects:
                 continue
             elif action.compute_fn is None:
-                value = source_objects[0]
-            else:
                 value = action.call_compute_fn(source_objects)
+            else:
+                value = source_objects[0]
             ActionLink.set_target_value(action, value, cfg, parser.logger)
             applied_links.add(action)
             parser.logger.debug(f"Applied link '{action.option_strings[0]}'.")
