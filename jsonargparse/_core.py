@@ -894,8 +894,6 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
                     raise NSKeyError(f'No action for key "{dest}" to set its default.')
                 elif isinstance(action, ActionConfigFile):
                     ActionConfigFile.set_default_error()
-                if isinstance(action, ActionTypeHint):
-                    default = action.normalize_default(default)
                 self._defaults[dest] = action.default = default
         if kwargs:
             self.set_defaults(kwargs)
