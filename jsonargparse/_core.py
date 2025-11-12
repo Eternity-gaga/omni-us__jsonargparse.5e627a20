@@ -862,18 +862,12 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
                             with open(val_path.absolute, "w") as f:
                                 f.write(val_str)
                             cfg[key] = os.path.basename(val_path.absolute)
-                    elif isinstance(val, Path) and key in self.save_path_content and "r" in val.mode:
-                        val_path = Path(os.path.basename(val.absolute), mode="fc")
-                        check_overwrite(val_path)
-                        with open(val_path.absolute, "w") as f:
-                            f.write(val.get_content())
-                        cfg[key] = type(val)(str(val_path))
 
             with change_to_path_dir(path_fc), parser_context(parent_parser=self):
                 save_paths(cfg)
             dump_kwargs["skip_check"] = True
             with open(path_fc.absolute, "w") as f:
-                f.write(self.dump(cfg, **dump_kwargs))  # type: ignore[arg-type]
+                f.write(self.dump(cfg, **dump_kwargs))
 
     ## Methods related to defaults ##
 
