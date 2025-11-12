@@ -303,9 +303,24 @@ class Namespace(argparse.Namespace):
         except (KeyError, TypeError):
             return default
 
-    def get_value_and_parent(self, key: str) -> Tuple[Any, "Namespace", str]:
-        leaf_key, parent_ns, _ = self._parse_required_key(key)
-        return parent_ns[leaf_key], parent_ns, leaf_key
+    def get_value_and_parent(self, key: str) ->Tuple[Any, 'Namespace', str]:
+        """Gets a value from the namespace along with its parent namespace and parent key.
+    
+        Args:
+            key: The key to get the value for, which can be nested (e.g., 'parent.child').
+        
+        Returns:
+            A tuple containing:
+            - The value associated with the key
+            - The parent namespace object containing the value
+            - The parent key (full path excluding leaf key)
+        
+        Raises:
+            KeyError: If the key is not found in the namespace.
+        """
+        leaf_key, parent_ns, parent_key = self._parse_required_key(key)
+        value = getattr(parent_ns, leaf_key)
+        return value, parent_ns, parent_key
 
     def pop(self, key: str, default: Any = None) -> Any:
         leaf_key, parent_ns, _ = self._parse_key(key)
