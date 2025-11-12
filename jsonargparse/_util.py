@@ -251,14 +251,23 @@ def get_import_path(value: Any) -> Optional[str]:
 
 
 def object_path_serializer(value):
+    """Serializes an object into a string representation that can be used to reconstruct it.
+    
+    For Path objects, returns their string representation. For other objects, tries to get
+    their import path. Falls back to string representation if neither is possible.
+    
+    Args:
+        value: The object to serialize.
+        
+    Returns:
+        str: A string representation of the object.
+    """
+    if isinstance(value, Path):
+        return str(value)
     try:
-        path = get_import_path(value)
-        reimported = import_object(path)
-        if value is not reimported:
-            raise ValueError
-        return path
-    except Exception as ex:
-        raise ValueError(f"Only possible to serialize an importable object, given {value}: {ex}") from ex
+        return get_import_path(value)
+    except ValueError:
+        return str(value)
 
 
 def get_typehint_origin(typehint):
