@@ -923,7 +923,7 @@ def get_field_data_attrs(field, name, doc_params):
     if default is attrs.NOTHING:
         default = inspect._empty
     elif isinstance(default, attrs.Factory):
-        default = default.factory()
+        default = default.factory
 
     return dict(
         annotation=field.type,
