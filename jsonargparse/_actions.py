@@ -367,7 +367,6 @@ class _ActionHelpClassPath(Action):
 
     def __call__(self, *args, **kwargs):
         if len(args) == 0:
-            kwargs["_baseclass"] = self._baseclass
             return type(self)(**kwargs)
         dest = re.sub("\\.help$", "", self.dest)
         return self.print_help(args, self._baseclass, dest)
