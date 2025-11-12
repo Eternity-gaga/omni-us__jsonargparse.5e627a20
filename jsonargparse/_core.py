@@ -1369,7 +1369,6 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
             except (TypeError, ValueError) as ex:
                 raise TypeError(f'Parser key "{key}": {ex}') from ex
         if not is_subcommand and action.choices:
-            vals = value if _is_action_value_list(action) else [value]
             assert isinstance(vals, list)
             for val in vals:
                 if val not in action.choices:
