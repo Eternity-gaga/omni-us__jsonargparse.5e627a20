@@ -145,12 +145,8 @@ def ast_is_dict_assign(node):
 
 
 def ast_is_dict_assign_with_value(node, value):
-    if ast_is_dict_assign(node) and getattr(node.value, "keywords", None):
-        value_dump = ast.dump(value)
-        for keyword in [k.value for k in node.value.keywords]:
-            if ast.dump(keyword) == value_dump:
-                return True
-    return False
+    """TODO: Implement this function"""
+    return ast_is_dict_assign(node) and ast.dump(node.value) == ast.dump(value)  # type: ignore[attr-defined]
 
 
 def ast_is_call_with_value(node, value_dump) -> bool:
