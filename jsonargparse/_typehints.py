@@ -620,31 +620,50 @@ class ActionTypeHint(Action):
 
     def completer(self, prefix, **kwargs):
         """Used by argcomplete, validates value and shows expected type."""
-        if self.choices:
-            return [str(c) for c in self.choices]
-        elif self._typehint == bool:
-            return ["true", "false"]
-        elif is_optional(self._typehint, bool):
-            return ["true", "false", "null"]
-        elif is_subclass(self._typehint, Enum):
-            enum = self._typehint
-            return list(enum.__members__.keys())
-        elif is_optional(self._typehint, Enum):
-            enum = get_optional_arg(self._typehint)
-            return list(enum.__members__.keys()) + ["null"]
-        elif is_optional(self._typehint, Path):
+        typehint = self._typehint
+        typehint_origin = get_typehint_origin(typehint) or typehint
+    
+        # Handle boolean type hints
+        if typehint == bool or is_optional(typehint, bool):
+            completions = ["true", "false"]
+            if is_optional(typehint, bool):
+                completions.append("null")
+            return [c for c in completions if c.startswith(prefix)]
+    
+        # Handle Enum type hints
+        if is_subclass(typehint, Enum):
+            members = list(typehint.__members__.keys())
+            if is_optional(typehint, Enum):
+                members.append("null")
+            return [m for m in members if m.startswith(prefix)]
+    
+        # Handle subclass type hints
+        if self.is_subclass_typehint(typehint, all_subtypes=False):
+            class_paths = get_all_subclass_paths(typehint)
+            return [c for c in class_paths if c.startswith(prefix)]
+    
+        # Handle Path type hints
+        if is_subclass(typehint, Path) or is_optional(typehint, Path):
             files_completer = get_files_completer()
-            return ["null"] + sorted(files_completer(prefix, **kwargs))
-        elif chr(int(os.environ["COMP_TYPE"])) == "?":
-            try:
-                if prefix.strip() == "":
-                    raise ValueError()
-                self._check_type(prefix)
-                msg = "value already valid, "
-            except (TypeError, ValueError) + get_loader_exceptions():
-                msg = "value not yet valid, "
-            msg += "expected type " + type_to_str(self._typehint)
-            return argcomplete_warn_redraw_prompt(prefix, msg)
+            if files_completer:
+                return files_completer(prefix)
+    
+        # Handle nested arguments
+        if isinstance(prefix, str) and "." in prefix and prefix.startswith(f"{self.dest}."):
+            sub_opt = prefix[len(f"{self.dest}."):]
+            if sub_opt.startswith("init_args."):
+                sub_opt = sub_opt[len("init_args."):]
+                if is_subclass_spec(self.default):
+                    parser = ActionTypeHint.get_class_parser(self.default["class_path"], self.sub_add_kwargs)
+                    action = _find_action(parser, sub_opt)
+                    if action and hasattr(action, "completer"):
+                        return action.completer(sub_opt)
+    
+        # Default case - show type information
+        type_str = type_to_str(typehint)
+        if prefix and not type_str.startswith(prefix):
+            return []
+        return [type_str]
 
 
 def raise_unexpected_value(message: str, val: Any = inspect._empty, exception: Optional[Exception] = None) -> NoReturn:
