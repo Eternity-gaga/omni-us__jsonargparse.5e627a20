@@ -112,7 +112,17 @@ def is_lambda(value: Any) -> bool:
 
 
 def ast_str(node):
-    return getattr(ast, "unparse", ast.dump)(node)
+    """Convert an AST node to a string representation.
+    
+    Args:
+        node: The AST node to convert to string.
+        
+    Returns:
+        A string representation of the AST node.
+    """
+    if node is None:
+        return "None"
+    return ast.dump(node, indent=0).strip()
 
 
 def ast_variable_load(name):
