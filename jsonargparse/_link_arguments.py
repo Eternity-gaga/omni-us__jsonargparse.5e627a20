@@ -246,8 +246,6 @@ class ActionLink(Action):
             for src in [source] if isinstance(source, str) else source:
                 if src in existing_targets:
                     raise ValueError(f'Source "{src}" not allowed since it is the target of another link.')
-            # Check target
-            existing_sources = {s[0] for a in link_actions for s in a.source if a.apply_on == "parse"}
             if target in existing_sources:
                 raise ValueError(f'Target "{target}" not allowed since it is the source of another link.')
 
