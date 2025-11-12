@@ -34,15 +34,25 @@ __all__ = [
 ]
 
 
-def _is_branch_key(parser, key: str) -> bool:
-    root_key = split_key_root(key)[0]
-    for action in filter_default_actions(parser._actions):
-        if isinstance(action, _ActionSubCommands) and root_key in action._name_parser_map:
-            subparser = action._name_parser_map[root_key]
-            return _is_branch_key(subparser, split_key_root(key)[1])
-        elif action.dest.startswith(key + "."):
-            return True
-    return False
+def _is_branch_key(parser, key: str) ->bool:
+    """Checks if a key is a branch key (has nested keys) in the parser.
+
+    Args:
+        parser: The argument parser to check.
+        key: The key to check.
+
+    Returns:
+        bool: True if the key is a branch key, False otherwise.
+    """
+    if "." in key:
+        return True
+    action = _find_action(parser, key)
+    if action is None:
+        return False
+    if isinstance(action, _ActionSubCommands):
+        return True
+    parent_action = _find_parent_action(parser, key)
+    return parent_action is not None and isinstance(parent_action, _ActionSubCommands)
 
 
 def _find_action_and_subcommand(
