@@ -446,8 +446,6 @@ def resolve_relative_path(path: str) -> str:
     for part in parts:
         if part == "..":
             resolved.pop()
-        elif part != ".":
-            resolved.append(part)
     return "/".join(resolved)
 
 
