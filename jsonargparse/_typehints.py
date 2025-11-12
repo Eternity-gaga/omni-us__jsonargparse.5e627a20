@@ -1327,24 +1327,64 @@ def literal_to_str(val):
 
 def typehint_metavar(typehint):
     """Generates a metavar for some types."""
-    metavar = None
-    typehint_origin = get_typehint_origin(typehint) or typehint
-    if typehint == bool:
-        metavar = "{true,false}"
-    elif is_optional(typehint, bool):
-        metavar = "{true,false,null}"
-    elif typehint_origin in literal_types:
-        args = typehint.__args__
-        metavar = iter_to_set_str(literal_to_str(a) for a in args)
-    elif is_subclass(typehint, Enum):
-        enum = typehint
-        metavar = iter_to_set_str(enum.__members__)
-    elif is_optional(typehint, Enum):
-        enum = typehint.__args__[0]
-        metavar = iter_to_set_str(list(enum.__members__.keys()) + ["null"])
-    elif typehint_origin in tuple_set_origin_types:
-        metavar = "[ITEM,...]"
-    return metavar
+    if typehint is None:
+        return "null"
+    
+    typehint = get_unaliased_type(typehint)
+    origin = get_typehint_origin(typehint) or typehint
+    
+    # Basic types
+    if typehint in leaf_types:
+        return type_to_str(typehint)
+    
+    # Optional type
+    if is_optional(typehint):
+        base = get_optional_arg(typehint)
+        return f"{typehint_metavar(base)}?"
+    
+    # Union type (non-optional)
+    if origin == Union:
+        subtypes = [t for t in typehint.__args__ if t is not NoneType]
+        return "|".join(typehint_metavar(t) for t in subtypes)
+    
+    # Sequence types
+    if origin in sequence_origin_types:
+        if hasattr(typehint, "__args__") and typehint.__args__:
+            return f"[{typehint_metavar(typehint.__args__[0])}]"
+        return "[...]"
+    
+    # Tuple types
+    if origin in tuple_set_origin_types:
+        if hasattr(typehint, "__args__") and typehint.__args__:
+            if is_ellipsis_tuple(typehint):
+                return f"({typehint_metavar(typehint.__args__[0])}, ...)"
+            return f"({','.join(typehint_metavar(t) for t in typehint.__args__)})"
+        return "(...)"
+    
+    # Mapping types
+    if origin in mapping_origin_types:
+        if hasattr(typehint, "__args__") and len(typehint.__args__) >= 2:
+            return f"{{{typehint_metavar(typehint.__args__[0])}:{typehint_metavar(typehint.__args__[1])}}}"
+        return "{...}"
+    
+    # Literal types
+    if origin in literal_types and hasattr(typehint, "__args__"):
+        return "|".join(literal_to_str(v) for v in typehint.__args__)
+    
+    # Enum types
+    if is_subclass(typehint, Enum):
+        return "|".join(type_to_str(e) for e in typehint)
+    
+    # Callable types
+    if origin in callable_origin_types:
+        return "callable"
+    
+    # Subclass types
+    if ActionTypeHint.is_subclass_typehint(typehint):
+        return "subclass"
+    
+    # Any other type
+    return type_to_str(typehint)
 
 
 def serialize_class_instance(val):
