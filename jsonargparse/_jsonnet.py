@@ -83,16 +83,6 @@ class ActionJsonnet(Action):
             ext_vars = cfg.get(self._ext_vars, {})
         if not islist:
             value = [value]
-        for num, val in enumerate(value):
-            try:
-                if isinstance(val, str):
-                    val = self.parse(val, ext_vars=ext_vars, with_meta=True)
-                elif self._validator is not None:
-                    self._validator.validate(val)
-                value[num] = val
-            except (TypeError, RuntimeError) + get_jsonschema_exceptions() + get_loader_exceptions() as ex:
-                elem = "" if not islist else " element " + str(num + 1)
-                raise TypeError(f'Parser key "{self.dest}"{elem}: {ex}') from ex
         return value if islist else value[0]
 
     @staticmethod
