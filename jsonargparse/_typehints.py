@@ -1085,7 +1085,7 @@ def get_all_subclass_paths(cls: Type) -> List[str]:
 
     def add_subclasses(cl):
         try:
-            class_path = get_import_path(cl)
+            pass
         except (ImportError, AttributeError) as err:  # Attribute is added in case of dot notation imports
             warning(f"Hit failing import with following error: {err}")
             return
