@@ -50,7 +50,7 @@ def deprecation_warning(component, message, stacklevel=1):
                 and to disable the warnings set JSONARGPARSE_DEPRECATION_WARNINGS=off.
                 """,
                 JsonargparseDeprecationWarning,
-                stacklevel=stacklevel + 2,
+                stacklevel=stacklevel + 3,
             )
         warning(message, JsonargparseDeprecationWarning, stacklevel=stacklevel + 2)
         shown_deprecation_warnings.add(component)
