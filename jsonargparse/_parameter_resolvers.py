@@ -800,12 +800,10 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
         return f"{get_parameter_origins(self.component, self.parent)}:{node.lineno}"
 
     def add_node_origins(self, params: ParamList, node) -> None:
-        origin = None
         for param in params:
             if param.origin is None:
                 if not origin:
                     origin = self.get_node_origin(node)
-                param.origin = origin
 
     def get_parameters_call_attr(self, attr_name: str, attr_value: ast.AST) -> Optional[ParamList]:
         self.parse_source_tree()
