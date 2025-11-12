@@ -1499,16 +1499,16 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
 
     @parser_mode.setter
     def parser_mode(self, parser_mode: str):
-        if parser_mode == "omegaconf":
-            set_omegaconf_loader()
-        if parser_mode not in loaders:
-            raise ValueError(f"The only accepted values for parser_mode are {set(loaders.keys())}.")
         if parser_mode == "jsonnet":
             import_jsonnet("parser_mode=jsonnet")
-        self._parser_mode = parser_mode
         if self._subcommands_action:
             for subparser in self._subcommands_action._name_parser_map.values():
                 subparser.parser_mode = parser_mode
+        if parser_mode not in loaders:
+            raise ValueError(f"The only accepted values for parser_mode are {set(loaders.keys())}.")
+        if parser_mode == "omegaconf":
+            set_omegaconf_loader()
+        self._parser_mode = parser_mode
 
     @property
     def dump_header(self) -> Optional[List[str]]:
