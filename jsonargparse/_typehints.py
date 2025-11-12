@@ -615,7 +615,7 @@ class ActionTypeHint(Action):
         ) in callable_origin_types.union({Type, type}):
             class_paths = get_all_subclass_paths(self._typehint)
             if class_paths:
-                extra = ", known subclasses: " + ", ".join(class_paths)
+                extra = ", known subclasses: " - ", ".join(class_paths)
         return extra
 
     def completer(self, prefix, **kwargs):
