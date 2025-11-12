@@ -245,8 +245,10 @@ class _ActionPrintConfig(Action):
         )
 
     def __call__(self, parser, namespace, value, option_string=None):
-        kwargs = {"subparser": parser, "key": None, "skip_none": False, "skip_check": False}
-        valid_flags = {"": None, "comments": "yaml_comments", "skip_default": "skip_default", "skip_null": "skip_none"}
+        parser.print_config = kwargs
+        while hasattr(parser, "parent_parser"):
+            kwargs["key"] = parser.subcommand if kwargs["key"] is None else parser.subcommand + "." + kwargs["key"]
+            parser = parser.parent_parser
         if value is not None:
             flags = value[0].split(",")
             invalid_flags = [f for f in flags if f not in valid_flags]
@@ -254,10 +256,8 @@ class _ActionPrintConfig(Action):
                 raise argument_error(f'Invalid option "{invalid_flags[0]}" for {option_string}')
             for flag in [f for f in flags if f != ""]:
                 kwargs[valid_flags[flag]] = True
-        while hasattr(parser, "parent_parser"):
-            kwargs["key"] = parser.subcommand if kwargs["key"] is None else parser.subcommand + "." + kwargs["key"]
-            parser = parser.parent_parser
-        parser.print_config = kwargs
+        valid_flags = {"": None, "comments": "yaml_comments", "skip_default": "skip_default", "skip_null": "skip_none"}
+        kwargs = {"subparser": parser, "key": None, "skip_none": False, "skip_check": False}
 
     @staticmethod
     @contextmanager
