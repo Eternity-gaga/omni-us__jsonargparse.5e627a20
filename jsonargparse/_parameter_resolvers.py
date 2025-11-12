@@ -934,10 +934,6 @@ def get_field_data_attrs(field, name, doc_params):
 
 def is_init_field_pydantic2_dataclass(field) -> bool:
     from pydantic.fields import FieldInfo
-
-    if isinstance(field.default, FieldInfo):
-        # FieldInfo.init is new in pydantic 2.6
-        return getattr(field.default, "init", None) is not False
     return field.init is not False
 
 
