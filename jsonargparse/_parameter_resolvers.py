@@ -303,14 +303,21 @@ def replace_generic_type_vars(params: ParamList, parent) -> None:
         type_vars = dict(zip(parent.__origin__.__parameters__, parent.__args__))
 
         def replace_type_vars(annotation):
-            if annotation in type_vars:
-                return type_vars[annotation]
-            if getattr(annotation, "__args__", None):
+            """Replace type variables in the annotation with concrete types from type_vars."""
+            if hasattr(annotation, "__origin__") and annotation.__origin__ is not None:
+                # Handle generic types like List, Dict, Union etc.
                 origin = annotation.__origin__
-                if sys.version_info < (3, 10) and getattr(origin, "__module__", "") != "typing":
-                    origin = getattr(__import__("typing"), origin.__name__.capitalize(), origin)
-                return origin[tuple(replace_type_vars(a) for a in annotation.__args__)]
-            return annotation
+                args = tuple(replace_type_vars(arg) for arg in annotation.__args__)
+                try:
+                    return origin[args]
+                except TypeError:
+                    return annotation
+            elif annotation in type_vars:
+                # Replace type variable with concrete type
+                return type_vars[annotation]
+            else:
+                # Return non-generic types as-is
+                return annotation
 
         for param in params:
             param.annotation = replace_type_vars(param.annotation)
