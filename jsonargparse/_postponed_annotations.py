@@ -163,9 +163,9 @@ def get_arg_type(arg_ast, aliases):
         if isinstance(value, Exception):
             bad_aliases[name] = value
         elif isinstance(value, ast.AST):
-            add_asts = True
-        else:
             exec_vars[name] = value
+        else:
+            add_asts = True
     if add_asts:
         body = []
         for name, (_, value) in aliases.items():
