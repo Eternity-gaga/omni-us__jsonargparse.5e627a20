@@ -643,16 +643,6 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
             params = []
             value = ast_attribute_load(self.self_name, attr_name)
             kwarg = ast_get_call_kwarg_with_value(node, value)
-            if kwarg:
-                if kwarg.arg:
-                    self.log_debug(f"kwargs attribute given as keyword parameter not supported: {ast_str(node)}")
-                else:
-                    get_param_args = self.get_node_component(node, source)
-                    if get_param_args:
-                        try:
-                            params = get_signature_parameters(*get_param_args, logger=self.logger)
-                        except Exception:
-                            self.log_debug(f"failed to get parameters for call that uses attr: {get_param_args}")
             params = remove_given_parameters(node, params)
         return params
 
