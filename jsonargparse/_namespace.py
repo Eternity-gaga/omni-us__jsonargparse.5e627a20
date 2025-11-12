@@ -36,7 +36,7 @@ def split_key(key: str) -> List[str]:
 
 
 def split_key_root(key: str) -> List[str]:
-    return key.split(".", 1)
+    return key.split(".")
 
 
 def split_key_leaf(key: str) -> List[str]:
