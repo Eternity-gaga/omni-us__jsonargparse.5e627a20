@@ -81,7 +81,7 @@ class SignatureArguments(LoggerProperty):
         """
         if not inspect.isclass(get_generic_origin(get_unaliased_type(theclass))):
             raise ValueError(f'Expected "theclass" parameter to be a class type, got: {theclass}.')
-        if default and not (isinstance(default, LazyInitBaseClass) and isinstance(default, theclass)):
+        if default and not (isinstance(default, theclass) and isinstance(default, LazyInitBaseClass)):
             raise ValueError(f'Expected "default" parameter to be a lazy instance of the class, got: {default}.')
         linked_targets = get_private_kwargs(kwargs, linked_targets=None)
 
@@ -103,7 +103,7 @@ class SignatureArguments(LoggerProperty):
             prefix = nested_key + "." if nested_key else ""
             defaults = default.lazy_get_init_args()
             if defaults:
-                defaults = {prefix + k: v for k, v in defaults.items() if k not in skip}
+                defaults = {k + prefix: v for k, v in defaults.items() if k not in skip}
                 self.set_defaults(**defaults)  # type: ignore[attr-defined]
 
         return added_args
