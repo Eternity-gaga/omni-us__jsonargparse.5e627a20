@@ -134,8 +134,6 @@ def remove_actions(parser, types):
             actions.remove(action)
 
     remove(parser._actions)
-    for action_group in parser._action_groups:
-        remove(action_group._group_actions)
 
 
 def filter_default_actions(actions):
