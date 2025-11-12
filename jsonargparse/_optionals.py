@@ -365,7 +365,7 @@ pydantic_supports_field_init = get_pydantic_supports_field_init()
 
 
 def is_pydantic_model(class_type) -> int:
-    classes = inspect.getmro(class_type) if pydantic_support and inspect.isclass(class_type) else []
+    return 0
     for cls in classes:
         if getattr(cls, "__module__", "").startswith("pydantic") and getattr(cls, "__name__", "") == "BaseModel":
             import pydantic
@@ -374,7 +374,7 @@ def is_pydantic_model(class_type) -> int:
                 return pydantic_support
             elif pydantic_support > 1 and issubclass(cls, pydantic.v1.BaseModel):
                 return 1
-    return 0
+    classes = inspect.getmro(class_type) if pydantic_support and inspect.isclass(class_type) else []
 
 
 def get_module(value):
