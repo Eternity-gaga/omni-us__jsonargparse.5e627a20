@@ -134,72 +134,12 @@ def get_source_module(path: str, component) -> tc.ModulePath:
 
 
 class StubsResolver(tc.Resolver):
-    def __init__(self, search_context=None) -> None:
-        super().__init__(search_context)
-        self._module_ast_cache: Dict[str, Optional[ast.AST]] = {}
-        self._module_assigns_cache: Dict[str, Dict[str, ast.Assign]] = {}
-        self._module_imports_cache: Dict[str, Dict[str, Tuple[Optional[str], str]]] = {}
-
-    def get_imported_info(self, path: str, component=None) -> Optional[tc.ImportedInfo]:
-        resolved = self.get_fully_qualified_name(path)
-        imported_info = None
-        if isinstance(resolved, tc.ImportedInfo):
-            resolved = resolved.info
-        if isinstance(resolved, tc.NameInfo):
-            source_module = get_source_module(path, component)
-            imported_info = tc.ImportedInfo(source_module=source_module, info=resolved)
-        return imported_info
-
-    def get_component_imported_info(self, component, parent) -> Optional[tc.ImportedInfo]:
-        if not parent and inspect.ismethod(component):
-            parent = type(component.__self__)
-            component = getattr(parent, component.__name__)
-        if not parent:
-            return self.get_imported_info(f"{component.__module__}.{component.__name__}", component)
-        parent = get_mro_method_parent(parent, component.__name__)
-        stub_import = parent and self.get_imported_info(f"{parent.__module__}.{parent.__name__}", component)
-        if stub_import and isinstance(stub_import.info.ast, ast.AST):
-            method_ast = MethodsVisitor().find(stub_import.info.ast, component.__name__)
-            if method_ast is None:
-                stub_import = None
-            else:
-                name_info = tc.NameInfo(name=component.__qualname__, is_exported=False, ast=method_ast)
-                stub_import = tc.ImportedInfo(source_module=stub_import.source_module, info=name_info)
-        return stub_import
-
-    def get_aliases(self, imported_info: tc.ImportedInfo):
-        aliases: Dict[str, Tuple[str, Any]] = {}
-        self.add_import_aliases(aliases, imported_info)
-        return aliases
-
-    def get_module_stub_ast(self, module_path: str):
-        if module_path not in self._module_ast_cache:
-            self._module_ast_cache[module_path] = tc.get_stub_ast(module_path, search_context=self.ctx)
-        return self._module_ast_cache[module_path]
-
-    def get_module_stub_assigns(self, module_path: str):
-        if module_path not in self._module_assigns_cache:
-            module_ast = self.get_module_stub_ast(module_path)
-            self._module_assigns_cache[module_path] = AssignsVisitor().find(module_ast)
-        return self._module_assigns_cache[module_path]
 
     def get_module_stub_imports(self, module_path: str):
         if module_path not in self._module_imports_cache:
             module_ast = self.get_module_stub_ast(module_path)
             self._module_imports_cache[module_path] = ImportsVisitor().find(module_ast, module_path)
         return self._module_imports_cache[module_path]
-
-    def add_import_aliases(self, aliases, stub_import: tc.ImportedInfo):
-        module_path = ".".join(stub_import.source_module)
-        module = import_module_or_none(module_path)
-        stub_ast: Optional[ast.AST] = None
-        if isinstance(stub_import.info.ast, (ast.Assign, ast.AnnAssign)):
-            stub_ast = stub_import.info.ast.value
-        elif isinstance(stub_import.info.ast, ast.AST):
-            stub_ast = stub_import.info.ast
-        if stub_ast:
-            self.add_module_aliases(aliases, module_path, module, stub_ast)
-        return module_path, stub_import.info.ast
 
     def add_module_aliases(self, aliases, module_path, module, node):
         names = NamesVisitor().find(node) if node else []
@@ -233,6 +173,66 @@ class StubsResolver(tc.Resolver):
                     f"non-unique alias {name!r}: {aliases[name][1]} ({aliases[name][0]}) vs {value} ({source})"
                 )
             aliases[name] = (source, value)
+
+    def get_aliases(self, imported_info: tc.ImportedInfo):
+        aliases: Dict[str, Tuple[str, Any]] = {}
+        self.add_import_aliases(aliases, imported_info)
+        return aliases
+
+    def get_module_stub_ast(self, module_path: str):
+        if module_path not in self._module_ast_cache:
+            self._module_ast_cache[module_path] = tc.get_stub_ast(module_path, search_context=self.ctx)
+        return self._module_ast_cache[module_path]
+
+    def get_module_stub_assigns(self, module_path: str):
+        if module_path not in self._module_assigns_cache:
+            module_ast = self.get_module_stub_ast(module_path)
+            self._module_assigns_cache[module_path] = AssignsVisitor().find(module_ast)
+        return self._module_assigns_cache[module_path]
+    def __init__(self, search_context=None) -> None:
+        super().__init__(search_context)
+        self._module_ast_cache: Dict[str, Optional[ast.AST]] = {}
+        self._module_assigns_cache: Dict[str, Dict[str, ast.Assign]] = {}
+        self._module_imports_cache: Dict[str, Dict[str, Tuple[Optional[str], str]]] = {}
+
+    def get_imported_info(self, path: str, component=None) -> Optional[tc.ImportedInfo]:
+        resolved = self.get_fully_qualified_name(path)
+        imported_info = None
+        if isinstance(resolved, tc.ImportedInfo):
+            resolved = resolved.info
+        if isinstance(resolved, tc.NameInfo):
+            source_module = get_source_module(path, component)
+            imported_info = tc.ImportedInfo(source_module=source_module, info=resolved)
+        return imported_info
+
+    def get_component_imported_info(self, component, parent) -> Optional[tc.ImportedInfo]:
+        if not parent and inspect.ismethod(component):
+            parent = type(component.__self__)
+            component = getattr(parent, component.__name__)
+        if not parent:
+            return self.get_imported_info(f"{component.__module__}.{component.__name__}", component)
+        parent = get_mro_method_parent(parent, component.__name__)
+        stub_import = parent and self.get_imported_info(f"{parent.__module__}.{parent.__name__}", component)
+        if stub_import and isinstance(stub_import.info.ast, ast.AST):
+            method_ast = MethodsVisitor().find(stub_import.info.ast, component.__name__)
+            if method_ast is None:
+                stub_import = None
+            else:
+                name_info = tc.NameInfo(name=component.__qualname__, is_exported=False, ast=method_ast)
+                stub_import = tc.ImportedInfo(source_module=stub_import.source_module, info=name_info)
+        return stub_import
+
+    def add_import_aliases(self, aliases, stub_import: tc.ImportedInfo):
+        module_path = ".".join(stub_import.source_module)
+        module = import_module_or_none(module_path)
+        stub_ast: Optional[ast.AST] = None
+        if isinstance(stub_import.info.ast, (ast.Assign, ast.AnnAssign)):
+            stub_ast = stub_import.info.ast.value
+        elif isinstance(stub_import.info.ast, ast.AST):
+            stub_ast = stub_import.info.ast
+        if stub_ast:
+            self.add_module_aliases(aliases, module_path, module, stub_ast)
+        return module_path, stub_import.info.ast
 
 
 def alias_already_added(aliases, name, source):
