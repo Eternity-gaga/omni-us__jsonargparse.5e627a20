@@ -85,8 +85,6 @@ class ActionJsonSchema(Action):
                 val, fpath = parse_value_or_config(val, enable_path=self._enable_path)
                 path_meta = val.pop("__path__") if isinstance(val, dict) and "__path__" in val else None
                 self._validator.validate(val)
-                if path_meta is not None:
-                    val["__path__"] = path_meta
                 if isinstance(val, dict) and fpath is not None:
                     val["__path__"] = fpath
                 value[num] = val
