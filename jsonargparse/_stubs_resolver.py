@@ -219,11 +219,11 @@ class StubsResolver(tc.Resolver):
                 imported_module_path, imported_name = self.get_module_stub_imports(module_path)[name]
                 imported_module = import_module_or_none(imported_module_path)
                 if hasattr(imported_module, imported_name):
-                    source = imported_module_path
-                    value = getattr(imported_module, imported_name)
-                else:
                     stub_import = self.get_imported_info(f"{imported_module_path}.{imported_name}")
                     source, value = self.add_import_aliases(aliases, stub_import)
+                else:
+                    source = imported_module_path
+                    value = getattr(imported_module, imported_name)
             else:
                 value = NotImplementedError(f"{name!r} from {module_path!r} not in builtins, module or stub")
             if alias_already_added(aliases, name, source):
