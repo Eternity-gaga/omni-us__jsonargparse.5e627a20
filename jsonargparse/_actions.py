@@ -174,10 +174,18 @@ class ActionConfigFile(Action, FilesCompleterMethod):
 
     @staticmethod
     def _ensure_single_config_argument(container, action):
-        if (action == "config" or is_subclass(action, ActionConfigFile)) and any(
-            isinstance(a, ActionConfigFile) for a in container._actions
-        ):
-            raise ValueError("A parser is only allowed to have a single 'config' argument.")
+        """Ensures that only one configuration argument exists in the container.
+
+        Args:
+            container: The container (e.g., ArgumentParser) to check.
+            action: The action being added (should be ActionConfigFile).
+
+        Raises:
+            ValueError: If another configuration argument already exists.
+        """
+        for existing_action in container._actions:
+            if isinstance(existing_action, ActionConfigFile) and existing_action != action:
+                raise ValueError("Multiple configuration arguments not allowed.")
 
     @staticmethod
     def _add_print_config_argument(container, action):
