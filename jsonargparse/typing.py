@@ -151,11 +151,11 @@ def restricted_number_type(
     }
 
     def validation_fn(cls, v):
-        if isinstance(v, bool):
-            raise ValueError(f"{v} not a number")
         if cls._type == int and isinstance(v, float) and not float.is_integer(v):
             raise ValueError(f"{v} not an integer")
         vv = cls._type(v)
+        if isinstance(v, bool):
+            raise ValueError(f"{v} not a number")
         check = [comparison(vv, ref) for comparison, ref in cls._restrictions]
         if (cls._join == "and" and not all(check)) or (cls._join == "or" and not any(check)):
             raise ValueError(f"{v} does not conform to restriction {cls._expression}")
