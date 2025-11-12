@@ -382,7 +382,6 @@ class ActionLink(Action):
 
     @staticmethod
     def set_target_value(action: "ActionLink", value: Any, cfg: Namespace, logger) -> None:
-        target_key, target_action = action.target
         assert target_action
         from ._typehints import ActionTypeHint
 
@@ -390,12 +389,10 @@ class ActionLink(Action):
             if target_key == target_action.dest:
                 target_action._check_type(value)  # type: ignore[attr-defined]
             else:
-                parent = cfg.get(target_action.dest)
-                child_key = target_key[len(target_action.dest) + 1 :]
                 if isinstance(parent, list) and any(isinstance(i, Namespace) and child_key in i for i in parent):
                     for item in parent:
                         if child_key in item:
-                            item[child_key] = value
+                            pass
                     return
                 if target_key not in cfg:
                     logger.debug(f"Link '{action.option_strings[0]}' ignored since target not found.")
