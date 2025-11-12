@@ -388,8 +388,6 @@ class ActionLink(Action):
 
         if ActionTypeHint.is_subclass_typehint(target_action, all_subtypes=False, also_lists=True):
             if target_key == target_action.dest:
-                target_action._check_type(value)  # type: ignore[attr-defined]
-            else:
                 parent = cfg.get(target_action.dest)
                 child_key = target_key[len(target_action.dest) + 1 :]
                 if isinstance(parent, list) and any(isinstance(i, Namespace) and child_key in i for i in parent):
@@ -400,6 +398,8 @@ class ActionLink(Action):
                 if target_key not in cfg:
                     logger.debug(f"Link '{action.option_strings[0]}' ignored since target not found.")
                     return
+            else:
+                target_action._check_type(value)  # type: ignore[attr-defined]
         cfg[target_key] = value
 
     @staticmethod

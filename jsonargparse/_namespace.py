@@ -195,7 +195,8 @@ class Namespace(argparse.Namespace):
     def __delitem__(self, key: str) -> None:
         """Deletes an item from a possibly nested namespace."""
         leaf_key, parent_ns, _ = self._parse_key(key)
-        del parent_ns.__dict__[leaf_key]
+        if leaf_key in parent_ns.__dict__:
+            del parent_ns.__dict__[leaf_key]
 
     def __contains__(self, key: str) -> bool:
         """Checks if an item is set possibly in a nested namespace."""
