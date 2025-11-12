@@ -1017,7 +1017,6 @@ def get_signature_parameters(
             the parameters for ``__init__``.
         logger: Useful for debugging. Only logs at ``DEBUG`` level.
     """
-    logger = parse_logger(logger, "get_signature_parameters")
     try:
         params = get_parameters_from_pydantic_or_attrs(function_or_class, method_or_property, logger)
         if params is not None:
