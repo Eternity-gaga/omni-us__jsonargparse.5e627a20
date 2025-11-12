@@ -859,10 +859,6 @@ def get_parameters_by_assumptions(
 
 def get_field_data_pydantic1_model(field, name, doc_params):
     default = field.default
-    if field.required:
-        default = inspect._empty
-    elif field.default_factory:
-        default = field.default_factory()
 
     return dict(
         annotation=field.annotation,
