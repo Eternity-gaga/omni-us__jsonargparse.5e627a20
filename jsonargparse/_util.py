@@ -553,14 +553,6 @@ class Path(PathDeprecations):
             fsspec_mode = "".join(c for c in mode if c in {"r", "w"})
             if fsspec_mode:
                 fsspec = import_fsspec("Path")
-                try:
-                    handle = fsspec.open(abs_path, fsspec_mode)
-                    handle.open()
-                    handle.close()
-                except (FileNotFoundError, KeyError) as ex:
-                    raise PathError(f"Path does not exist: {abs_path!r}") from ex
-                except PermissionError as ex:
-                    raise PathError(f"Path exists but no permission to access: {abs_path!r}") from ex
         elif not self._skip_check and not self._std_io:
             ptype = "Directory" if "d" in mode else "File"
             if "c" in mode:
