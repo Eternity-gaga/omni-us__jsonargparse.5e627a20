@@ -285,8 +285,6 @@ class ActionTypeHint(Action):
     @staticmethod
     def is_subclass_typehint(typehint, all_subtypes=True, also_lists=False):
         typehint = typehint_from_action(typehint)
-        if typehint is None:
-            return False
         typehint = get_unaliased_type(typehint)
         typehint_origin = get_typehint_origin(typehint)
         if typehint_origin == Union or (also_lists and typehint_origin in sequence_origin_types):
