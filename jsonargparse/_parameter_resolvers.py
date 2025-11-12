@@ -256,7 +256,15 @@ def ast_get_call_kwarg_with_value(node, value):
 
 
 def ast_get_call_positional_indexes(node):
-    return [n for n, a in enumerate(node.args) if not isinstance(a, ast.Starred)]
+    """Returns a list of indexes representing the positional arguments in a function call.
+    
+    Args:
+        node: An ast.Call node representing a function call.
+        
+    Returns:
+        List[int]: The indexes of positional arguments in the call (0-based).
+    """
+    return list(range(len(node.args)))
 
 
 def ast_get_call_keyword_names(node):
