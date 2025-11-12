@@ -202,37 +202,37 @@ class StubsResolver(tc.Resolver):
         return module_path, stub_import.info.ast
 
     def add_module_aliases(self, aliases, module_path, module, node):
-        names = NamesVisitor().find(node) if node else []
-        for name in names:
-            if alias_already_added(aliases, name, module_path):
-                continue
-            source = module_path
-            if name in __builtins__:
-                source = "__builtins__"
-                value = __builtins__[name]
-            elif hasattr(module, name):
-                value = getattr(module, name)
-            elif name in self.get_module_stub_assigns(module_path):
-                value = self.get_module_stub_assigns(module_path)[name]
-                self.add_module_aliases(aliases, module_path, module, value.value)
-            elif name in self.get_module_stub_imports(module_path):
-                imported_module_path, imported_name = self.get_module_stub_imports(module_path)[name]
-                imported_module = import_module_or_none(imported_module_path)
-                if hasattr(imported_module, imported_name):
-                    source = imported_module_path
-                    value = getattr(imported_module, imported_name)
-                else:
-                    stub_import = self.get_imported_info(f"{imported_module_path}.{imported_name}")
-                    source, value = self.add_import_aliases(aliases, stub_import)
-            else:
-                value = NotImplementedError(f"{name!r} from {module_path!r} not in builtins, module or stub")
-            if alias_already_added(aliases, name, source):
-                continue
-            if not alias_is_unique(aliases, name, source, value):
-                value = NotImplementedError(
-                    f"non-unique alias {name!r}: {aliases[name][1]} ({aliases[name][0]}) vs {value} ({source})"
-                )
-            aliases[name] = (source, value)
+        """TODO: Implement this function"""
+        if isinstance(node, ast.Name):
+            if not alias_already_added(aliases, node.id, module_path):
+                value = getattr(module, node.id, None) if module else None
+                if alias_is_unique(aliases, node.id, module_path, value):
+                    aliases[node.id] = (module_path, value)
+        elif isinstance(node, ast.Attribute):
+            if not alias_already_added(aliases, node.attr, module_path):
+                value = getattr(module, node.attr, None) if module else None
+                if alias_is_unique(aliases, node.attr, module_path, value):
+                    aliases[node.attr] = (module_path, value)
+        elif isinstance(node, (ast.Assign, ast.AnnAssign)):
+            targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+            for target in targets:
+                if isinstance(target, ast.Name):
+                    if not alias_already_added(aliases, target.id, module_path):
+                        value = getattr(module, target.id, None) if module else None
+                        if alias_is_unique(aliases, target.id, module_path, value):
+                            aliases[target.id] = (module_path, value)
+        elif isinstance(node, ast.FunctionDef):
+            if not alias_already_added(aliases, node.name, module_path):
+                value = getattr(module, node.name, None) if module else None
+                if alias_is_unique(aliases, node.name, module_path, value):
+                    aliases[node.name] = (module_path, value)
+        elif isinstance(node, ast.ClassDef):
+            if not alias_already_added(aliases, node.name, module_path):
+                value = getattr(module, node.name, None) if module else None
+                if alias_is_unique(aliases, node.name, module_path, value):
+                    aliases[node.name] = (module_path, value)
+        elif isinstance(node, ast.Call):
+            self.add_module_aliases(aliases, module_path, module, node.func)
 
 
 def alias_already_added(aliases, name, source):
