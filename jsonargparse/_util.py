@@ -480,6 +480,9 @@ class Path(PathDeprecations):
     _url_data: Optional[UrlData]
     _file_scheme = re.compile("^file:///?")
 
+    def __str__(self):
+        return self._relative
+
     def __init__(
         self,
         path: Union[str, os.PathLike, "Path"],
@@ -611,41 +614,26 @@ class Path(PathDeprecations):
         self._is_fsspec = is_fsspec
         self._url_data = url_data
 
+    @staticmethod
+    def _check_mode(mode: str):
+        if not isinstance(mode, str):
+            raise ValueError("Expected mode to be a string.")
+        if len(set(mode) - set("fdrwxcusFDRWX")) > 0:
+            raise ValueError("Expected mode to only include [fdrwxcusFDRWX] flags.")
+        for flag, count in Counter(mode).items():
+            if count > (2 if flag == "c" else 1):
+                raise ValueError(f'Too many occurrences ({count}) for flag "{flag}".')
+        if "f" in mode and "d" in mode:
+            raise ValueError('Both modes "f" and "d" not possible.')
+        if "u" in mode and "d" in mode:
+            raise ValueError('Both modes "d" and "u" not possible.')
+        if "s" in mode and "d" in mode:
+            raise ValueError('Both modes "d" and "s" not possible.')
+
     @property
     def relative(self) -> str:
         """Returns the relative representation of the path (how the path was given on instance creation)."""
         return self._relative
-
-    @property
-    def absolute(self) -> str:
-        """Returns the absolute representation of the path."""
-        return self._absolute
-
-    @property
-    def mode(self) -> str:
-        return self._mode
-
-    @property
-    def is_url(self) -> bool:
-        return self._is_url
-
-    @property
-    def is_fsspec(self) -> bool:
-        return self._is_fsspec
-
-    def __str__(self):
-        return self._relative
-
-    def __repr__(self):
-        name = "Path_" + self._mode
-        name = self._repr_skip_check(name)
-        cwd = ""
-        if self._relative != self._absolute:
-            cwd = ", cwd=" + self._cwd
-        return f"{name}({self._relative}{cwd})"
-
-    def __fspath__(self) -> str:
-        return self._absolute
 
     def __eq__(self, other: Any) -> bool:
         if isinstance(other, Path):
@@ -654,13 +642,12 @@ class Path(PathDeprecations):
             return str(self) == other
         return False
 
-    def __call__(self, absolute: bool = True) -> str:
-        """Returns the path as a string.
+    @property
+    def is_url(self) -> bool:
+        return self._is_url
 
-        Args:
-            absolute: If false returns the original path given, otherwise the corresponding absolute path.
-        """
-        return self._absolute if absolute else self._relative
+    def __fspath__(self) -> str:
+        return self._absolute
 
     def get_content(self, mode: str = "r") -> str:
         """Returns the contents of the file or the remote path."""
@@ -681,6 +668,42 @@ class Path(PathDeprecations):
             with open(self._absolute, mode) as input_file:
                 return input_file.read()
 
+    @property
+    def mode(self) -> str:
+        return self._mode
+
+    def __repr__(self):
+        name = "Path_" + self._mode
+        name = self._repr_skip_check(name)
+        cwd = ""
+        if self._relative != self._absolute:
+            cwd = ", cwd=" + self._cwd
+        return f"{name}({self._relative}{cwd})"
+
+    @property
+    def is_fsspec(self) -> bool:
+        return self._is_fsspec
+
+    @contextmanager
+    def relative_path_context(self) -> Iterator[str]:
+        """Context manager to use this path's parent (directory or URL) for relative paths defined within."""
+        with change_to_path_dir(self) as path_dir:
+            assert isinstance(path_dir, str)
+            yield path_dir
+
+    def __call__(self, absolute: bool = True) -> str:
+        """Returns the path as a string.
+
+        Args:
+            absolute: If false returns the original path given, otherwise the corresponding absolute path.
+        """
+        return self._absolute if absolute else self._relative
+
+    @property
+    def absolute(self) -> str:
+        """Returns the absolute representation of the path."""
+        return self._absolute
+
     @contextmanager
     def open(self, mode: str = "r") -> Iterator[IO]:
         """Return an opened file object for the path."""
@@ -698,26 +721,3 @@ class Path(PathDeprecations):
         else:
             with open(self._absolute, mode) as handle:
                 yield handle
-
-    @contextmanager
-    def relative_path_context(self) -> Iterator[str]:
-        """Context manager to use this path's parent (directory or URL) for relative paths defined within."""
-        with change_to_path_dir(self) as path_dir:
-            assert isinstance(path_dir, str)
-            yield path_dir
-
-    @staticmethod
-    def _check_mode(mode: str):
-        if not isinstance(mode, str):
-            raise ValueError("Expected mode to be a string.")
-        if len(set(mode) - set("fdrwxcusFDRWX")) > 0:
-            raise ValueError("Expected mode to only include [fdrwxcusFDRWX] flags.")
-        for flag, count in Counter(mode).items():
-            if count > (2 if flag == "c" else 1):
-                raise ValueError(f'Too many occurrences ({count}) for flag "{flag}".')
-        if "f" in mode and "d" in mode:
-            raise ValueError('Both modes "f" and "d" not possible.')
-        if "u" in mode and "d" in mode:
-            raise ValueError('Both modes "d" and "u" not possible.')
-        if "s" in mode and "d" in mode:
-            raise ValueError('Both modes "d" and "s" not possible.')
