@@ -492,7 +492,7 @@ def get_component_and_parent(
     return component, parent, method_or_property
 
 
-class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
+class ParametersVisitor(ast.NodeVisitor):
     def __init__(
         self,
         function_or_class: Union[Callable, Type],
