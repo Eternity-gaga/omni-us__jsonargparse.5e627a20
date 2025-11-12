@@ -77,23 +77,20 @@ class MethodsVisitor(ast.NodeVisitor):
     method_found: Optional[ast.FunctionDef]
 
     def visit_FunctionDef(self, node: ast.FunctionDef) -> None:
-        if not self.method_found and node.name == self.method_name:
+        """Check if this function definition matches the target method name."""
+        if node.name == self._method_name:
             self.method_found = node
-
-    def visit_If(self, node: ast.If) -> None:
-        test_ast = ast.parse("___test___ = 0")
-        test_ast.body[0].value = node.test  # type: ignore[attr-defined]
-        exec_vars = {"sys": sys}
-        with suppress(Exception):
-            exec(compile(test_ast, filename="<ast>", mode="exec"), exec_vars, exec_vars)
-            if exec_vars["___test___"]:
-                node.orelse = []
-            else:
-                node.body = []
+        else:
             self.generic_visit(node)
 
+    def visit_If(self, node: ast.If) -> None:
+        """Continue searching in the body of an if statement."""
+        for stmt in node.body:
+            self.visit(stmt)
+
     def find(self, node: ast.AST, method_name: str) -> Optional[ast.FunctionDef]:
-        self.method_name = method_name
+        """Find and return the function definition with the given name in the AST."""
+        self._method_name = method_name
         self.method_found = None
         self.visit(node)
         return self.method_found
