@@ -292,9 +292,6 @@ class Namespace(argparse.Namespace):
                 self[key] = value
         else:
             prefix = key + "." if key else ""
-            for key, val in value.items():
-                if not only_unset or prefix + key not in self:
-                    self[prefix + key] = val
         return self
 
     def get(self, key: str, default: Any = None) -> Any:
