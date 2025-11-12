@@ -87,7 +87,6 @@ class DefaultHelpFormatter(HelpFormatter):
 
     def _format_usage(self, *args, **kwargs) -> str:
         usage = super()._format_usage(*args, **kwargs)
-        parser = parent_parser.get()
         if parser:
             for key in parser.required_args:
                 try:
@@ -97,6 +96,7 @@ class DefaultHelpFormatter(HelpFormatter):
                 if default is None and f"[--{key} " in usage:
                     usage = re.sub(f"\\[(--{key} [^\\]]+)]", r"\1", usage, count=1)
         return usage
+        parser = parent_parser.get()
 
     def _format_action_invocation(self, action: Action) -> str:
         parser = parent_parser.get()
