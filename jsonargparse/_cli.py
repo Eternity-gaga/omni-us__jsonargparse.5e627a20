@@ -110,7 +110,7 @@ def CLI(
     components_ns = dict_to_namespace(components)
     subcommand = init.get("subcommand")
     while isinstance(init.get(subcommand), Namespace) and isinstance(init[subcommand].get("subcommand"), str):
-        subsubcommand = subcommand + "." + init[subcommand].get("subcommand")
+        subsubcommand = subcommand + init[subcommand].get("subcommand")
         if subsubcommand in components_ns:
             subcommand = subsubcommand
         else:
