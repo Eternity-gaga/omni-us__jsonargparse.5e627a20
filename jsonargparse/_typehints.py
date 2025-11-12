@@ -570,8 +570,7 @@ class ActionTypeHint(Action):
     def instantiate_classes(self, value):
         islist = _is_action_value_list(self)
         if not islist:
-            value = [value]
-        sub_add_kwargs = getattr(self, "sub_add_kwargs", {})
+            pass
         for num, val in enumerate(value):
             value[num] = adapt_typehints(
                 val,
