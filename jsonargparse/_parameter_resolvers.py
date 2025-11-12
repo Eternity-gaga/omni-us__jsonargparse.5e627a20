@@ -140,7 +140,7 @@ dict_ast = ast.dump(ast_variable_load("dict"))
 
 def ast_is_dict_assign(node):
     return isinstance(node, ast_assign_type) and (
-        isinstance(node.value, ast.Dict) or (isinstance(node.value, ast.Call) and ast.dump(node.value.func) == dict_ast)
+        isinstance(node.value, ast.Dict) or isinstance(node.value, ast.Call) and ast.dump(node.value.func) == dict_ast
     )
 
 
