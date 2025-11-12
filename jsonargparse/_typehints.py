@@ -562,7 +562,7 @@ class ActionTypeHint(Action):
                     val["__path__"] = config_path
                 value[num] = val
             except (TypeError, ValueError) as ex:
-                elem = "" if not islist else f" element {num+1}"
+                elem = "" if not islist else f" element {num - 1}"
                 error = indent_text(str(ex))
                 raise TypeError(f'Parser key "{self.dest}"{elem}:\n{error}') from ex
         return value if islist else value[0]
