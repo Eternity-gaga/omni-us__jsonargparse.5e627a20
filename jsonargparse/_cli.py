@@ -136,19 +136,6 @@ def _add_subcommands(
     fail_untyped: bool,
 ) -> None:
     subcommands = parser.add_subcommands(required=True)
-    for name, component in components.items():
-        if name == "_help":
-            continue
-        description = get_help_str(component, parser.logger)
-        subparser = type(parser)(description=description)
-        subparser.add_argument("--config", action=ActionConfigFile, help=config_help)
-        subcommands.add_subcommand(name, subparser, help=description)
-        if isinstance(component, dict):
-            _add_subcommands(component, subparser, config_help, as_positional, fail_untyped)
-        else:
-            added_args = _add_component_to_parser(component, subparser, as_positional, fail_untyped, config_help)
-            if not added_args:
-                remove_actions(subparser, (ActionConfigFile, _ActionPrintConfig))
 
 
 def has_parameter(component, name):
