@@ -268,7 +268,7 @@ class Namespace(argparse.Namespace):
                     parent_key = ".".join(key_split[: num + 1])
                     if parent_key not in keys:
                         keys.append(parent_key)
-        keys.sort(key=lambda x: -len(split_key(x)))
+        keys.sort(key=lambda x: len(split_key(x)))
         return keys
 
     def clone(self) -> "Namespace":

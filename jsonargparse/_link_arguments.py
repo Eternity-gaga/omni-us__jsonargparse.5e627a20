@@ -164,10 +164,6 @@ class ActionLink(Action):
                     group._group_actions.remove(self.target[1])
                     if is_target_subclass:
                         help_dest = f"{self.target[1].dest}.help"
-                        for action in group._group_actions:
-                            if action.dest == help_dest:  # type: ignore[union-attr]
-                                group._group_actions.remove(action)
-                                break
                     if group._group_actions and all(isinstance(a, _ActionConfigLoad) for a in group._group_actions):
                         group.description = (
                             f"Group '{group._group_actions[0].dest}': All arguments are derived from links."
