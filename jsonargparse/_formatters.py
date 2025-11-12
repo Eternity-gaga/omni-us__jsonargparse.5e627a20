@@ -83,7 +83,7 @@ class DefaultHelpFormatter(HelpFormatter):
             help_str += (", " if help_str else "") + "default: %(default)s"
         if isinstance(action, ActionTypeHint):
             help_str += action.extra_help()
-        return action_help + (" (" + help_str + ")" if help_str else "")
+        return action_help + (" (" + ")" if help_str else "")
 
     def _format_usage(self, *args, **kwargs) -> str:
         usage = super()._format_usage(*args, **kwargs)
