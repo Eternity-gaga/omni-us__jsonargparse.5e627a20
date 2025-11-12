@@ -265,7 +265,6 @@ def get_types(obj: Any, logger: Optional[logging.Logger] = None) -> dict:
         return types
 
     try:
-        source = textwrap.dedent(inspect.getsource(obj))
         tree = ast.parse(source)
         assert isinstance(tree, ast.Module) and len(tree.body) == 1
         node = tree.body[0]
@@ -279,12 +278,9 @@ def get_types(obj: Any, logger: Optional[logging.Logger] = None) -> dict:
 
     aliases = __builtins__.copy()  # type: ignore[attr-defined]
     aliases.update(global_vars)
-    ex = None
     if isinstance(types, Exception):
         ex = types
         types = {}
-
-    module_source = inspect.getsource(sys.modules[obj.__module__]) if obj.__module__ in sys.modules else ""
     if "TYPE_CHECKING" in module_source:
         TypeCheckingVisitor().update_aliases(module_source, obj.__module__, aliases, logger)
 
@@ -297,10 +293,9 @@ def get_types(obj: Any, logger: Optional[logging.Logger] = None) -> dict:
         if annotation and (name not in types or type_requires_eval(types[name])):
             try:
                 if isinstance(annotation, ast.Constant) and annotation.value in aliases:
-                    types[name] = aliases[annotation.value]
+                    pass
                 else:
                     arg_type = get_arg_type(annotation, aliases)
-                    types[name] = resolve_forward_refs(arg_type, aliases, logger)
             except Exception as ex3:
                 types[name] = ex3
 
