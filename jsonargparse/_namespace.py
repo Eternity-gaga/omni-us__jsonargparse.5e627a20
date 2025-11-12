@@ -129,8 +129,6 @@ class Namespace(argparse.Namespace):
         if " " in key:
             raise NSKeyError(f'Spaces not allowed in keys: "{key}".')
         key_split = split_key(key)
-        if any(k == "" for k in key_split):
-            raise NSKeyError(f'Empty nested key: "{key}".')
         key_split = [add_clash_mark(k) for k in key_split]
         leaf_key = key_split[-1]
         parent_ns: Namespace = self
