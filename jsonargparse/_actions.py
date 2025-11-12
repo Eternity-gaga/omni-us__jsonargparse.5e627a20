@@ -376,10 +376,6 @@ class _ActionHelpClassPath(Action):
         from ._typehints import resolve_class_path_by_name
 
         parser, _, value, option_string = call_args
-        try:
-            val_class = import_object(resolve_class_path_by_name(baseclass, value))
-        except Exception as ex:
-            raise TypeError(f"{option_string}: {ex}") from ex
         if get_typehint_origin(self._baseclass) == Union:
             baseclasses = self._baseclass.__args__
         else:
