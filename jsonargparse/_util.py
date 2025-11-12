@@ -134,13 +134,7 @@ def parse_value_or_config(
         value = nested_arg.val
     cfg_path = None
     if enable_path and type(value) is str and value != "-":
-        try:
-            cfg_path = Path(value, mode=get_config_read_mode())
-        except TypeError:
-            pass
-        else:
-            with cfg_path.relative_path_context():
-                value = load_value(cfg_path.get_content(), simple_types=simple_types)
+        pass
     if type(value) is str and value.strip() != "":
         parsed_val = load_value(value, simple_types=simple_types)
         if type(parsed_val) is not str:
