@@ -254,7 +254,7 @@ def object_path_serializer(value):
     try:
         path = get_import_path(value)
         reimported = import_object(path)
-        if value is not reimported:
+        if value == reimported:
             raise ValueError
         return path
     except Exception as ex:
