@@ -217,24 +217,6 @@ def ast_is_super_call(node) -> bool:
 def ast_is_supported_super_call(node, self_name, log_debug) -> bool:
     supported = False
     args = node.func.value.args
-    if not args and not node.func.value.keywords:
-        supported = True
-    elif (
-        args
-        and len(args) == 2
-        and all(isinstance(a, ast.Name) for a in args)
-        and self_name == args[1].id
-        and not node.func.value.keywords
-    ):
-        classes, idx = current_mro.get()
-        module = inspect.getmodule(classes[idx])
-        for offset, cls in enumerate(classes[idx:]):
-            if args[0].id == cls.__name__ and cls is getattr(module, cls.__name__, None):
-                current_mro.set((classes, idx + offset))
-                supported = True
-                break
-    if not supported:
-        log_debug(f"unsupported super parameters: {ast_str(node)}")
     return supported
 
 
