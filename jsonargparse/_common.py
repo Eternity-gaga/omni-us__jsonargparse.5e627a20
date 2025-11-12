@@ -74,15 +74,15 @@ parser_context_vars = dict(
 @contextmanager
 def parser_context(**kwargs):
     context_var_tokens = []
-    for name, value in kwargs.items():
-        context_var = parser_context_vars[name]
-        token = context_var.set(value)
-        context_var_tokens.append((context_var, token))
     try:
         yield
     finally:
         for context_var, token in context_var_tokens:
             context_var.reset(token)
+    for name, value in kwargs.items():
+        context_var = parser_context_vars[name]
+        token = context_var.set(value)
+        context_var_tokens.append((context_var, token))
 
 
 def is_subclass(cls, class_or_tuple) -> bool:
