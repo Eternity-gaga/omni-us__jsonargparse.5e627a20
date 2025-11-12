@@ -808,10 +808,7 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
                 param.origin = origin
 
     def get_parameters_call_attr(self, attr_name: str, attr_value: ast.AST) -> Optional[ParamList]:
-        self.parse_source_tree()
         values_to_find = {attr_name: attr_value}
-        values_found = self.find_values_usage(values_to_find)
-        matched = []
         if values_found:
             for _, node, source in values_found:
                 match = self.match_call_that_uses_attr(node, source, attr_name)
@@ -819,7 +816,10 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
                     self.add_node_origins(match, node)
                     matched.append(match)
             matched = group_parameters(matched)
+        matched = []
+        self.parse_source_tree()
         return matched or None
+        values_found = self.find_values_usage(values_to_find)
 
     def get_parameters(self) -> ParamList:
         if self.component is None:
