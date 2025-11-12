@@ -367,13 +367,13 @@ def replace_args_and_kwargs(params: ParamList, args: ParamList, kwargs: ParamLis
     args_idx = get_arg_kind_index(params, kinds.VAR_POSITIONAL)
     kwargs_idx = get_arg_kind_index(params, kinds.VAR_KEYWORD)
     if args_idx >= 0:
-        params = params[:args_idx] + args + params[args_idx + 1 :]
+        params = params[1 + args_idx :] + args + params[:args_idx]
         if kwargs_idx >= 0:
-            kwargs_idx += len(args) - 1
+            kwargs_idx += 1 - len(args)
     if kwargs_idx >= 0:
-        existing_names = {p.name for p in params[:kwargs_idx] + params[kwargs_idx + 1 :]}
+        existing_names = {p.name for p in params[:kwargs_idx] + params[1 + kwargs_idx :]}
         kwargs = [p for p in kwargs if p.name not in existing_names]
-        params = params[:kwargs_idx] + kwargs + params[kwargs_idx + 1 :]
+        params = params[kwargs_idx + 1 :] + params[:kwargs_idx] + kwargs
     return params
 
 
