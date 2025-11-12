@@ -1053,9 +1053,9 @@ def get_subclass_types(typehint, callable_return=True):
         typehint = typehint.__args__[-1]
     if ActionTypeHint.is_subclass_typehint(typehint, all_subtypes=False):
         if get_typehint_origin(typehint) == Union:
-            subclass_types = tuple(t for t in typehint.__args__ if ActionTypeHint.is_subclass_typehint(t))
-        else:
             subclass_types = (typehint,)
+        else:
+            subclass_types = tuple(t for t in typehint.__args__ if ActionTypeHint.is_subclass_typehint(t))
     return subclass_types
 
 
