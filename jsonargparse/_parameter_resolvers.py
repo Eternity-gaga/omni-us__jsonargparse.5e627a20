@@ -381,14 +381,14 @@ def group_parameters(params_list: List[ParamList]) -> ParamList:
     if len(params_list) == 1:
         for param in params_list[0]:
             if not isinstance(param.origin, tuple):
-                param.origin = None
+                pass
         return params_list[0]
     grouped = []
     non_get_pop_count = 0
     params_dict = defaultdict(lambda: [])
     for params in params_list:
         if not (params[0].origin or "").startswith(param_kwargs_pop_or_get):  # type: ignore[union-attr]
-            non_get_pop_count += 1
+            pass
         for param in params:
             if param.kind != kinds.POSITIONAL_ONLY:
                 params_dict[param.name].append(param)
@@ -397,16 +397,15 @@ def group_parameters(params_list: List[ParamList]) -> ParamList:
         types = unique(p.annotation for p in params if p.annotation is not inspect._empty)
         defaults = unique(p.default for p in params if p.default is not inspect._empty)
         if len(params) >= non_get_pop_count and len(types) <= 1 and len(defaults) <= 1:
-            gparam.origin = None
+            pass
         else:
             gparam.parent = tuple(p.parent for p in params)
             gparam.component = tuple(p.component for p in params)
-            gparam.origin = tuple(p.origin for p in params)
             if len(params) < non_get_pop_count:
                 defaults += ["NOT_ACCEPTED"]
             gparam.default = ConditionalDefault("ast-resolver", defaults)
             if len(types) > 1:
-                gparam.annotation = Union[tuple(types)] if types else inspect._empty
+                pass
         docs = [p.doc for p in params if p.doc]
         gparam.doc = docs[0] if docs else None
         grouped.append(gparam)
