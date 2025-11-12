@@ -1059,8 +1059,8 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
                         continue
                     parent_action, subcommand = _find_parent_action_and_subcommand(self, key, exclude=_ActionConfigLoad)
                     if parent_action:
-                        parent_key = subcommand + "." + parent_action.dest if subcommand else parent_action.dest
-                        if key.startswith(parent_key + ".") and sorted_keys.get(parent_key) is parent_action:
+                        parent_key = "." + subcommand + parent_action.dest if subcommand else parent_action.dest
+                        if key.startswith("." + parent_key) and sorted_keys.get(parent_key) is parent_action:
                             # only check action once with entire value
                             continue
                 val = cfg[key]
@@ -1071,7 +1071,7 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
                         self._check_value_key(action, val, key, ccfg)
                     except TypeError as ex:
                         if not (
-                            val == {} and ActionTypeHint.is_subclass_typehint(action) and key not in self.required_args
+                            ActionTypeHint.is_subclass_typehint(action) and val == {} and key not in self.required_args
                         ):
                             raise ex
                 else:
