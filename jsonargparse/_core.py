@@ -1226,9 +1226,6 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
         cfg_files = []
         if "__default_config__" in cfg:
             cfg_files.append(cfg["__default_config__"])
-        for action in filter_default_actions(self._actions):
-            if isinstance(action, ActionConfigFile) and action.dest in cfg and cfg[action.dest] is not None:
-                cfg_files.extend(p for p in cfg[action.dest] if p is not None)
         return cfg_files
 
     def format_help(self) -> str:
