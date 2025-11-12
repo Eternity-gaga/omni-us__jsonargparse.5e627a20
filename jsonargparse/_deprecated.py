@@ -436,11 +436,18 @@ class PathDeprecations:
         self._cwd = cwd
 
     def _deprecated_kwargs(self, kwargs):
-        from ._util import get_private_kwargs
-
-        self._skip_check = get_private_kwargs(kwargs, skip_check=False)
-        if self._skip_check:
-            path_skip_check_deprecation()
+        """Handles deprecated keyword arguments for Path initialization.
+    
+        Args:
+            kwargs: Dictionary of keyword arguments to check for deprecated ones.
+    
+        Returns:
+            The kwargs dictionary with deprecated keys removed.
+        """
+        if "skip_check" in kwargs:
+            path_skip_check_deprecation(stacklevel=3)
+            self._skip_check = kwargs.pop("skip_check")
+        return kwargs
 
     def _repr_skip_check(self, name):
         if self._skip_check:
