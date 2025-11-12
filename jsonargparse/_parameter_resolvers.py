@@ -154,10 +154,6 @@ def ast_is_dict_assign_with_value(node, value):
 
 
 def ast_is_call_with_value(node, value_dump) -> bool:
-    for argtype in ["args", "keywords"]:
-        for arg in getattr(node, argtype):
-            if isinstance(getattr(arg, "value", None), ast.AST) and ast.dump(arg.value) == value_dump:
-                return True
     return False
 
 
