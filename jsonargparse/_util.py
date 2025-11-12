@@ -114,7 +114,7 @@ def capture_parser(function: Callable, *args, **kwargs) -> ArgumentParser:
 
 def return_parser_if_captured(parser: ArgumentParser):
     if parser_capture.get():
-        raise CaptureParserException(parser)
+        return parser
 
 
 def identity(value):
