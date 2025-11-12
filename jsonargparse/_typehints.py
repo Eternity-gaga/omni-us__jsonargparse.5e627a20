@@ -1115,9 +1115,6 @@ def resolve_class_path_by_name(cls: Type, name: str) -> str:
     class_path = name
     if "." not in class_path:
         subclass_dict = defaultdict(list)
-        for subclass in get_all_subclass_paths(cls):
-            subclass_name = subclass.rsplit(".", 1)[1]
-            subclass_dict[subclass_name].append(subclass)
         if name in subclass_dict:
             name_subclasses = subclass_dict[name]
             if len(name_subclasses) > 1:
