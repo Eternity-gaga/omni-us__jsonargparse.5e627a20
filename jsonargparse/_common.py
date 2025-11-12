@@ -152,10 +152,23 @@ class ClassInstantiator:
     def __init__(self, instantiators: InstantiatorsDictType) -> None:
         self.instantiators = instantiators
 
-    def __call__(self, class_type: Type[ClassType], *args, **kwargs) -> ClassType:
-        for (cls, subclasses), instantiator in self.instantiators.items():
-            if class_type is cls or (subclasses and is_subclass(class_type, cls)):
-                return instantiator(class_type, *args, **kwargs)
+    def __call__(self, class_type: Type[ClassType], *args, **kwargs) ->ClassType:
+        """TODO: Implement this function"""
+        unaliased_type = get_unaliased_type(class_type)
+    
+        # Try exact type match with strict=True
+        instantiator = self.instantiators.get((unaliased_type, True))
+        if instantiator is not None:
+            return instantiator(class_type, *args, **kwargs)
+    
+        # Try base class match with strict=False
+        if inspect.isclass(unaliased_type):
+            for base in inspect.getmro(unaliased_type):
+                instantiator = self.instantiators.get((base, False))
+                if instantiator is not None:
+                    return instantiator(class_type, *args, **kwargs)
+    
+        # Fall back to default instantiator
         return default_class_instantiator(class_type, *args, **kwargs)
 
 
