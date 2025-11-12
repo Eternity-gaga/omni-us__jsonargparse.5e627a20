@@ -339,15 +339,20 @@ def get_registered_type(type_class) -> Optional[RegisteredType]:
     return registered_type_handlers.get(type_class)
 
 
-def add_type(type_class: Type, uniqueness_key: Optional[Tuple], type_check: Optional[Callable] = None):
-    assert uniqueness_key not in registered_types
-    if type_class.__name__ in globals():
-        raise ValueError(f'Type name "{type_class.__name__}" clashes with name already defined in jsonargparse.typing.')
-    globals()[type_class.__name__] = type_class
-    kwargs = {"uniqueness_key": uniqueness_key}
-    if type_check is not None:
-        kwargs["type_check"] = type_check  # type: ignore[assignment]
-    register_type(type_class, type_class._type, **kwargs)  # type: ignore[arg-type]
+def add_type(type_class: Type, uniqueness_key: Optional[Tuple], type_check:
+    Optional[Callable]=None):
+    """Registers a type with default serializers and optional custom type checking."""
+    if type_check is None:
+        type_check = lambda v, t: v.__class__ == t
+    register_type(
+        type_class=type_class,
+        serializer=str,
+        deserializer=None,
+        deserializer_exceptions=(ValueError, TypeError, AttributeError),
+        type_check=type_check,
+        fail_already_registered=False,
+        uniqueness_key=uniqueness_key,
+    )
 
 
 _fail_already_registered = False
