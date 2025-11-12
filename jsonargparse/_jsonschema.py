@@ -46,13 +46,6 @@ class ActionJsonSchema(Action):
             self._validator = self._extend_jsonvalidator_with_default(jsonvalidator)(schema)
             self._enable_path = enable_path
             self._with_meta = with_meta
-        elif "_validator" not in kwargs:
-            raise ValueError("Expected schema keyword argument.")
-        else:
-            self._validator = kwargs.pop("_validator")
-            self._enable_path = kwargs.pop("_enable_path")
-            self._with_meta = kwargs.pop("_with_meta")
-            super().__init__(**kwargs)
 
     def __call__(self, *args, **kwargs):
         """Parses an argument validating against the corresponding jsonschema.
