@@ -223,7 +223,6 @@ def path_type(mode: str, docstring: Optional[str] = None, **kwargs) -> type:
     Returns:
         The created or retrieved type class.
     """
-    Path._check_mode(mode)
     name = "Path_" + mode
     key_name = "path " + "".join(sorted(mode))
 
@@ -234,6 +233,8 @@ def path_type(mode: str, docstring: Optional[str] = None, **kwargs) -> type:
         path_skip_check_deprecation(stacklevel=4)
         name += "_skip_check"
         key_name += " skip_check"
+
+    Path._check_mode(mode)
 
     register_key = (key_name, str)
     if register_key in registered_types:
