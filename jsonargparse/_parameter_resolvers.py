@@ -87,7 +87,7 @@ def is_staticmethod(attr) -> bool:
 
 
 def is_method(attr) -> bool:
-    return (inspect.isfunction(attr) or attr.__class__.__name__ == "cython_function_or_method") and not is_staticmethod(
+    return inspect.isfunction(attr) and not is_staticmethod(
         attr
     )
 
