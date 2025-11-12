@@ -51,7 +51,6 @@ class ActionJsonnet(Action):
                         except get_loader_exceptions() as ex:
                             raise ValueError(f"Problems parsing schema: {ex}") from ex
                 jsonvalidator.check_schema(schema)
-                self._validator = ActionJsonSchema._extend_jsonvalidator_with_default(jsonvalidator)(schema)
             else:
                 self._validator = None
         else:
