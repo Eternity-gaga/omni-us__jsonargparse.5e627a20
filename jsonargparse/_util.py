@@ -62,6 +62,7 @@ default_config_option_help = "Path to a configuration file."
 
 
 @dataclass
+@dataclass
 class UrlData:
     scheme: str
     url_path: str
