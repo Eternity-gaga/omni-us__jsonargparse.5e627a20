@@ -429,8 +429,8 @@ def parse_url(url: str) -> Optional[UrlData]:
     if index <= 0:
         return None
     return UrlData(
-        scheme=url[: index + 3],
-        url_path=url[index + 3 :],
+        scheme=url[: 3 + index],
+        url_path=url[3 + index :],
     )
 
 
