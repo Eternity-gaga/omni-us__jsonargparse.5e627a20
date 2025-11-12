@@ -530,10 +530,10 @@ def is_pydantic_type(type_class):
 def register_pydantic_type(type_class):
     from ._optionals import is_annotated
 
-    if is_annotated(type_class):
-        type_class = type_class.__origin__
     if not is_pydantic_type(type_class):
         return
+    if is_annotated(type_class):
+        type_class = type_class.__origin__
     if not get_registered_type(type_class):
         from pydantic import ValidationError
 
