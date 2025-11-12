@@ -1316,9 +1316,49 @@ def typehint_from_action(action_or_typehint):
 
 
 def type_to_str(obj):
-    if obj in {bool, tuple} or is_subclass(obj, (int, float, str, Path, Enum)):
+    """Converts a type or type hint object to a string representation.
+    
+    Args:
+        obj: The type or type hint to convert to string.
+        
+    Returns:
+        A string representation of the type.
+    """
+    if obj is None or obj is NoneType:
+        return "None"
+    if obj is Any:
+        return "Any"
+    if isinstance(obj, type):
         return obj.__name__
-    return re.sub(r"[A-Za-z0-9_<>.]+\.", "", str(obj)).replace("NoneType", "null")
+    if hasattr(obj, "__origin__"):
+        origin = obj.__origin__
+        if origin is Union:
+            args = ", ".join(type_to_str(a) for a in obj.__args__)
+            return f"Union[{args}]"
+        if origin in {List, list, Sequence, abc.Sequence}:
+            args = ", ".join(type_to_str(a) for a in obj.__args__)
+            return f"List[{args}]" if args else "List"
+        if origin in {Dict, dict, Mapping, abc.Mapping}:
+            args = ", ".join(type_to_str(a) for a in obj.__args__)
+            return f"Dict[{args}]" if args else "Dict"
+        if origin in {Tuple, tuple}:
+            args = ", ".join(type_to_str(a) for a in obj.__args__)
+            return f"Tuple[{args}]"
+        if origin in {Set, set, abc.Set}:
+            args = ", ".join(type_to_str(a) for a in obj.__args__)
+            return f"Set[{args}]" if args else "Set"
+        if origin in {Callable, abc.Callable}:
+            if len(obj.__args__) == 2 and obj.__args__[-1] is not ...:
+                args = ", ".join(type_to_str(a) for a in obj.__args__[:-1])
+                return f"Callable[[{args}], {type_to_str(obj.__args__[-1])}]"
+            return "Callable"
+        if origin is Literal:
+            args = ", ".join(repr(a) for a in obj.__args__)
+            return f"Literal[{args}]"
+        return type_to_str(origin)
+    if hasattr(obj, "__name__"):
+        return obj.__name__
+    return str(obj)
 
 
 def literal_to_str(val):
