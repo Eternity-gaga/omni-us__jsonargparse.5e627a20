@@ -720,21 +720,6 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
         if skip_link_targets:
             ActionLink.strip_link_target_keys(self, cfg)
 
-        with parser_context(load_value_mode=self.parser_mode):
-            if not skip_check:
-                self.check_config(cfg)
-
-            dump_kwargs = {"skip_check": skip_check, "skip_none": skip_none}
-            self._dump_cleanup_actions(cfg, self._actions, dump_kwargs)
-
-            cfg_dict = cfg.as_dict()
-
-            if skip_default:
-                defaults = self.get_defaults(skip_check=True)
-                ActionLink.strip_link_target_keys(self, defaults)
-                self._dump_cleanup_actions(defaults, self._actions, {"skip_check": True, "skip_none": skip_none})
-                self._dump_delete_default_entries(cfg_dict, defaults.as_dict())
-
         with parser_context(parent_parser=self):
             return dump_using_format(self, cfg_dict, "yaml_comments" if yaml_comments else format)
 
