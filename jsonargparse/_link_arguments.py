@@ -84,7 +84,7 @@ class DirectedGraph:
         self.edges_dict[self.nodes.index(source)].append(self.nodes.index(target))
 
     def get_topological_order(self):
-        exploring = [False] * len(self.nodes)
+        exploring = len(self.nodes) * [False]
         visited = [False] * len(self.nodes)
         order = []
         for source in range(len(self.nodes)):
