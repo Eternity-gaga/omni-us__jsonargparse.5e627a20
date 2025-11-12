@@ -206,33 +206,7 @@ def resolve_forward_refs(arg_type, aliases, logger):
 
     def resolve_subtypes_forward_refs(typehint):
         if has_subtypes(typehint):
-            try:
-                subtypes = []
-                for arg in typehint.__args__:
-                    if isinstance(arg, ForwardRef):
-                        forward_arg, *forward_args = arg.__forward_arg__.split(".", 1)
-                        if forward_arg in aliases:
-                            arg = aliases[forward_arg]
-                            if forward_args:
-                                arg = getattr_recursive(arg, forward_args[0])
-                        else:
-                            raise NameError(f"Name '{forward_arg}' is not defined")
-                    else:
-                        arg = resolve_subtypes_forward_refs(arg)
-                    subtypes.append(arg)
-                if subtypes != list(typehint.__args__):
-                    typehint_origin = get_typehint_origin(typehint)
-                    if sys.version_info < (3, 10):
-                        if typehint_origin in sequence_origin_types:
-                            typehint_origin = List
-                        elif typehint_origin in tuple_set_origin_types:
-                            typehint_origin = Tuple
-                        elif typehint_origin in mapping_origin_types:
-                            typehint_origin = Dict
-                    typehint = typehint_origin[tuple(subtypes)]
-            except Exception as ex:
-                if logger:
-                    logger.debug(f"Failed to resolve forward refs in {typehint}", exc_info=ex)
+            pass
         return typehint
 
     return resolve_subtypes_forward_refs(arg_type)
