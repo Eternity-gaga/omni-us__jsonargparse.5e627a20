@@ -150,22 +150,35 @@ class StubsResolver(tc.Resolver):
             imported_info = tc.ImportedInfo(source_module=source_module, info=resolved)
         return imported_info
 
-    def get_component_imported_info(self, component, parent) -> Optional[tc.ImportedInfo]:
-        if not parent and inspect.ismethod(component):
-            parent = type(component.__self__)
-            component = getattr(parent, component.__name__)
-        if not parent:
-            return self.get_imported_info(f"{component.__module__}.{component.__name__}", component)
-        parent = get_mro_method_parent(parent, component.__name__)
-        stub_import = parent and self.get_imported_info(f"{parent.__module__}.{parent.__name__}", component)
-        if stub_import and isinstance(stub_import.info.ast, ast.AST):
-            method_ast = MethodsVisitor().find(stub_import.info.ast, component.__name__)
-            if method_ast is None:
-                stub_import = None
-            else:
-                name_info = tc.NameInfo(name=component.__qualname__, is_exported=False, ast=method_ast)
-                stub_import = tc.ImportedInfo(source_module=stub_import.source_module, info=name_info)
-        return stub_import
+    def get_component_imported_info(self, component, parent) ->Optional[tc.
+        ImportedInfo]:
+        """TODO: Implement this function"""
+        if component is None:
+            return None
+        
+        module = inspect.getmodule(component)
+        if module is None:
+            return None
+        
+        module_path = module.__name__
+        if getattr(module, '__file__', '').endswith('__init__.py'):
+            module_path += '.__init__'
+        
+        if inspect.ismethod(component) or inspect.isfunction(component):
+            if parent is not None:
+                parent = get_mro_method_parent(parent, component.__name__)
+                if parent is None:
+                    return None
+                component = getattr(parent, component.__name__)
+            
+            name = component.__name__
+            path = f"{module_path}.{name}"
+        elif inspect.isclass(component):
+            path = f"{module_path}.{component.__name__}"
+        else:
+            return None
+        
+        return self.get_imported_info(path, component)
 
     def get_aliases(self, imported_info: tc.ImportedInfo):
         aliases: Dict[str, Tuple[str, Any]] = {}
