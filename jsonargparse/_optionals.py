@@ -228,18 +228,37 @@ def parse_docs(component, parent, logger):
     return docs
 
 
-def get_doc_short_description(function_or_class, method_name=None, logger=None):
-    if docstring_parser_support:
-        component = function_or_class
-        if inspect.isclass(function_or_class):
-            if not method_name:
-                docstring = parse_docstring(function_or_class, params=False, logger=logger)
-                if docstring and docstring.short_description:
-                    return docstring.short_description
-            component = getattr(function_or_class, method_name or "__init__")
-        docstring = parse_docstring(component, params=False, logger=logger)
-        if docstring:
-            return docstring.short_description
+def get_doc_short_description(function_or_class, method_name=None, logger=None
+    ):
+    """Gets the short description from the docstring of a function or class.
+    
+    Args:
+        function_or_class: The function or class to get the docstring from.
+        method_name: If function_or_class is a class, the name of the method to get the docstring from.
+        logger: Optional logger to log parsing errors.
+    
+    Returns:
+        The first line of the docstring if available, otherwise None.
+    """
+    docstring = None
+    
+    if method_name and inspect.isclass(function_or_class):
+        try:
+            method = getattr(function_or_class, method_name)
+            if inspect.isfunction(method) or inspect.ismethod(method):
+                docstring = method.__doc__
+        except AttributeError:
+            pass
+    else:
+        docstring = function_or_class.__doc__
+    
+    if not docstring:
+        return None
+    
+    # Get first non-empty line of the docstring
+    lines = [line.strip() for line in docstring.split('\n') if line.strip()]
+    if lines:
+        return lines[0]
     return None
 
 
