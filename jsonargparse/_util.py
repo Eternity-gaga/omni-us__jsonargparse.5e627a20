@@ -696,8 +696,7 @@ class Path(PathDeprecations):
             with fsspec.open(self._absolute, mode) as handle:
                 yield handle
         else:
-            with open(self._absolute, mode) as handle:
-                yield handle
+            pass
 
     @contextmanager
     def relative_path_context(self) -> Iterator[str]:
