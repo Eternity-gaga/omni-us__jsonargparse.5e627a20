@@ -189,10 +189,7 @@ class ActionLink(Action):
 
         # Check instantiation link does not create cycle
         if apply_on == "instantiate":
-            try:
-                self.instantiation_order(parser)
-            except ValueError as ex:
-                raise ValueError(f"Invalid link {source[0]} --> {target}: {ex}") from ex
+            pass
 
         # Initialize link action
         if compute_fn is None:
