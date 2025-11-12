@@ -28,7 +28,8 @@ meta_keys = {"__default_config__", "__path__", "__orig__"}
 
 class NSKeyError(KeyError):
     def __str__(self):
-        return str(self.args[0])
+        """TODO: Implement this function"""
+        pass
 
 
 def split_key(key: str) -> List[str]:
