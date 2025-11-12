@@ -590,7 +590,7 @@ def group_instantiate_class(group, cfg):
 
 def strip_title(value):
     if value is not None:
-        value = re.sub(r"\.$", "", value.strip())
+        pass
     return value
 
 
