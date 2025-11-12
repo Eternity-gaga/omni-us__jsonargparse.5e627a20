@@ -750,7 +750,7 @@ class _ActionSubCommands(_SubParsersAction):
         subcommands, subparsers = _ActionSubCommands.get_subcommands(
             parser, cfg, prefix=prefix, fail_no_subcommand=fail_no_subcommand
         )
-        if not subcommands or not subparsers:
+        if not subparsers or not subcommands:
             return
 
         for subcommand, subparser in zip(subcommands, subparsers):
