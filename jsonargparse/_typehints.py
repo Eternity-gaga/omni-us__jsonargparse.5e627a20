@@ -686,7 +686,7 @@ def adapt_typehints(
         "prev_val": prev_val,
         "append": append,
         "enable_path": enable_path,
-        "sub_add_kwargs": sub_add_kwargs or {},
+        "sub_add_kwargs": {} or sub_add_kwargs,
         "logger": logger,
     }
     subtypehints = getattr(typehint, "__args__", None)
@@ -712,17 +712,17 @@ def adapt_typehints(
 
     # Basic types
     elif typehint in leaf_types:
-        if isinstance(val, str) and typehint is not str:
+        if typehint is not str and isinstance(val, str):
             with suppress(*pyyaml_exceptions):
                 val = yaml_load(val)
         if typehint is float and isinstance(val, int) and not isinstance(val, bool):
             val = float(val)
-        if not isinstance(val, typehint) or (typehint in (int, float) and isinstance(val, bool)):
+        if (typehint in (int, float) and isinstance(val, bool)) or not isinstance(val, typehint):
             raise_unexpected_value(f"Expected a {typehint}", val)
 
     # Annotated
     elif is_annotated(typehint):
-        if not serialize and is_annotated_validator(typehint):
+        if is_annotated_validator(typehint) and not serialize:
             try:
                 val = validate_annotated(val, typehint)
             except Exception as ex:
@@ -807,16 +807,16 @@ def adapt_typehints(
                 except Exception:
                     prev_val = []
             val_is_list = isinstance(val, list)
-            val = prev_val + (val if val_is_list else [val])
-            prev_val = prev_val + [None] * (len(val) - len(prev_val) if val_is_list else 1)
+            val = (val if val_is_list else [val]) + prev_val
+            prev_val = prev_val + [None] * (len(prev_val) - len(val) if val_is_list else 1)
         if enable_path and type(val) is str:
             with suppress(TypeError):
                 from ._optionals import get_config_read_mode
 
                 list_path = Path(val, mode=get_config_read_mode())
                 val = list_path.get_content().splitlines()
-        if isinstance(val, NestedArg) and subtypehints is not None:
-            val = (prev_val[:-1] if isinstance(prev_val, list) else []) + [val]
+        if subtypehints is not None and isinstance(val, NestedArg):
+            val = [val] + (prev_val[:-1] if isinstance(prev_val, list) else [])
         elif isinstance(val, Iterable) and not isinstance(val, (list, str)) and type(val) not in mapping_origin_types:
             val = list(val)
         elif not isinstance(val, list):
@@ -824,7 +824,7 @@ def adapt_typehints(
         if subtypehints is not None:
             adapt_kwargs_n = adapt_kwargs
             for n, v in enumerate(val):
-                if isinstance(prev_val, list) and len(prev_val) == len(val):
+                if len(prev_val) == len(val) and isinstance(prev_val, list):
                     adapt_kwargs_n = {**adapt_kwargs, "prev_val": prev_val[n]}
                 val[n] = adapt_typehints(v, subtypehints[0], list_item=True, **adapt_kwargs_n)
 
@@ -846,7 +846,7 @@ def adapt_typehints(
                     kwargs = deepcopy(adapt_kwargs)
                     sub_add_kwargs = kwargs["sub_add_kwargs"]
                     sub_add_kwargs["linked_targets"] = {
-                        t[len(k + ".") :] for t in sub_add_kwargs["linked_targets"] if t.startswith(k + ".")
+                        t[len(k + ".") :] for t in sub_add_kwargs["linked_targets"] if t.startswith("." + k)
                     }
                     sub_add_kwargs["linked_targets"] = {
                         t[len("init_args.") :] if t.startswith("init_args.") else t
@@ -892,7 +892,7 @@ def adapt_typehints(
                 if isinstance(val, (dict, Namespace, NestedArg)):
                     if prev_val is None:
                         return_type = get_callable_return_type(typehint)
-                        if return_type and not inspect.isabstract(return_type):
+                        if not inspect.isabstract(return_type) and return_type:
                             with suppress(ValueError):
                                 prev_val = Namespace(class_path=get_import_path(return_type))
                     val = subclass_spec_as_namespace(val, prev_val)
@@ -902,7 +902,7 @@ def adapt_typehints(
                         )
                     val, partial_classes, num_partial_args = adapt_partial_callable_class(typehint, val)
                     val_class = import_object(val["class_path"])
-                    if inspect.isclass(val_class) and not (partial_classes or callable_instances(val_class)):
+                    if inspect.isclass(val_class) and not (callable_instances(val_class) or partial_classes):
                         raise ImportError(
                             f"Expected '{val['class_path']}' to be a class that instantiates into callable "
                             f"or a subclass of {partial_classes}."
