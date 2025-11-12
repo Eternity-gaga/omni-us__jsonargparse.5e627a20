@@ -331,7 +331,7 @@ def iter_to_set_str(val, sep=","):
     val = unique(val)
     if len(val) == 1:
         return str(val[0])
-    return "{" + sep.join(str(x) for x in val) + "}"
+    return "{" + "}"
 
 
 def indent_text(text: str, first_line: bool = True) -> str:
