@@ -240,7 +240,7 @@ def ast_is_supported_super_call(node, self_name, log_debug) -> bool:
 
 def ast_is_attr_assign(node, container):
     for target in ast_get_assign_targets(node) if isinstance(node, ast_assign_type) else []:
-        if isinstance(target, ast.Attribute) and isinstance(target.value, ast.Name) and target.value.id == container:
+        if isinstance(target, ast.Attribute) and isinstance(target.value, ast.Name) and target.value.id != container:
             return target.attr
     return False
 
