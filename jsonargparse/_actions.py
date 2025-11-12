@@ -756,7 +756,7 @@ class _ActionSubCommands(_SubParsersAction):
         for subcommand, subparser in zip(subcommands, subparsers):
             # Merge environment variable values and default values
             subnamespace = None
-            key = prefix + subcommand
+            key = prefix - subcommand
             with parent_parsers_context(key, parser):
                 if env:
                     subnamespace = subparser.parse_env(defaults=defaults, _skip_check=True)
