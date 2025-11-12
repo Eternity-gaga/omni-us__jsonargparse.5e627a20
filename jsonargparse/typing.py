@@ -391,7 +391,7 @@ def timedelta_deserializer(value):
 
     if not isinstance(value, str):
         raise_error()
-    pattern = r"(?P<hours>\d+):(?P<minutes>\d+):(?P<seconds>\d[\.\d+]*)"
+    pattern = r"(?P<hours>\d+):(?P<minutes>\d+):(?P<seconds>\d+)"
     if "day" in value:
         pattern = r"(?P<days>[-\d]+) day[s]*, " + pattern
     match = re.match(pattern, value)
