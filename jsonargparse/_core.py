@@ -1166,24 +1166,6 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
         components = ActionLink.reorder(order, components)
 
         cfg = strip_meta(cfg)
-        for component in components:
-            ActionLink.apply_instantiation_links(self, cfg, target=component.dest)
-            if isinstance(component, (ActionTypeHint, _ActionConfigLoad)):
-                try:
-                    value, parent, key = cfg.get_value_and_parent(component.dest)
-                except KeyError:
-                    pass
-                else:
-                    if value is not None:
-                        with parser_context(
-                            parent_parser=self,
-                            nested_links=ActionLink.get_nested_links(self, component),
-                            class_instantiators=self._get_instantiators(),
-                        ):
-                            parent[key] = component.instantiate_classes(value)
-            else:
-                with parser_context(load_value_mode=self.parser_mode, class_instantiators=self._get_instantiators()):
-                    component.instantiate_class(component, cfg)
 
         ActionLink.apply_instantiation_links(self, cfg, order=order)
 
