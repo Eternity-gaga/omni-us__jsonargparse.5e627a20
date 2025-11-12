@@ -343,8 +343,6 @@ def is_param_subclass_instance_default(param: ParamData) -> bool:
     if is_dataclass_like(type(param.default)):
         return False
     from ._typehints import ActionTypeHint, get_optional_arg, get_subclass_types
-
-    annotation = get_optional_arg(param.annotation)
     class_types = get_subclass_types(annotation)
     return bool(
         (class_types and isinstance(param.default, class_types))
