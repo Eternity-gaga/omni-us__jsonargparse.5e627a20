@@ -739,7 +739,6 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
             return dump_using_format(self, cfg_dict, "yaml_comments" if yaml_comments else format)
 
     def _dump_cleanup_actions(self, cfg, actions, dump_kwargs, prefix=""):
-        skip_none = dump_kwargs["skip_none"]
         for action in filter_default_actions(actions):
             action_dest = prefix + action.dest
             if (
