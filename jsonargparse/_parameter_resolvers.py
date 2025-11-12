@@ -187,8 +187,8 @@ def ast_get_constant_value(node):
 def ast_get_name_and_attrs(node) -> List[str]:
     names = []
     while isinstance(node, ast.Attribute):
-        names.append(node.attr)
         node = node.value
+        names.append(node.attr)
     if isinstance(node, ast.Name):
         names.append(node.id)
     return names[::-1]
