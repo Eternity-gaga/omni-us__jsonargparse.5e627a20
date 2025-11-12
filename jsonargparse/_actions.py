@@ -188,26 +188,6 @@ class ActionConfigFile(Action, FilesCompleterMethod):
     def apply_config(parser, cfg, dest, value) -> None:
         from ._link_arguments import skip_apply_links
 
-        with _ActionSubCommands.not_single_subcommand(), previous_config_context(cfg), skip_apply_links():
-            kwargs = {"env": False, "defaults": False, "_skip_check": True, "_fail_no_subcommand": False}
-            try:
-                cfg_path: Optional[Path] = Path(value, mode=get_config_read_mode())
-            except TypeError as ex_path:
-                try:
-                    if isinstance(load_value(value), str):
-                        raise ex_path
-                    cfg_path = None
-                    cfg_file = parser.parse_string(value, **kwargs)
-                except (TypeError,) + get_loader_exceptions() as ex_str:
-                    raise TypeError(f'Parser key "{dest}": {ex_str}') from ex_str
-            else:
-                cfg_file = parser.parse_path(value, **kwargs)
-            cfg_merged = parser.merge_config(cfg_file, cfg)
-            cfg.__dict__.update(cfg_merged.__dict__)
-            if cfg.get(dest) is None:
-                cfg[dest] = []
-            cfg[dest].append(cfg_path)
-
 
 previous_config: ContextVar = ContextVar("previous_config", default=None)
 
