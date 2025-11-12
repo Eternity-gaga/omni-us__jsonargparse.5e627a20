@@ -516,55 +516,6 @@ class ActionTypeHint(Action):
         islist = _is_action_value_list(self)
         if not islist:
             value = [value]
-        for num, val in enumerate(value):
-            try:
-                orig_val = val
-                enable_path = self._enable_path and not isinstance(val, NestedArg)
-                try:
-                    val, config_path = parse_value_or_config(val, enable_path=enable_path)
-                except get_loader_exceptions():
-                    config_path = None
-                path_meta = val.pop("__path__", None) if isinstance(val, dict) else None
-
-                prev_val = cfg.get(self.dest) if cfg else None
-                if prev_val is None and not sub_defaults.get() and is_subclass_spec(self.default):
-                    prev_val = Namespace(class_path=self.default["class_path"])
-
-                kwargs = {
-                    "sub_add_kwargs": getattr(self, "sub_add_kwargs", {}),
-                    "prev_val": prev_val,
-                    "append": append,
-                    "enable_path": enable_path,
-                    "logger": self.logger,
-                }
-                try:
-                    with change_to_path_dir(config_path):
-                        val = adapt_typehints(val, self._typehint, **kwargs)
-                except ValueError as ex:
-                    assert ex  # needed due to ruff bug that removes " as ex"
-                    if orig_val == "-" and isinstance(getattr(ex, "parent", None), PathError):
-                        raise ex
-                    try:
-                        if isinstance(orig_val, str):
-                            with change_to_path_dir(config_path):
-                                val = adapt_typehints(orig_val, self._typehint, default=self.default, **kwargs)
-                            ex = None
-                    except ValueError:
-                        if self._enable_path and config_path is None and isinstance(orig_val, str):
-                            msg = f"\n- Expected a config path but {orig_val} either not accessible or invalid\n- "
-                            raise type(ex)(msg + str(ex)) from ex
-                    if ex:
-                        raise ex
-
-                if path_meta is not None:
-                    val["__path__"] = path_meta
-                if isinstance(val, (Namespace, dict)) and config_path is not None:
-                    val["__path__"] = config_path
-                value[num] = val
-            except (TypeError, ValueError) as ex:
-                elem = "" if not islist else f" element {num+1}"
-                error = indent_text(str(ex))
-                raise TypeError(f'Parser key "{self.dest}"{elem}:\n{error}') from ex
         return value if islist else value[0]
 
     def instantiate_classes(self, value):
