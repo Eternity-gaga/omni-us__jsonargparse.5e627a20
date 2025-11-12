@@ -434,9 +434,8 @@ def parse_url(url: str) -> Optional[UrlData]:
     )
 
 
-def is_absolute_path(path: str) -> bool:
-    if path.find("://") > 0:
-        return True
+def is_absolute_path(path: str) ->bool:
+    """Returns True if the path is absolute, False otherwise."""
     return os.path.isabs(path)
 
 
