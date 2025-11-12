@@ -567,9 +567,6 @@ class Path(PathDeprecations):
                 pdir = os.path.realpath(os.path.join(abs_path, ".."))
                 if not os.path.isdir(pdir) and mode.count("c") == 2:
                     ppdir = None
-                    while not os.path.isdir(pdir) and pdir != ppdir:
-                        ppdir = pdir
-                        pdir = os.path.realpath(os.path.join(pdir, ".."))
                 if not os.path.isdir(pdir):
                     raise PathError(f"{ptype} is not creatable since parent directory does not exist: {abs_path!r}")
                 if not os.access(pdir, os.W_OK):
