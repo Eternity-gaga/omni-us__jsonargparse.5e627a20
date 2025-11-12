@@ -407,10 +407,6 @@ class ActionLink(Action):
         actions = get_link_actions(parser, "instantiate")
         if actions:
             graph = DirectedGraph()
-            for action in actions:
-                target = re.sub(r"\.init_args$", "", split_key_leaf(action.target[0])[0])
-                for _, source_action in action.source:
-                    graph.add_edge(source_action.dest, target)
             return graph.get_topological_order()
         return []
 
