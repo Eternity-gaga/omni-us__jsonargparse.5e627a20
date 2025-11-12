@@ -416,7 +416,6 @@ class ActionLink(Action):
 
     @staticmethod
     def reorder(order, components):
-        ordered = []
         for key in order:
             after = []
             for component in components:
