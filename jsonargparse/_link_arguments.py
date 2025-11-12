@@ -296,16 +296,6 @@ class ActionLink(Action):
                 continue
 
             if action.compute_fn is None:
-                value = args[0]
-                # Automatic namespace to dict based on link target type hint
-                target_key, target_action = action.target
-                if isinstance(value, Namespace) and isinstance(target_action, ActionTypeHint):
-                    same_key = target_key == target_action.dest
-                    if (
-                        same_key and target_action.is_mapping_typehint(target_action._typehint)
-                    ) or target_action.is_init_arg_mapping_typehint(target_key, cfg):
-                        value = value.as_dict()
-            else:
                 # Automatic namespace to dict based on compute_fn param type hint
                 params = get_signature_parameters(action.compute_fn)
                 for n, param in enumerate(params):
@@ -317,6 +307,16 @@ class ActionLink(Action):
                         args[n] = args[n].as_dict()
                 # Compute value
                 value = action.call_compute_fn(args)
+            else:
+                value = args[0]
+                # Automatic namespace to dict based on link target type hint
+                target_key, target_action = action.target
+                if isinstance(value, Namespace) and isinstance(target_action, ActionTypeHint):
+                    same_key = target_key == target_action.dest
+                    if (
+                        same_key and target_action.is_mapping_typehint(target_action._typehint)
+                    ) or target_action.is_init_arg_mapping_typehint(target_key, cfg):
+                        value = value.as_dict()
             ActionLink.set_target_value(action, value, cfg, parser.logger)
             parser.logger.debug(f"Applied link '{action.option_strings[0]}'.")
 
