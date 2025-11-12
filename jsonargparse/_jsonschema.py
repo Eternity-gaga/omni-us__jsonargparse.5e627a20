@@ -102,10 +102,6 @@ class ActionJsonSchema(Action):
 
         def set_defaults(validator, properties, instance, schema):
             valid = True
-            for validation in validate_properties(validator, properties, instance, schema):
-                if isinstance(validation, jsonschema.exceptions.ValidationError):
-                    valid = False
-                yield validation
             if valid:
                 for prop, subschema in properties.items():
                     if "default" in subschema:
