@@ -505,37 +505,6 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
     def log_debug(self, message) -> None:
         self.logger.debug(f"AST resolver: {message}")
 
-    def parse_source_tree(self):
-        """Parses the component's AST and sets the component and parent nodes."""
-        if hasattr(self, "component_node"):
-            return
-        try:
-            source = textwrap.dedent(inspect.getsource(self.component))
-            tree = ast.parse(source)
-            assert isinstance(tree, ast.Module) and len(tree.body) == 1
-            self.component_node = tree.body[0]
-            self.self_name = self.component_node.args.args[0].arg if self.parent else None
-        except Exception as ex:
-            raise SourceNotAvailable(f"Problems getting source code for {self.component}: {ex}") from ex
-
-    def visit_Assign(self, node):
-        do_generic_visit = True
-        for key, value in self.find_values.items():
-            if ast_is_assign_with_value(node, value):
-                self.add_value(key, node)
-                do_generic_visit = False
-                break
-            elif ast_is_dict_assign_with_value(node, value):
-                self.add_value(key, node)
-                do_generic_visit = False
-        if do_generic_visit:
-            if ast_is_dict_assign(node):
-                for target in [deepcopy(t) for t in ast_get_assign_targets(node)]:
-                    target.ctx = ast.Load()
-                    self.dict_assigns[ast.dump(target)] = node
-            else:
-                self.generic_visit(node)
-
     def visit_AnnAssign(self, node):
         if node.value is not None:
             self.visit_Assign(node)
@@ -596,17 +565,6 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
     def get_component_globals(self):
         return vars(import_module(self.component.__module__))
 
-    def get_component_from_source(self, name, source):
-        aliases = {}
-        ast_exec = ast.parse("")
-        ast_exec.body = [source]
-        try:
-            exec(compile(ast_exec, filename="<ast>", mode="exec"), aliases, aliases)
-        except Exception as ex:
-            if self.logger:
-                self.logger.debug(f"Failed to get '{name}' from '{ast_str(source)}'", exc_info=ex)
-        return aliases.get(name)
-
     def get_node_component(self, node, source) -> Optional[Tuple[Type, Optional[str]]]:
         function_or_class = method_or_property = None
         module = inspect.getmodule(self.component)
@@ -656,39 +614,6 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
             params = remove_given_parameters(node, params)
         return params
 
-    def replace_param_default_subclass_specs(self, params: List[ParamData]) -> None:
-        params = [p for p in params if is_param_subclass_instance_default(p)]
-        if params:
-            self.parse_source_tree()
-            default_nodes = self.get_default_nodes({p.name for p in params})
-            assert len(params) == len(default_nodes)
-            from ._typehints import get_subclass_types
-
-            for param, default_node in zip(params, default_nodes):
-                lambda_default = is_lambda(param.default)
-                node = default_node
-                num_positionals = 0
-                if lambda_default:
-                    node = default_node.body
-                    num_positionals = len(param.annotation.__args__) - 1
-                class_type = self.get_call_class_type(node)
-                subclass_types = get_subclass_types(param.annotation)
-                if not (class_type and subclass_types and is_subclass(class_type, subclass_types)):
-                    continue
-                subclass_spec: dict = dict(class_path=get_import_path(class_type), init_args=dict())
-                for kwarg in node.keywords:
-                    if kwarg.arg and ast_is_constant(kwarg.value):
-                        subclass_spec["init_args"][kwarg.arg] = ast_get_constant_value(kwarg.value)
-                    else:
-                        subclass_spec.clear()
-                        break
-                if not subclass_spec or len(node.args) - num_positionals > 0:
-                    self.log_debug(f"unsupported class instance default: {ast_str(default_node)}")
-                elif subclass_spec:
-                    if not subclass_spec["init_args"]:
-                        del subclass_spec["init_args"]
-                    param.default = subclass_spec
-
     def get_call_class_type(self, node) -> Optional[type]:
         names = ast_get_name_and_attrs(getattr(node, "func", None))
         class_type = self.get_component_globals().get(names[0]) if names else None
@@ -724,61 +649,6 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
             component=component,
             origin=param_kwargs_pop_or_get + self.get_node_origin(node),
         )
-
-    def get_parameters_args_and_kwargs(self) -> Tuple[ParamList, ParamList]:
-        self.parse_source_tree()
-        args_name = getattr(self.component_node.args.vararg, "arg", None)
-        kwargs_name = getattr(self.component_node.args.kwarg, "arg", None)
-        values_to_find = {}
-        if args_name:
-            values_to_find[args_name] = ast_variable_load(args_name)
-        if kwargs_name:
-            values_to_find[kwargs_name] = ast_variable_load(kwargs_name)
-
-        values_found = self.find_values_usage(values_to_find)
-        if not values_found:
-            return [], []
-
-        params_list = []
-        kwargs_value = kwargs_name and values_to_find[kwargs_name]
-        kwargs_value_dump = kwargs_value and ast.dump(kwargs_value)
-        for node, source in [(v, s) for k, v, s in values_found if k == kwargs_name]:
-            if isinstance(node, ast.Call):
-                if ast_is_kwargs_pop_or_get(node, kwargs_value_dump):
-                    param = self.get_kwargs_pop_or_get_parameter(node, self.component, self.parent, self.doc_params)
-                    params_list.append([param])
-                    continue
-                kwarg = ast_get_call_kwarg_with_value(node, kwargs_value)
-                params = []
-                if kwarg.arg:
-                    self.log_debug(f"kwargs given as keyword parameter not supported: {ast_str(node)}")
-                elif self.parent and ast_is_super_call(node):
-                    if ast_is_supported_super_call(node, self.self_name, self.log_debug):
-                        params = get_mro_parameters(
-                            node.func.attr,  # type: ignore[attr-defined]
-                            get_signature_parameters,
-                            self.logger,
-                        )
-                else:
-                    get_param_args = self.get_node_component(node, source)
-                    if get_param_args:
-                        params = get_signature_parameters(*get_param_args, logger=self.logger)
-                params = remove_given_parameters(node, params)
-                if params:
-                    self.add_node_origins(params, node)
-                    params_list.append(params)
-            elif isinstance(node, ast_assign_type):
-                self_attr = self.parent and ast_is_attr_assign(node, self.self_name)
-                if self_attr:
-                    params = self.get_parameters_attr_use_in_members(self_attr)
-                    if params:
-                        self.add_node_origins(params, node)
-                        params_list.append(params)
-                else:
-                    self.log_debug(f"unsupported type of assign: {ast_str(node)}")
-
-        params = group_parameters(params_list)
-        return split_args_and_kwargs(params)
 
     def get_parameters_attr_use_in_members(self, attr_name) -> ParamList:
         attr_value = ast_attribute_load(self.self_name, attr_name)
