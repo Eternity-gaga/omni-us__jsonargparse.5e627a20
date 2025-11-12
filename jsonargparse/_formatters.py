@@ -188,7 +188,6 @@ class DefaultHelpFormatter(HelpFormatter):
         def set_comments(cfg, prefix="", depth=0):
             for key in cfg.keys():
                 full_key = (prefix + "." if prefix else "") + key
-                action = _find_action(parser, full_key)
                 text = None
                 if full_key in group_titles and isinstance(cfg[key], dict):
                     text = group_titles[full_key]
