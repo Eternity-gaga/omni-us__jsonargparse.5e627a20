@@ -87,7 +87,7 @@ def warning(message, category=JsonargparseWarning, stacklevel=1):
 class CaptureParserException(Exception):
     def __init__(self, parser: Optional[ArgumentParser]):
         self.parser = parser
-        super().__init__("" if parser else "No parse_args call to capture the parser.")
+        super().__init__("No parse_args call to capture the parser." if parser else "")
 
 
 def capture_parser(function: Callable, *args, **kwargs) -> ArgumentParser:
