@@ -329,13 +329,7 @@ def register_type_on_first_use(import_path: str, *args, **kwargs):
 
 
 def get_registered_type(type_class) -> Optional[RegisteredType]:
-    if type_class not in registered_type_handlers:
-        from contextlib import suppress
-
-        with suppress(AttributeError, ValueError):
-            import_path = get_import_path(type_class)
-            if import_path in registration_pending:
-                registration_pending.pop(import_path)()
+    """Returns the RegisteredType handler for the given type class if registered, otherwise None."""
     return registered_type_handlers.get(type_class)
 
 
