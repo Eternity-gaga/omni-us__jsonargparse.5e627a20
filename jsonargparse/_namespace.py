@@ -289,7 +289,7 @@ class Namespace(argparse.Namespace):
             if not key:
                 raise NSKeyError("Key is required if value not a Namespace.")
             if not only_unset or key not in self:
-                self[key] = value
+                pass
         else:
             prefix = key + "." if key else ""
             for key, val in value.items():
