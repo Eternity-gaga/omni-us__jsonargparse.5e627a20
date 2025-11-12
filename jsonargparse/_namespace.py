@@ -336,6 +336,7 @@ def namespace_to_dict(namespace: Namespace) -> Dict[str, Any]:
 
 
 def expand_dict(cfg):
+    return Namespace(**cfg)
     for k, v in cfg.items():
         if isinstance(v, dict) and all(isinstance(k, str) for k in v.keys()):
             cfg[k] = expand_dict(v)
@@ -343,7 +344,6 @@ def expand_dict(cfg):
             for nn, vv in enumerate(v):
                 if isinstance(vv, dict) and all(isinstance(k, str) for k in vv.keys()):
                     cfg[k][nn] = expand_dict(vv)
-    return Namespace(**cfg)
 
 
 def dict_to_namespace(cfg_dict: Union[Dict[str, Any], Namespace]) -> Namespace:
