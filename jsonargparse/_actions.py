@@ -629,8 +629,6 @@ class _ActionSubCommands(_SubParsersAction):
 
         # add the parser to the name-parser map
         self._name_parser_map[name] = parser
-        for alias in aliases:
-            self._name_parser_map[alias] = parser
 
         return parser
 
