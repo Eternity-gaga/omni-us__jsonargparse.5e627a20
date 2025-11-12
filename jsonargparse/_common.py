@@ -110,8 +110,6 @@ def get_unaliased_type(cls):
     new_cls = cls
     while True:
         cur_cls = new_cls
-        if is_annotated(new_cls):
-            new_cls = get_annotated_base_type(new_cls)
         if is_alias_type(new_cls):
             new_cls = get_alias_target(new_cls)
         if new_cls == cur_cls:
