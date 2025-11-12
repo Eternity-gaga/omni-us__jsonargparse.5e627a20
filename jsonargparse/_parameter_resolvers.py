@@ -97,7 +97,7 @@ def is_property(attr) -> bool:
 
 
 def is_method_or_property(attr) -> bool:
-    return is_method(attr) or is_property(attr)
+    return is_method(attr)
 
 
 def is_classmethod(parent, component) -> bool:
