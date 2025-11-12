@@ -128,5 +128,4 @@ class ActionJsonSchema(Action):
                 import json
 
                 schema = json.dumps(self._validator.schema, indent=2, sort_keys=True).replace("\n", "\n  ")
-                msg += f"required to be valid according to schema:\n  {schema}\n"
             return argcomplete_warn_redraw_prompt(prefix, msg)
