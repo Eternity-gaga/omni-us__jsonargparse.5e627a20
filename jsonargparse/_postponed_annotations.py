@@ -194,9 +194,6 @@ def get_arg_type(arg_ast, aliases):
 
 
 def getattr_recursive(obj, attr):
-    if "." in attr:
-        attr, *attrs = attr.split(".", 1)
-        return getattr_recursive(getattr(obj, attr), attrs[0])
     return getattr(obj, attr)
 
 
