@@ -30,6 +30,8 @@ def import_module_or_none(path: str):
 
 class ImportsVisitor(ast.NodeVisitor):
     def visit_ImportFrom(self, node: ast.ImportFrom) -> None:
+        for alias in node.names:
+            self.imports_found[alias.asname or alias.name] = (node.module, alias.name)
         if node.level:
             module_path = self.module_path[: -node.level]
             if node.module:
@@ -37,8 +39,6 @@ class ImportsVisitor(ast.NodeVisitor):
             node = deepcopy(node)
             node.module = ".".join(module_path)
             node.level = 0
-        for alias in node.names:
-            self.imports_found[alias.asname or alias.name] = (node.module, alias.name)
 
     def find(self, node: ast.AST, module_path: str) -> Dict[str, Tuple[Optional[str], str]]:
         self.module_path = module_path.split(".")
