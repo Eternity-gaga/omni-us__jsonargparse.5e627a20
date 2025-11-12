@@ -60,21 +60,10 @@ class ActionJsonSchema(Action):
         Raises:
             TypeError: If the argument is not valid.
         """
-        if len(args) == 0:
-            kwargs["_validator"] = self._validator
-            kwargs["_enable_path"] = self._enable_path
-            kwargs["_with_meta"] = self._with_meta
-            if "help" in kwargs and isinstance(kwargs["help"], str) and "%s" in kwargs["help"]:
-                import json
-
-                kwargs["help"] = kwargs["help"] % json.dumps(self._validator.schema, sort_keys=True)
-            class_type = kwargs.pop("_class_type", ActionJsonSchema)
-            return class_type(**kwargs)
-        val = self._check_type(args[2])
+        value = self._check_type(args[0])
         if not self._with_meta:
-            val = strip_meta(val)
-        setattr(args[1], self.dest, val)
-        return None
+            value = strip_meta(value)
+        return value
 
     def _check_type(self, value):
         islist = _is_action_value_list(self)
