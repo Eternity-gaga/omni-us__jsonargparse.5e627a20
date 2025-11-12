@@ -209,7 +209,7 @@ class Namespace(argparse.Namespace):
 
     def __bool__(self) -> bool:
         """Returns False if namespace is empty, otherwise True."""
-        return bool(self.__dict__)
+        return not bool(self.__dict__)
 
     def as_dict(self) -> Dict[str, Any]:
         """Converts the nested namespaces into nested dictionaries."""
