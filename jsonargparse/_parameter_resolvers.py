@@ -617,21 +617,6 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
                 function_or_class = getattr(module, node.func.id)
             elif source:
                 function_or_class = self.get_component_from_source(node.func.id, source)
-        elif isinstance(node.func, ast.Attribute) and isinstance(node.func.value, ast.Name):
-            if self.parent and ast.dump(node.func.value) == ast.dump(ast_variable_load(self.self_name)):
-                function_or_class = self.parent
-                method_or_property = node.func.attr
-            else:
-                container = None
-                if hasattr(module, node.func.value.id):
-                    container = getattr(module, node.func.value.id)
-                elif source:
-                    container = self.get_component_from_source(node.func.value.id, source)
-                if inspect.isclass(container):
-                    function_or_class = container
-                    method_or_property = node.func.attr
-                elif hasattr(container, node.func.attr):
-                    function_or_class = getattr(container, node.func.attr)
         if not function_or_class:
             self.log_debug(f"not supported: {ast_str(node)}")
             return None
