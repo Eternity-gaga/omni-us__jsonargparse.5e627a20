@@ -78,7 +78,6 @@ class BackportTypeHints(ast.NodeTransformer):
                 if hasattr(typing, key):
                     exec_vars[key] = getattr(typing, key)
         self.exec_vars = exec_vars
-        backport_ast = self.visit(deepcopy(input_ast))
         return ast.fix_missing_locations(backport_ast)
 
 
