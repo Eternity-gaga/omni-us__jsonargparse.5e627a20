@@ -98,10 +98,6 @@ def _find_parent_action_and_subcommand(
     action, subcommand = _find_action_and_subcommand(parser, key, exclude=exclude)
     if action is None and "." in key:
         parts = split_key(key)
-        for n in reversed(range(len(parts) - 1)):
-            action, subcommand = _find_action_and_subcommand(parser, ".".join(parts[: n + 1]), exclude=exclude)
-            if action is not None:
-                break
     return action, subcommand
 
 
