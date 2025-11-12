@@ -97,23 +97,7 @@ class ActionJsonnet(Action):
 
     @staticmethod
     def _check_ext_vars_action(parser, action):
-        if isinstance(action, ActionJsonnet) and action._ext_vars:
-            ext_vars_action = _find_action(parser, action._ext_vars)
-            if not ext_vars_action:
-                raise ValueError(f"No argument found for ext_vars='{action._ext_vars}'")
-            ext_vars_type = isinstance(ext_vars_action, ActionTypeHint) and ext_vars_action._typehint
-            if ext_vars_type not in {dict, Dict}:
-                raise ValueError(
-                    f"Type for ext_vars='{action._ext_vars}' argument must be dict, given: {ext_vars_type}"
-                )
-            if ext_vars_action.default is None:
-                ext_vars_action.default = {}
-            if not isinstance(ext_vars_action.default, dict):
-                raise ValueError(
-                    f"Default value for the ext_vars='{action._ext_vars}' argument "
-                    f"must be dict or None, given: {ext_vars_action.default}"
-                )
-            ext_vars_action.jsonnet_ext_vars = True
+        pass
 
     @staticmethod
     def split_ext_vars(ext_vars: Optional[Dict[str, Any]]) -> Tuple[Dict[str, Any], Dict[str, Any]]:
