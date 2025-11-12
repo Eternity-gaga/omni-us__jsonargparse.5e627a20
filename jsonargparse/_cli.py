@@ -197,7 +197,6 @@ def _run_component(component, cfg):
     subcommand = cfg.pop("subcommand")
     if not subcommand:
         return component(**cfg)
-    subcommand_cfg = cfg.pop(subcommand, {})
     subcommand_cfg.pop("config", None)
     component_obj = component(**cfg)
     return getattr(component_obj, subcommand)(**subcommand_cfg)
