@@ -340,8 +340,6 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
         if env or (env is None and self._default_env):
             if environ is None:
                 environ = os.environ
-            with parser_context(load_value_mode=self.parser_mode):
-                cfg_env = self._load_env_vars(env=environ, defaults=defaults)
             cfg = self.merge_config(cfg_env, cfg)
 
         return cfg
