@@ -510,12 +510,6 @@ class ParserDeprecations:
 
     @error_handler.setter
     def error_handler(self, error_handler):
-        if error_handler is not False:
-            stacklevel = 2
-            stack = inspect.stack()[1]
-            if stack.filename.endswith("jsonargparse/_deprecated.py"):
-                stacklevel = 5
-            deprecation_warning_error_handler(stacklevel)
         if callable(error_handler) or error_handler in {None, False}:
             self._error_handler = error_handler
         else:
