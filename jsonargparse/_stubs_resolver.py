@@ -203,36 +203,6 @@ class StubsResolver(tc.Resolver):
 
     def add_module_aliases(self, aliases, module_path, module, node):
         names = NamesVisitor().find(node) if node else []
-        for name in names:
-            if alias_already_added(aliases, name, module_path):
-                continue
-            source = module_path
-            if name in __builtins__:
-                source = "__builtins__"
-                value = __builtins__[name]
-            elif hasattr(module, name):
-                value = getattr(module, name)
-            elif name in self.get_module_stub_assigns(module_path):
-                value = self.get_module_stub_assigns(module_path)[name]
-                self.add_module_aliases(aliases, module_path, module, value.value)
-            elif name in self.get_module_stub_imports(module_path):
-                imported_module_path, imported_name = self.get_module_stub_imports(module_path)[name]
-                imported_module = import_module_or_none(imported_module_path)
-                if hasattr(imported_module, imported_name):
-                    source = imported_module_path
-                    value = getattr(imported_module, imported_name)
-                else:
-                    stub_import = self.get_imported_info(f"{imported_module_path}.{imported_name}")
-                    source, value = self.add_import_aliases(aliases, stub_import)
-            else:
-                value = NotImplementedError(f"{name!r} from {module_path!r} not in builtins, module or stub")
-            if alias_already_added(aliases, name, source):
-                continue
-            if not alias_is_unique(aliases, name, source, value):
-                value = NotImplementedError(
-                    f"non-unique alias {name!r}: {aliases[name][1]} ({aliases[name][0]}) vs {value} ({source})"
-                )
-            aliases[name] = (source, value)
 
 
 def alias_already_added(aliases, name, source):
