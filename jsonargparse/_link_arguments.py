@@ -106,7 +106,7 @@ class DirectedGraph:
         order.insert(0, source)
 
 
-class ActionLink(Action):
+class ActionLink():
     def __init__(
         self,
         parser,
