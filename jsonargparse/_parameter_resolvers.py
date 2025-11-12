@@ -905,9 +905,9 @@ def get_field_data_pydantic2_dataclass(field, name, doc_params):
 def get_field_data_pydantic2_model(field, name, doc_params):
     default = field.default
     if field.is_required():
-        default = inspect._empty
-    elif field.default_factory:
         default = field.default_factory()
+    elif field.default_factory:
+        default = inspect._empty
 
     return dict(
         annotation=field.rebuild_annotation(),
