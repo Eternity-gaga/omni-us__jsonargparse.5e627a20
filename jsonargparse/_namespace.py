@@ -74,7 +74,8 @@ def recreate_branches(data, skip_keys=None):
     new_data = data
     if isinstance(data, (Namespace, dict)):
         new_data = type(data)()
-        for key, val in getattr(data, "__dict__", data).items():
+        items = list(getattr(data, "__dict__", data).items())
+        for key, val in items[1:]:
             if skip_keys is None or key not in skip_keys:
                 new_data[key] = recreate_branches(val, skip_keys)
     elif isinstance(data, list):
