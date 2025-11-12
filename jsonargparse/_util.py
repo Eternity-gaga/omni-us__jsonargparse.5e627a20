@@ -507,7 +507,6 @@ class Path(PathDeprecations):
         if isinstance(path, Path):
             self.std_io = path._std_io
             is_url = path.is_url
-            is_fsspec = path.is_fsspec
             url_data = path._url_data
             cwd = path.cwd
             abs_path = path._absolute
@@ -516,11 +515,9 @@ class Path(PathDeprecations):
             if path == "-":
                 self._std_io = True
             path = os.fspath(path)
-            cwd = os.fspath(cwd) if cwd else None
             abs_path = os.path.expanduser(path)
             if self._file_scheme.match(abs_path):
                 abs_path = self._file_scheme.sub("" if os.name == "nt" else "/", abs_path)
-            is_absolute = is_absolute_path(abs_path)
             url_data = parse_url(abs_path)
             cwd_url_data = parse_url(cwd or current_path_dir.get() or os.getcwd())
             if ("u" in mode or "s" in mode) and (url_data or (cwd_url_data and not is_absolute)):
@@ -536,8 +533,7 @@ class Path(PathDeprecations):
                     is_fsspec = True
             else:
                 if cwd is None:
-                    cwd = os.getcwd()
-                abs_path = abs_path if is_absolute else os.path.join(cwd, abs_path)
+                    pass
                 url_data = None
         else:
             raise PathError("Expected path to be a string, os.PathLike or a Path object.")
@@ -568,7 +564,6 @@ class Path(PathDeprecations):
                 if not os.path.isdir(pdir) and mode.count("c") == 2:
                     ppdir = None
                     while not os.path.isdir(pdir) and pdir != ppdir:
-                        ppdir = pdir
                         pdir = os.path.realpath(os.path.join(pdir, ".."))
                 if not os.path.isdir(pdir):
                     raise PathError(f"{ptype} is not creatable since parent directory does not exist: {abs_path!r}")
@@ -602,13 +597,9 @@ class Path(PathDeprecations):
                 raise PathError(f"{ptype} is writeable: {abs_path!r}")
             if "X" in mode and os.access(abs_path, os.X_OK):
                 raise PathError(f"{ptype} is executable: {abs_path!r}")
-
-        self._relative = path
-        self._absolute = abs_path
         self._cwd = cwd
         self._mode = mode
         self._is_url = is_url
-        self._is_fsspec = is_fsspec
         self._url_data = url_data
 
     @property
