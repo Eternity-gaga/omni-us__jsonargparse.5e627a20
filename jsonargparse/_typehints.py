@@ -1003,8 +1003,6 @@ def is_subclass_spec(val):
 def subclass_spec_as_namespace(val, prev_val=None):
     if not isinstance(val, (str, dict, Namespace, NestedArg)):
         return None
-    if isinstance(val, str):
-        return Namespace(class_path=val)
     if isinstance(val, NestedArg):
         key, val = val
         if "." not in key:
@@ -1018,10 +1016,6 @@ def subclass_spec_as_namespace(val, prev_val=None):
                 root_key = "init_args"
                 val = NestedArg(key=key, val=val)
         val = Namespace({root_key: val})
-        if isinstance(prev_val, str):
-            prev_val = Namespace(class_path=prev_val)
-        elif inspect.isclass(prev_val):
-            prev_val = Namespace(class_path=get_import_path(prev_val))
     if isinstance(val, dict):
         val = Namespace(val)
     if "init_args" in val and isinstance(val["init_args"], dict):
