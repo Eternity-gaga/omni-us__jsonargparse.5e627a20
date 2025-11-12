@@ -211,76 +211,14 @@ class ActionTypeHint(Action):
             self._supports_append = self.supports_append(self._typehint)
             self.default = self.normalize_default(self.default)
 
-    def normalize_default(self, default):
-        is_subclass_type = self.is_subclass_typehint(self._typehint, all_subtypes=False)
-        if isinstance(default, LazyInitBaseClass):
-            default = default.lazy_get_init_data()
-        elif is_dataclass_like(default.__class__):
-            from ._signatures import dataclass_to_dict
-
-            default = dataclass_to_dict(default)
-        elif is_subclass_type and isinstance(default, dict) and "class_path" in default:
-            default = subclass_spec_as_namespace(default)
-            default.class_path = normalize_import_path(default.class_path, self._typehint)
-        elif is_enum_type(self._typehint) and isinstance(default, Enum):
-            default = default.name
-        elif is_callable_type(self._typehint) and callable(default) and not inspect.isclass(default):
-            default = get_import_path(default)
-        elif is_subclass_type and not allow_default_instance.get():
-            from ._parameter_resolvers import UnknownDefault
-
-            default_type = type(default)
-            if not is_subclass(default_type, UnknownDefault) and self.is_subclass_typehint(default_type):
-                raise ValueError("Subclass types require as default either a dict with class_path or a lazy instance.")
-        return default
-
     @staticmethod
-    def prepare_add_argument(args, kwargs, enable_path, container, logger, sub_add_kwargs=None):
-        if "action" in kwargs:
-            raise ValueError("Providing both type and action not allowed.")
-        typehint = kwargs.pop("type")
-        if args[0].startswith("--") and ActionTypeHint.supports_append(typehint):
-            args = tuple(list(args) + [args[0] + "+"])
-        if ActionTypeHint.is_subclass_typehint(typehint, all_subtypes=False):
-            help_option = f"--{args[0]}.help" if args[0][0] != "-" else f"{args[0]}.help"
-            help_action = container.add_argument(help_option, action=_ActionHelpClassPath(baseclass=typehint))
-            if sub_add_kwargs:
-                help_action.sub_add_kwargs = sub_add_kwargs
-        kwargs["action"] = ActionTypeHint(typehint=typehint, enable_path=enable_path, logger=logger)
-        return args
-
-    @staticmethod
-    def is_supported_typehint(typehint, full=False):
-        """Whether the given type hint is supported."""
-        typehint = get_unaliased_type(typehint)
-
-        supported = (
-            typehint in root_types
-            or get_typehint_origin(typehint) in root_types
-            or get_registered_type(typehint) is not None
-            or is_subclass(typehint, Enum)
-            or is_dataclass_like(typehint)
-            or ActionTypeHint.is_subclass_typehint(typehint)
-        )
-        if full and supported:
-            typehint_origin = get_typehint_origin(typehint) or typehint
-            if typehint not in root_types and typehint_origin in root_types and typehint_origin not in literal_types:
-                num_supported_args = 0
-                subtypes = getattr(typehint, "__args__", [])
-                subtypes = [s for s in subtypes if s is not NoneType]
-                for subtype in subtypes:
-                    if (
-                        subtype == Ellipsis
-                        or (typehint_origin == type and isinstance(subtype, TypeVar))
-                        or subtype in leaf_types
-                        or ActionTypeHint.is_supported_typehint(subtype, full=True)
-                    ):
-                        num_supported_args += 1
-                    elif typehint_origin != Union:
-                        return False
-                if typehint_origin == Union and subtypes and num_supported_args == 0:
-                    return False
-        return supported
+    @contextmanager
+    def sub_defaults_context():
+        t = sub_defaults.set(True)
+        try:
+            yield
+        finally:
+            sub_defaults.reset(t)
 
     @staticmethod
     def is_subclass_typehint(typehint, all_subtypes=True, also_lists=False):
@@ -302,147 +240,6 @@ class ActionTypeHint(Action):
             and not is_dataclass_like(typehint)
             and typehint_origin is None
             and not is_subclass(typehint, (Path, Enum))
-        )
-
-    @staticmethod
-    def is_return_subclass_typehint(typehint):
-        typehint = get_unaliased_type(get_optional_arg(get_unaliased_type(typehint)))
-        typehint_origin = get_typehint_origin(typehint)
-        if typehint_origin in callable_origin_types:
-            return_type = get_callable_return_type(typehint)
-            if ActionTypeHint.is_subclass_typehint(return_type):
-                return True
-        return False
-
-    @staticmethod
-    def is_mapping_typehint(typehint):
-        typehint = get_unaliased_type(typehint)
-        typehint_origin = get_typehint_origin(typehint) or typehint
-        if (
-            typehint in mapping_origin_types
-            or typehint_origin in mapping_origin_types
-            or is_optional(typehint, tuple(mapping_origin_types))
-        ):
-            return True
-        return False
-
-    @staticmethod
-    def is_callable_typehint(typehint, all_subtypes=True):
-        typehint = get_unaliased_type(typehint)
-        typehint_origin = get_typehint_origin(typehint)
-        if typehint_origin == Union:
-            subtypes = [a for a in typehint.__args__ if a != NoneType]
-            test = all if all_subtypes else any
-            return test(ActionTypeHint.is_callable_typehint(s) for s in subtypes)
-        return typehint_origin in callable_origin_types or typehint in callable_origin_types
-
-    def is_init_arg_mapping_typehint(self, key, cfg):
-        result = False
-        class_path = cfg.get(f"{self.dest}.class_path")
-        if (
-            isinstance(class_path, str)
-            and key.startswith(f"{self.dest}.init_args.")
-            and self.is_subclass_typehint(self)
-        ):
-            sub_add_kwargs = dict(self.sub_add_kwargs)
-            sub_add_kwargs.pop("linked_targets", None)
-            parser = ActionTypeHint.get_class_parser(class_path, sub_add_kwargs=sub_add_kwargs)
-            key = re.sub(f"^{self.dest}.init_args.", "", key)
-            typehint = getattr(_find_action(parser, key), "_typehint", None)
-            result = self.is_mapping_typehint(typehint)
-        return result
-
-    @staticmethod
-    def parse_argv_item(arg_string):
-        parser = subclass_arg_parser.get()
-        action = None
-        sep = None
-        if arg_string.startswith("--"):
-            arg_base, explicit_arg = (arg_string, None)
-            if "=" in arg_string:
-                arg_base, sep, explicit_arg = arg_string.partition("=")
-            if "." in arg_base and arg_base not in parser._option_string_actions:
-                action = _find_parent_action(parser, arg_base[2:])
-
-        typehint = typehint_from_action(action)
-        if typehint:
-            if parse_optional_num_return == 4:
-                return action, arg_base, sep, explicit_arg
-            return action, arg_base, explicit_arg
-        return None
-
-    @staticmethod
-    def discard_init_args_on_class_path_change(parser_or_action, prev_cfg, cfg):
-        if isinstance(prev_cfg, dict):
-            return
-        keys = list(prev_cfg.keys(branches=True))
-        num = 0
-        while num < len(keys):
-            key = keys[num]
-            prev_val = prev_cfg.get(key)
-            val = cfg.get(key)
-            if is_subclass_spec(prev_val) and is_subclass_spec(val):
-                action = parser_or_action
-                if not isinstance(parser_or_action, ActionTypeHint):
-                    action = _find_action(parser_or_action, key)
-                if isinstance(action, ActionTypeHint):
-                    discard_init_args_on_class_path_change(action, prev_val, val)
-                    prev_sub_cfg = prev_val.get("init_args")
-                    if prev_sub_cfg:
-                        sub_add_kwargs = getattr(action, "sub_add_kwargs", {})
-                        subparser = ActionTypeHint.get_class_parser(val["class_path"], sub_add_kwargs)
-                        sub_cfg = val.get("init_args", Namespace())
-                        ActionTypeHint.discard_init_args_on_class_path_change(subparser, prev_sub_cfg, sub_cfg)
-                    keys = keys[: num + 1] + [k for k in keys[num + 1 :] if not k.startswith(key + ".")]
-            num += 1
-
-    @staticmethod
-    @contextmanager
-    def subclass_arg_context(parser):
-        subclass_arg_parser.set(parser)
-        yield
-
-    @staticmethod
-    @contextmanager
-    def allow_default_instance_context():
-        token = allow_default_instance.set(True)
-        try:
-            yield
-        finally:
-            allow_default_instance.reset(token)
-
-    @staticmethod
-    @contextmanager
-    def sub_defaults_context():
-        t = sub_defaults.set(True)
-        try:
-            yield
-        finally:
-            sub_defaults.reset(t)
-
-    @staticmethod
-    def add_sub_defaults(parser, cfg):
-        def skip_sub_defaults_apply(v):
-            return not (
-                isinstance(v, (str, Namespace))
-                or is_subclass_spec(v)
-                or (isinstance(v, list) and any(is_subclass_spec(e) for e in v))
-                or (isinstance(v, dict) and any(is_subclass_spec(e) for e in v.values()))
-            )
-
-        with ActionTypeHint.sub_defaults_context():
-            parser._apply_actions(cfg, skip_fn=skip_sub_defaults_apply)
-
-    @staticmethod
-    def supports_append(action):
-        typehint = typehint_from_action(action)
-        typehint_origin = get_typehint_origin(typehint)
-        return typehint and (
-            typehint_origin in sequence_origin_types
-            or (
-                typehint_origin == Union
-                and any(get_typehint_origin(x) in sequence_origin_types for x in typehint.__args__)
-            )
         )
 
     @staticmethod
@@ -479,37 +276,56 @@ class ActionTypeHint(Action):
                 logger=self.logger,
             )
 
-    def __call__(self, *args, **kwargs):
-        """Parses an argument validating against the corresponding type hint.
+    @staticmethod
+    def is_supported_typehint(typehint, full=False):
+        """Whether the given type hint is supported."""
+        typehint = get_unaliased_type(typehint)
 
-        Raises:
-            TypeError: If the argument is not valid.
-        """
-        if len(args) == 0:
-            kwargs["_typehint"] = self._typehint
-            kwargs["_enable_path"] = self._enable_path
-            if "nargs" in kwargs and kwargs["nargs"] == 0:
-                raise ValueError("ActionTypeHint does not allow nargs=0.")
-            return ActionTypeHint(**kwargs)
-        cfg, val, opt_str = args[1:]
-        if not (self.nargs == "?" and val is None):
-            if isinstance(opt_str, str) and opt_str.startswith(f"--{self.dest}."):
-                if opt_str.startswith(f"--{self.dest}.init_args."):
-                    sub_opt = opt_str[len(f"--{self.dest}.init_args.") :]
-                else:
-                    sub_opt = opt_str[len(f"--{self.dest}.") :]
-                val = NestedArg(key=sub_opt, val=val)
-            append = opt_str == f"--{self.dest}+"
-            val = self._check_type_(val, append=append, cfg=cfg)
-            if is_subclass_spec(val):
-                prev_val = cfg.get(self.dest)
-                if is_subclass_spec(prev_val) and "init_args" in prev_val:
-                    ActionTypeHint.discard_init_args_on_class_path_change(
-                        self,
-                        prev_val.init_args,
-                        val.get("init_args"),
-                    )
-        cfg.update(val, self.dest)
+        supported = (
+            typehint in root_types
+            or get_typehint_origin(typehint) in root_types
+            or get_registered_type(typehint) is not None
+            or is_subclass(typehint, Enum)
+            or is_dataclass_like(typehint)
+            or ActionTypeHint.is_subclass_typehint(typehint)
+        )
+        if full and supported:
+            typehint_origin = get_typehint_origin(typehint) or typehint
+            if typehint not in root_types and typehint_origin in root_types and typehint_origin not in literal_types:
+                num_supported_args = 0
+                subtypes = getattr(typehint, "__args__", [])
+                subtypes = [s for s in subtypes if s is not NoneType]
+                for subtype in subtypes:
+                    if (
+                        subtype == Ellipsis
+                        or (typehint_origin == type and isinstance(subtype, TypeVar))
+                        or subtype in leaf_types
+                        or ActionTypeHint.is_supported_typehint(subtype, full=True)
+                    ):
+                        num_supported_args += 1
+                    elif typehint_origin != Union:
+                        return False
+                if typehint_origin == Union and subtypes and num_supported_args == 0:
+                    return False
+        return supported
+
+    @staticmethod
+    def parse_argv_item(arg_string):
+        parser = subclass_arg_parser.get()
+        action = None
+        sep = None
+        if arg_string.startswith("--"):
+            arg_base, explicit_arg = (arg_string, None)
+            if "=" in arg_string:
+                arg_base, sep, explicit_arg = arg_string.partition("=")
+            if "." in arg_base and arg_base not in parser._option_string_actions:
+                action = _find_parent_action(parser, arg_base[2:])
+
+        typehint = typehint_from_action(action)
+        if typehint:
+            if parse_optional_num_return == 4:
+                return action, arg_base, sep, explicit_arg
+            return action, arg_base, explicit_arg
         return None
 
     def _check_type(self, value, append=False, cfg=None):
@@ -567,56 +383,52 @@ class ActionTypeHint(Action):
                 raise TypeError(f'Parser key "{self.dest}"{elem}:\n{error}') from ex
         return value if islist else value[0]
 
-    def instantiate_classes(self, value):
-        islist = _is_action_value_list(self)
-        if not islist:
-            value = [value]
-        sub_add_kwargs = getattr(self, "sub_add_kwargs", {})
-        for num, val in enumerate(value):
-            value[num] = adapt_typehints(
-                val,
-                self._typehint,
-                default=self.default,
-                instantiate_classes=True,
-                sub_add_kwargs=sub_add_kwargs,
-                logger=self.logger,
-            )
-        return value if islist else value[0]
+    @staticmethod
+    def is_callable_typehint(typehint, all_subtypes=True):
+        typehint = get_unaliased_type(typehint)
+        typehint_origin = get_typehint_origin(typehint)
+        if typehint_origin == Union:
+            subtypes = [a for a in typehint.__args__ if a != NoneType]
+            test = all if all_subtypes else any
+            return test(ActionTypeHint.is_callable_typehint(s) for s in subtypes)
+        return typehint_origin in callable_origin_types or typehint in callable_origin_types
+
+    def is_init_arg_mapping_typehint(self, key, cfg):
+        result = False
+        class_path = cfg.get(f"{self.dest}.class_path")
+        if (
+            isinstance(class_path, str)
+            and key.startswith(f"{self.dest}.init_args.")
+            and self.is_subclass_typehint(self)
+        ):
+            sub_add_kwargs = dict(self.sub_add_kwargs)
+            sub_add_kwargs.pop("linked_targets", None)
+            parser = ActionTypeHint.get_class_parser(class_path, sub_add_kwargs=sub_add_kwargs)
+            key = re.sub(f"^{self.dest}.init_args.", "", key)
+            typehint = getattr(_find_action(parser, key), "_typehint", None)
+            result = self.is_mapping_typehint(typehint)
+        return result
 
     @staticmethod
-    def get_class_parser(val_class, sub_add_kwargs=None, skip_args=0):
-        if isinstance(val_class, str):
-            val_class = import_object(val_class)
-        kwargs = dict(sub_add_kwargs) if sub_add_kwargs else {}
-        if skip_args:
-            kwargs.setdefault("skip", set()).add(skip_args)
-        parser = parent_parser.get()
-        parser = type(parser)(exit_on_error=False, logger=parser.logger)
-        remove_actions(parser, (ActionConfigFile, _ActionPrintConfig))
-        if inspect.isclass(val_class):
-            parser.add_class_arguments(val_class, **kwargs)
-        else:
-            parser.add_function_arguments(val_class, **kwargs)
+    @contextmanager
+    def allow_default_instance_context():
+        token = allow_default_instance.set(True)
+        try:
+            yield
+        finally:
+            allow_default_instance.reset(token)
 
-        if "linked_targets" in kwargs and parser.required_args:
-            for key in kwargs["linked_targets"]:
-                if key in parser.required_args:
-                    parser.required_args.remove(key)
-
-        for link_kwargs in nested_links.get():
-            parser.link_arguments(**link_kwargs)
-
-        return parser
-
-    def extra_help(self):
-        extra = ""
-        if self.is_subclass_typehint(self, all_subtypes=False) or get_typehint_origin(
-            self._typehint
-        ) in callable_origin_types.union({Type, type}):
-            class_paths = get_all_subclass_paths(self._typehint)
-            if class_paths:
-                extra = ", known subclasses: " + ", ".join(class_paths)
-        return extra
+    @staticmethod
+    def is_mapping_typehint(typehint):
+        typehint = get_unaliased_type(typehint)
+        typehint_origin = get_typehint_origin(typehint) or typehint
+        if (
+            typehint in mapping_origin_types
+            or typehint_origin in mapping_origin_types
+            or is_optional(typehint, tuple(mapping_origin_types))
+        ):
+            return True
+        return False
 
     def completer(self, prefix, **kwargs):
         """Used by argcomplete, validates value and shows expected type."""
@@ -645,6 +457,194 @@ class ActionTypeHint(Action):
                 msg = "value not yet valid, "
             msg += "expected type " + type_to_str(self._typehint)
             return argcomplete_warn_redraw_prompt(prefix, msg)
+
+    @staticmethod
+    def is_return_subclass_typehint(typehint):
+        typehint = get_unaliased_type(get_optional_arg(get_unaliased_type(typehint)))
+        typehint_origin = get_typehint_origin(typehint)
+        if typehint_origin in callable_origin_types:
+            return_type = get_callable_return_type(typehint)
+            if ActionTypeHint.is_subclass_typehint(return_type):
+                return True
+        return False
+
+    @staticmethod
+    def supports_append(action):
+        typehint = typehint_from_action(action)
+        typehint_origin = get_typehint_origin(typehint)
+        return typehint and (
+            typehint_origin in sequence_origin_types
+            or (
+                typehint_origin == Union
+                and any(get_typehint_origin(x) in sequence_origin_types for x in typehint.__args__)
+            )
+        )
+
+    @staticmethod
+    def get_class_parser(val_class, sub_add_kwargs=None, skip_args=0):
+        if isinstance(val_class, str):
+            val_class = import_object(val_class)
+        kwargs = dict(sub_add_kwargs) if sub_add_kwargs else {}
+        if skip_args:
+            kwargs.setdefault("skip", set()).add(skip_args)
+        parser = parent_parser.get()
+        parser = type(parser)(exit_on_error=False, logger=parser.logger)
+        remove_actions(parser, (ActionConfigFile, _ActionPrintConfig))
+        if inspect.isclass(val_class):
+            parser.add_class_arguments(val_class, **kwargs)
+        else:
+            parser.add_function_arguments(val_class, **kwargs)
+
+        if "linked_targets" in kwargs and parser.required_args:
+            for key in kwargs["linked_targets"]:
+                if key in parser.required_args:
+                    parser.required_args.remove(key)
+
+        for link_kwargs in nested_links.get():
+            parser.link_arguments(**link_kwargs)
+
+        return parser
+
+    @staticmethod
+    def prepare_add_argument(args, kwargs, enable_path, container, logger, sub_add_kwargs=None):
+        if "action" in kwargs:
+            raise ValueError("Providing both type and action not allowed.")
+        typehint = kwargs.pop("type")
+        if args[0].startswith("--") and ActionTypeHint.supports_append(typehint):
+            args = tuple(list(args) + [args[0] + "+"])
+        if ActionTypeHint.is_subclass_typehint(typehint, all_subtypes=False):
+            help_option = f"--{args[0]}.help" if args[0][0] != "-" else f"{args[0]}.help"
+            help_action = container.add_argument(help_option, action=_ActionHelpClassPath(baseclass=typehint))
+            if sub_add_kwargs:
+                help_action.sub_add_kwargs = sub_add_kwargs
+        kwargs["action"] = ActionTypeHint(typehint=typehint, enable_path=enable_path, logger=logger)
+        return args
+
+    def __call__(self, *args, **kwargs):
+        """Parses an argument validating against the corresponding type hint.
+
+        Raises:
+            TypeError: If the argument is not valid.
+        """
+        if len(args) == 0:
+            kwargs["_typehint"] = self._typehint
+            kwargs["_enable_path"] = self._enable_path
+            if "nargs" in kwargs and kwargs["nargs"] == 0:
+                raise ValueError("ActionTypeHint does not allow nargs=0.")
+            return ActionTypeHint(**kwargs)
+        cfg, val, opt_str = args[1:]
+        if not (self.nargs == "?" and val is None):
+            if isinstance(opt_str, str) and opt_str.startswith(f"--{self.dest}."):
+                if opt_str.startswith(f"--{self.dest}.init_args."):
+                    sub_opt = opt_str[len(f"--{self.dest}.init_args.") :]
+                else:
+                    sub_opt = opt_str[len(f"--{self.dest}.") :]
+                val = NestedArg(key=sub_opt, val=val)
+            append = opt_str == f"--{self.dest}+"
+            val = self._check_type_(val, append=append, cfg=cfg)
+            if is_subclass_spec(val):
+                prev_val = cfg.get(self.dest)
+                if is_subclass_spec(prev_val) and "init_args" in prev_val:
+                    ActionTypeHint.discard_init_args_on_class_path_change(
+                        self,
+                        prev_val.init_args,
+                        val.get("init_args"),
+                    )
+        cfg.update(val, self.dest)
+        return None
+
+    def instantiate_classes(self, value):
+        islist = _is_action_value_list(self)
+        if not islist:
+            value = [value]
+        sub_add_kwargs = getattr(self, "sub_add_kwargs", {})
+        for num, val in enumerate(value):
+            value[num] = adapt_typehints(
+                val,
+                self._typehint,
+                default=self.default,
+                instantiate_classes=True,
+                sub_add_kwargs=sub_add_kwargs,
+                logger=self.logger,
+            )
+        return value if islist else value[0]
+
+    @staticmethod
+    def discard_init_args_on_class_path_change(parser_or_action, prev_cfg, cfg):
+        if isinstance(prev_cfg, dict):
+            return
+        keys = list(prev_cfg.keys(branches=True))
+        num = 0
+        while num < len(keys):
+            key = keys[num]
+            prev_val = prev_cfg.get(key)
+            val = cfg.get(key)
+            if is_subclass_spec(prev_val) and is_subclass_spec(val):
+                action = parser_or_action
+                if not isinstance(parser_or_action, ActionTypeHint):
+                    action = _find_action(parser_or_action, key)
+                if isinstance(action, ActionTypeHint):
+                    discard_init_args_on_class_path_change(action, prev_val, val)
+                    prev_sub_cfg = prev_val.get("init_args")
+                    if prev_sub_cfg:
+                        sub_add_kwargs = getattr(action, "sub_add_kwargs", {})
+                        subparser = ActionTypeHint.get_class_parser(val["class_path"], sub_add_kwargs)
+                        sub_cfg = val.get("init_args", Namespace())
+                        ActionTypeHint.discard_init_args_on_class_path_change(subparser, prev_sub_cfg, sub_cfg)
+                    keys = keys[: num + 1] + [k for k in keys[num + 1 :] if not k.startswith(key + ".")]
+            num += 1
+
+    @staticmethod
+    def add_sub_defaults(parser, cfg):
+        def skip_sub_defaults_apply(v):
+            return not (
+                isinstance(v, (str, Namespace))
+                or is_subclass_spec(v)
+                or (isinstance(v, list) and any(is_subclass_spec(e) for e in v))
+                or (isinstance(v, dict) and any(is_subclass_spec(e) for e in v.values()))
+            )
+
+        with ActionTypeHint.sub_defaults_context():
+            parser._apply_actions(cfg, skip_fn=skip_sub_defaults_apply)
+
+    def extra_help(self):
+        extra = ""
+        if self.is_subclass_typehint(self, all_subtypes=False) or get_typehint_origin(
+            self._typehint
+        ) in callable_origin_types.union({Type, type}):
+            class_paths = get_all_subclass_paths(self._typehint)
+            if class_paths:
+                extra = ", known subclasses: " + ", ".join(class_paths)
+        return extra
+
+    def normalize_default(self, default):
+        is_subclass_type = self.is_subclass_typehint(self._typehint, all_subtypes=False)
+        if isinstance(default, LazyInitBaseClass):
+            default = default.lazy_get_init_data()
+        elif is_dataclass_like(default.__class__):
+            from ._signatures import dataclass_to_dict
+
+            default = dataclass_to_dict(default)
+        elif is_subclass_type and isinstance(default, dict) and "class_path" in default:
+            default = subclass_spec_as_namespace(default)
+            default.class_path = normalize_import_path(default.class_path, self._typehint)
+        elif is_enum_type(self._typehint) and isinstance(default, Enum):
+            default = default.name
+        elif is_callable_type(self._typehint) and callable(default) and not inspect.isclass(default):
+            default = get_import_path(default)
+        elif is_subclass_type and not allow_default_instance.get():
+            from ._parameter_resolvers import UnknownDefault
+
+            default_type = type(default)
+            if not is_subclass(default_type, UnknownDefault) and self.is_subclass_typehint(default_type):
+                raise ValueError("Subclass types require as default either a dict with class_path or a lazy instance.")
+        return default
+
+    @staticmethod
+    @contextmanager
+    def subclass_arg_context(parser):
+        subclass_arg_parser.set(parser)
+        yield
 
 
 def raise_unexpected_value(message: str, val: Any = inspect._empty, exception: Optional[Exception] = None) -> NoReturn:
