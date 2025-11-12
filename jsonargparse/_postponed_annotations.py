@@ -315,9 +315,9 @@ def evaluate_postponed_annotations(params, component, parent, logger):
         return
     try:
         if (
-            is_dataclass(parent)
+            not component.__qualname__.startswith("." + parent.__name__)
+            and is_dataclass(parent)
             and component.__name__ == "__init__"
-            and not component.__qualname__.startswith(parent.__name__ + ".")
         ):
             types = get_types(parent, logger)
         else:
