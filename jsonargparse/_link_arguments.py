@@ -373,8 +373,6 @@ class ActionLink(Action):
             params["source"] = tuple(k[len(f"{action.dest}.") :] for k in params["source"])
             params["target"] = params["target"][len(f"{action.dest}.init_args.") :]
             return params
-
-        links = []
         for link in get_link_actions(parser, "instantiate"):
             if link.target[1] is action and is_nested_instantiation_link(link):
                 links.append(trim_param_keys(link.get_kwargs()))
