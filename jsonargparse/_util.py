@@ -156,10 +156,12 @@ class CachedStdin(StringIO):
     """Used to allow reading sys.stdin multiple times."""
 
 
-def get_cached_stdin() -> CachedStdin:
-    if not isinstance(sys.stdin, CachedStdin):
-        sys.stdin = CachedStdin(sys.stdin.read())
-    return sys.stdin
+def get_cached_stdin() ->CachedStdin:
+    """Returns a cached version of stdin that can be read multiple times."""
+    if not hasattr(CachedStdin, '_instance'):
+        CachedStdin._instance = CachedStdin(sys.stdin.read())
+        CachedStdin._instance.seek(0)
+    return CachedStdin._instance
 
 
 def read_cached_stdin() -> str:
