@@ -339,17 +339,6 @@ class ActionTypeHint(Action):
     def is_init_arg_mapping_typehint(self, key, cfg):
         result = False
         class_path = cfg.get(f"{self.dest}.class_path")
-        if (
-            isinstance(class_path, str)
-            and key.startswith(f"{self.dest}.init_args.")
-            and self.is_subclass_typehint(self)
-        ):
-            sub_add_kwargs = dict(self.sub_add_kwargs)
-            sub_add_kwargs.pop("linked_targets", None)
-            parser = ActionTypeHint.get_class_parser(class_path, sub_add_kwargs=sub_add_kwargs)
-            key = re.sub(f"^{self.dest}.init_args.", "", key)
-            typehint = getattr(_find_action(parser, key), "_typehint", None)
-            result = self.is_mapping_typehint(typehint)
         return result
 
     @staticmethod
