@@ -519,22 +519,17 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
             raise SourceNotAvailable(f"Problems getting source code for {self.component}: {ex}") from ex
 
     def visit_Assign(self, node):
-        do_generic_visit = True
+        """Handle assignment nodes in the AST, tracking dictionary assignments and value usage."""
+        if ast_is_dict_assign(node):
+            for target in ast_get_assign_targets(node):
+                self.dict_assigns[ast.dump(target)] = node
         for key, value in self.find_values.items():
+            value_dump = ast.dump(value)
             if ast_is_assign_with_value(node, value):
                 self.add_value(key, node)
-                do_generic_visit = False
-                break
             elif ast_is_dict_assign_with_value(node, value):
                 self.add_value(key, node)
-                do_generic_visit = False
-        if do_generic_visit:
-            if ast_is_dict_assign(node):
-                for target in [deepcopy(t) for t in ast_get_assign_targets(node)]:
-                    target.ctx = ast.Load()
-                    self.dict_assigns[ast.dump(target)] = node
-            else:
-                self.generic_visit(node)
+        self.generic_visit(node)
 
     def visit_AnnAssign(self, node):
         if node.value is not None:
