@@ -333,7 +333,7 @@ class _ActionConfigLoad(Action):
         return instantiator_fn(self.basetype, **value)
 
 
-class _ActionHelpClassPath(Action):
+class _ActionHelpClassPath():
     sub_add_kwargs: Dict[str, Any] = {}
 
     def __init__(self, baseclass=None, **kwargs):
