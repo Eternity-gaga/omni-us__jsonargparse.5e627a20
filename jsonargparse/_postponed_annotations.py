@@ -293,17 +293,6 @@ def get_types(obj: Any, logger: Optional[logging.Logger] = None) -> dict:
     else:
         arg_asts = [(a.target.id, a.annotation) for a in node.body if isinstance(a, ast.AnnAssign)]  # type: ignore[union-attr]
 
-    for name, annotation in arg_asts:
-        if annotation and (name not in types or type_requires_eval(types[name])):
-            try:
-                if isinstance(annotation, ast.Constant) and annotation.value in aliases:
-                    types[name] = aliases[annotation.value]
-                else:
-                    arg_type = get_arg_type(annotation, aliases)
-                    types[name] = resolve_forward_refs(arg_type, aliases, logger)
-            except Exception as ex3:
-                types[name] = ex3
-
     if all(isinstance(t, Exception) for t in types.values()):
         raise ex or next(iter(types.values()))
 
