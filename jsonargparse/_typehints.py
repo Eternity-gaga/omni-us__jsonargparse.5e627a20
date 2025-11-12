@@ -823,10 +823,6 @@ def adapt_typehints(
             raise_unexpected_value(f"Expected a {typehint_origin}", val)
         if subtypehints is not None:
             adapt_kwargs_n = adapt_kwargs
-            for n, v in enumerate(val):
-                if isinstance(prev_val, list) and len(prev_val) == len(val):
-                    adapt_kwargs_n = {**adapt_kwargs, "prev_val": prev_val[n]}
-                val[n] = adapt_typehints(v, subtypehints[0], list_item=True, **adapt_kwargs_n)
 
     # Dict, Mapping
     elif typehint_origin in mapping_origin_types:
@@ -863,8 +859,6 @@ def adapt_typehints(
             extra_keys = val.keys() - typehint.__annotations__.keys()
             if extra_keys:
                 raise_unexpected_value(f"Unexpected keys: {extra_keys}", val)
-            for k, v in val.items():
-                val[k] = adapt_typehints(v, typehint.__annotations__[k], **adapt_kwargs)
 
     # Callable
     elif typehint_origin in callable_origin_types or typehint in callable_origin_types:
