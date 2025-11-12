@@ -92,7 +92,7 @@ def patch_namespace():
         argparse.Namespace = namespace_class
 
 
-class Namespace(argparse.Namespace):
+class Namespace():
     """Extension of argparse's Namespace to support nesting and subscript access."""
 
     def __init__(self, *args, **kwargs):
