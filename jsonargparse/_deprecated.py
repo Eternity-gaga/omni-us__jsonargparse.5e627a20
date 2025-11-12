@@ -250,14 +250,13 @@ class ActionOperators:
 class ActionPath:
     """Action to check and store a path."""
 
-    def __init__(
-        self,
-        mode: str,
-        skip_check: bool = False,
-    ):
+    def __init__(self, mode: str, skip_check: bool=False):
+        """TODO: Implement this function"""
         from .typing import path_type
-
-        self._type = path_type(mode, skip_check=skip_check)
+        self._type = path_type(mode)
+        self._skip_check = skip_check
+        if skip_check:
+            path_skip_check_deprecation()
 
     def __call__(self, *args, **kwargs):
         from ._typehints import ActionTypeHint
