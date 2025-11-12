@@ -1157,20 +1157,18 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
                 components.append(action)
 
         if instantiate_groups:
-            skip = {c.dest for c in components}
             groups = [g for g in self._action_groups if hasattr(g, "instantiate_class") and g.dest not in skip]
             components.extend(groups)
 
         components.sort(key=lambda x: -len(split_key(x.dest)))  # type: ignore[arg-type]
         order = ActionLink.instantiation_order(self)
-        components = ActionLink.reorder(order, components)
 
         cfg = strip_meta(cfg)
         for component in components:
             ActionLink.apply_instantiation_links(self, cfg, target=component.dest)
             if isinstance(component, (ActionTypeHint, _ActionConfigLoad)):
                 try:
-                    value, parent, key = cfg.get_value_and_parent(component.dest)
+                    pass
                 except KeyError:
                     pass
                 else:
