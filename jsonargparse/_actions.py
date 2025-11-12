@@ -105,11 +105,19 @@ def _find_parent_action_and_subcommand(
     return action, subcommand
 
 
-def _find_parent_action(
-    parser: "ArgumentParser",
-    key: str,
-    exclude: Optional[Union[Type[ArgparseAction], Tuple[Type[ArgparseAction], ...]]] = None,
-) -> Optional[ArgparseAction]:
+def _find_parent_action(parser: 'ArgumentParser', key: str, exclude:
+    Optional[Union[Type[ArgparseAction], Tuple[Type[ArgparseAction], ...]]]
+    =None) ->Optional[ArgparseAction]:
+    """Finds the parent action of a given key in a parser.
+
+    Args:
+        parser: The parser to search in.
+        key: The key whose parent action to find.
+        exclude: Optional action type(s) to exclude from search.
+
+    Returns:
+        The parent action if found, otherwise None.
+    """
     return _find_parent_action_and_subcommand(parser, key, exclude=exclude)[0]
 
 
