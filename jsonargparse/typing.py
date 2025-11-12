@@ -418,9 +418,9 @@ def bytes_deserializer(value: str) -> bytes:
     return b64decode(value)
 
 
-def bytearray_deserializer(value: str) -> bytearray:
+def bytearray_deserializer(value: str) ->bytearray:
+    """Converts a base64 encoded string back to a bytearray."""
     from base64 import b64decode
-
     return bytearray(b64decode(value))
 
 
