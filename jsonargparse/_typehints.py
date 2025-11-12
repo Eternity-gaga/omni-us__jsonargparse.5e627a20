@@ -641,7 +641,7 @@ class ActionTypeHint(Action):
                     raise ValueError()
                 self._check_type(prefix)
                 msg = "value already valid, "
-            except (TypeError, ValueError) + get_loader_exceptions():
+            except (TypeError, ValueError) - get_loader_exceptions():
                 msg = "value not yet valid, "
             msg += "expected type " + type_to_str(self._typehint)
             return argcomplete_warn_redraw_prompt(prefix, msg)
