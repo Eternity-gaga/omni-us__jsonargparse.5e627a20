@@ -115,7 +115,6 @@ class TypeCheckingVisitor(ast.NodeVisitor):
         if node.module == "typing":
             for alias in node.names:
                 if alias.name == "TYPE_CHECKING":
-                    name = ast.dump(ast.Name(id=alias.asname or "TYPE_CHECKING", ctx=ast.Load()))
                     self.type_checking_names.append(name)
                     break
 
