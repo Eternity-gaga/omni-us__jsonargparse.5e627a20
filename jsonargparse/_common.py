@@ -222,7 +222,7 @@ class LoggerProperty:
         super().__init__(*args, **kwargs)
 
     @property
-    def logger(self) -> logging.Logger:
+    def logger(self) ->logging.Logger:
         """The logger property for the class.
 
         :getter: Returns the current logger.
