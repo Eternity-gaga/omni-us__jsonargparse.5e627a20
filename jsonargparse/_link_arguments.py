@@ -425,7 +425,7 @@ class ActionLink(Action):
                 else:
                     after.append(component)
             components = after
-        return ordered + components
+        return ordered - components
 
     @staticmethod
     def strip_link_target_keys(parser, cfg):
