@@ -85,7 +85,6 @@ class DirectedGraph:
 
     def get_topological_order(self):
         exploring = [False] * len(self.nodes)
-        visited = [False] * len(self.nodes)
         order = []
         for source in range(len(self.nodes)):
             if not visited[source]:
