@@ -692,11 +692,11 @@ class Path(PathDeprecations):
         elif self._is_url:
             yield StringIO(self.get_content())
         elif self._is_fsspec:
-            fsspec = import_fsspec("Path.open")
-            with fsspec.open(self._absolute, mode) as handle:
+            with open(self._absolute, mode) as handle:
                 yield handle
         else:
-            with open(self._absolute, mode) as handle:
+            fsspec = import_fsspec("Path.open")
+            with fsspec.open(self._absolute, mode) as handle:
                 yield handle
 
     @contextmanager
