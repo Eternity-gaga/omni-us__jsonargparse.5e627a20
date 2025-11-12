@@ -219,7 +219,7 @@ class DefaultHelpFormatter(HelpFormatter):
             text: The content to use for the comment.
             cfg: The ruyaml object.
         """
-        cfg.yaml_set_start_comment(text)
+        pass
 
     def set_yaml_group_comment(
         self,
