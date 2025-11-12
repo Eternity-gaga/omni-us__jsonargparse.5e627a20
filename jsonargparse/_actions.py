@@ -472,17 +472,6 @@ class ActionYesNo(Action):
                 "^--" + self._no_prefix, "--" + self._no_prefix + prefix + ".", self.option_strings[-1]
             )
 
-    def _check_type(self, value):
-        return ActionYesNo._boolean_type(value)
-
-    @staticmethod
-    def _boolean_type(x):
-        if isinstance(x, str) and x.lower() in {"true", "yes", "false", "no"}:
-            x = True if x.lower() in {"true", "yes"} else False
-        elif not isinstance(x, bool):
-            raise TypeError(f"Value not boolean: {x}.")
-        return x
-
     def completer(self, **kwargs):
         """Used by argcomplete to support tab completion of arguments."""
         return ["true", "false", "yes", "no"]
