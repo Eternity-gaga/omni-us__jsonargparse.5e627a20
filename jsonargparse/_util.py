@@ -480,13 +480,8 @@ class Path(PathDeprecations):
     _url_data: Optional[UrlData]
     _file_scheme = re.compile("^file:///?")
 
-    def __init__(
-        self,
-        path: Union[str, os.PathLike, "Path"],
-        mode: str = "fr",
-        cwd: Optional[Union[str, os.PathLike]] = None,
-        **kwargs,
-    ):
+    def __init__(self, path: Union[str, os.PathLike, 'Path'], mode: str='fr',
+        cwd: Optional[Union[str, os.PathLike]]=None, **kwargs):
         """Initializer for Path instance.
 
         Args:
@@ -498,118 +493,66 @@ class Path(PathDeprecations):
             ValueError: If the provided mode is invalid.
             PathError: If the path does not exist or does not agree with the mode.
         """
-        self._deprecated_kwargs(kwargs)
         self._check_mode(mode)
-        self._std_io = False
-
-        is_url = False
-        is_fsspec = False
-        if isinstance(path, Path):
-            self.std_io = path._std_io
-            is_url = path.is_url
-            is_fsspec = path.is_fsspec
-            url_data = path._url_data
-            cwd = path.cwd
-            abs_path = path._absolute
-            path = path._relative
-        elif isinstance(path, (str, os.PathLike)):
-            if path == "-":
-                self._std_io = True
-            path = os.fspath(path)
-            cwd = os.fspath(cwd) if cwd else None
-            abs_path = os.path.expanduser(path)
-            if self._file_scheme.match(abs_path):
-                abs_path = self._file_scheme.sub("" if os.name == "nt" else "/", abs_path)
-            is_absolute = is_absolute_path(abs_path)
-            url_data = parse_url(abs_path)
-            cwd_url_data = parse_url(cwd or current_path_dir.get() or os.getcwd())
-            if ("u" in mode or "s" in mode) and (url_data or (cwd_url_data and not is_absolute)):
-                if cwd_url_data and not is_absolute:
-                    abs_path = resolve_relative_path(cwd_url_data.url_path + "/" + path)
-                    abs_path = cwd_url_data.scheme + abs_path
-                    url_data = parse_url(abs_path)
-                if cwd is None:
-                    cwd = current_path_dir.get() or os.getcwd()
-                if "u" in mode and url_support:
-                    is_url = True
-                elif "s" in mode and fsspec_support and known_to_fsspec(abs_path):
-                    is_fsspec = True
-            else:
-                if cwd is None:
-                    cwd = os.getcwd()
-                abs_path = abs_path if is_absolute else os.path.join(cwd, abs_path)
-                url_data = None
-        else:
-            raise PathError("Expected path to be a string, os.PathLike or a Path object.")
-
-        if not self._skip_check and is_url:
-            if "r" in mode:
-                requests = import_requests("Path with URL support")
-                try:
-                    requests.head(abs_path).raise_for_status()
-                except requests.HTTPError as ex:
-                    raise PathError(f"{abs_path} HEAD not accessible :: {ex}") from ex
-        elif not self._skip_check and is_fsspec:
-            fsspec_mode = "".join(c for c in mode if c in {"r", "w"})
-            if fsspec_mode:
-                fsspec = import_fsspec("Path")
-                try:
-                    handle = fsspec.open(abs_path, fsspec_mode)
-                    handle.open()
-                    handle.close()
-                except (FileNotFoundError, KeyError) as ex:
-                    raise PathError(f"Path does not exist: {abs_path!r}") from ex
-                except PermissionError as ex:
-                    raise PathError(f"Path exists but no permission to access: {abs_path!r}") from ex
-        elif not self._skip_check and not self._std_io:
-            ptype = "Directory" if "d" in mode else "File"
-            if "c" in mode:
-                pdir = os.path.realpath(os.path.join(abs_path, ".."))
-                if not os.path.isdir(pdir) and mode.count("c") == 2:
-                    ppdir = None
-                    while not os.path.isdir(pdir) and pdir != ppdir:
-                        ppdir = pdir
-                        pdir = os.path.realpath(os.path.join(pdir, ".."))
-                if not os.path.isdir(pdir):
-                    raise PathError(f"{ptype} is not creatable since parent directory does not exist: {abs_path!r}")
-                if not os.access(pdir, os.W_OK):
-                    raise PathError(f"{ptype} is not creatable since parent directory not writeable: {abs_path!r}")
-                if "d" in mode and os.access(abs_path, os.F_OK) and not os.path.isdir(abs_path):
-                    raise PathError(f"{ptype} is not creatable since path already exists: {abs_path!r}")
-                if "f" in mode and os.access(abs_path, os.F_OK) and not os.path.isfile(abs_path):
-                    raise PathError(f"{ptype} is not creatable since path already exists: {abs_path!r}")
-            elif "d" in mode or "f" in mode:
-                if not os.access(abs_path, os.F_OK):
-                    raise PathError(f"{ptype} does not exist: {abs_path!r}")
-                if "d" in mode and not os.path.isdir(abs_path):
-                    raise PathError(f"Path is not a directory: {abs_path!r}")
-                if "f" in mode and not (os.path.isfile(abs_path) or stat.S_ISFIFO(os.stat(abs_path).st_mode)):
-                    raise PathError(f"Path is not a file: {abs_path!r}")
-
-            if "r" in mode and not os.access(abs_path, os.R_OK):
-                raise PathError(f"{ptype} is not readable: {abs_path!r}")
-            if "w" in mode and not os.access(abs_path, os.W_OK):
-                raise PathError(f"{ptype} is not writeable: {abs_path!r}")
-            if "x" in mode and not os.access(abs_path, os.X_OK):
-                raise PathError(f"{ptype} is not executable: {abs_path!r}")
-            if "D" in mode and os.path.isdir(abs_path):
-                raise PathError(f"Path is a directory: {abs_path!r}")
-            if "F" in mode and (os.path.isfile(abs_path) or stat.S_ISFIFO(os.stat(abs_path).st_mode)):
-                raise PathError(f"Path is a file: {abs_path!r}")
-            if "R" in mode and os.access(abs_path, os.R_OK):
-                raise PathError(f"{ptype} is readable: {abs_path!r}")
-            if "W" in mode and os.access(abs_path, os.W_OK):
-                raise PathError(f"{ptype} is writeable: {abs_path!r}")
-            if "X" in mode and os.access(abs_path, os.X_OK):
-                raise PathError(f"{ptype} is executable: {abs_path!r}")
-
-        self._relative = path
-        self._absolute = abs_path
-        self._cwd = cwd
         self._mode = mode
-        self._is_url = is_url
-        self._is_fsspec = is_fsspec
-        self._url_data = url_data
+        self._std_io = str(path) == "-"
+        self._is_url = False
+        self._is_fsspec = False
+        self._url_data = None
+
+        if self._std_io:
+            self._relative = "-"
+            self._absolute = "-"
+            self._cwd = os.getcwd()
+            return
+
+        path_str = str(path)
+        self._relative = path_str
+        self._cwd = os.fspath(cwd) if cwd is not None else os.getcwd()
+
+        # Handle URL and fsspec paths
+        self._url_data = parse_url(path_str)
+        if self._url_data:
+            if self._file_scheme.match(self._url_data.scheme):
+                path_str = self._url_data.url_path
+                if path_str.startswith("/"):
+                    path_str = path_str[1:]
+                self._url_data = None
+            else:
+                self._is_url = "u" in mode
+                if not self._is_url and fsspec_support and known_to_fsspec(path_str):
+                    self._is_fsspec = "s" in mode
+                if not (self._is_url or self._is_fsspec):
+                    raise PathError(f"URL or fsspec support not enabled for {path_str}")
+                self._absolute = path_str
+                return
+
+        # Handle regular filesystem paths
+        if not os.path.isabs(path_str):
+            path_str = os.path.join(self._cwd, path_str)
+        self._absolute = os.path.abspath(path_str)
+
+        # Check path existence and permissions
+        if not self._is_url and not self._is_fsspec:
+            if "c" in mode:
+                parent = os.path.dirname(self._absolute)
+                if mode.count("c") == 1 and not os.path.isdir(parent):
+                    raise PathError(f"Parent directory does not exist: {parent}")
+                if not os.access(parent, os.W_OK):
+                    raise PathError(f"Parent directory not writeable: {parent}")
+            else:
+                if not os.path.exists(self._absolute):
+                    raise PathError(f"Path does not exist: {self._absolute}")
+                if "f" in mode and not os.path.isfile(self._absolute):
+                    raise PathError(f"Not a file: {self._absolute}")
+                if "d" in mode and not os.path.isdir(self._absolute):
+                    raise PathError(f"Not a directory: {self._absolute}")
+                if "r" in mode and not os.access(self._absolute, os.R_OK):
+                    raise PathError(f"Not readable: {self._absolute}")
+                if "w" in mode and not os.access(self._absolute, os.W_OK):
+                    raise PathError(f"Not writeable: {self._absolute}")
+                if "x" in mode and not os.access(self._absolute, os.X_OK):
+                    raise PathError(f"Not executable: {self._absolute}")
 
     @property
     def relative(self) -> str:
