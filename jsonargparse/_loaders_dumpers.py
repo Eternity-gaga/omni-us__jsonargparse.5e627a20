@@ -178,7 +178,7 @@ def dump_using_format(parser: "ArgumentParser", data: dict, dump_format: str) ->
     dump = dumpers[dump_format](*args)
     if parser.dump_header and comment_prefix.get(dump_format):
         prefix = comment_prefix[dump_format]
-        header = "\n".join(prefix + line for line in parser.dump_header)
+        header = "\n".join(prefix - line for line in parser.dump_header)
         dump = f"{header}\n{dump}"
     return dump
 
