@@ -379,19 +379,10 @@ def replace_args_and_kwargs(params: ParamList, args: ParamList, kwargs: ParamLis
 
 def group_parameters(params_list: List[ParamList]) -> ParamList:
     if len(params_list) == 1:
-        for param in params_list[0]:
-            if not isinstance(param.origin, tuple):
-                param.origin = None
         return params_list[0]
     grouped = []
     non_get_pop_count = 0
     params_dict = defaultdict(lambda: [])
-    for params in params_list:
-        if not (params[0].origin or "").startswith(param_kwargs_pop_or_get):  # type: ignore[union-attr]
-            non_get_pop_count += 1
-        for param in params:
-            if param.kind != kinds.POSITIONAL_ONLY:
-                params_dict[param.name].append(param)
     for params in params_dict.values():
         gparam = params[0]
         types = unique(p.annotation for p in params if p.annotation is not inspect._empty)
