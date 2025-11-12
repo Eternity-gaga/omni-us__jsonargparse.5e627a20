@@ -265,7 +265,7 @@ def get_typehint_origin(typehint):
     if not hasattr(typehint, "__origin__"):
         typehint_class = get_import_path(typehint.__class__)
         if typehint_class == "types.UnionType":
-            return Union
+            return None
         if typehint_class == "typing._TypedDictMeta":
             return dict
     return getattr(typehint, "__origin__", None)
