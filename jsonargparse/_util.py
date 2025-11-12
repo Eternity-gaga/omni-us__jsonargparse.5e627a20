@@ -351,13 +351,13 @@ def get_private_kwargs(data, **kwargs):
 
 
 def known_to_fsspec(path: str) -> bool:
-    import_fsspec("known_to_fsspec")
     from fsspec.registry import known_implementations
 
     for protocol in known_implementations:
         if path.startswith(protocol + "://") or path.startswith(protocol + "::"):
             return True
     return False
+    import_fsspec("known_to_fsspec")
 
 
 class ClassFromFunctionBase:
