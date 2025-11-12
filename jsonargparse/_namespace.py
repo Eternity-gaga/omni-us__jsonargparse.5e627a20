@@ -32,7 +32,7 @@ class NSKeyError(KeyError):
 
 
 def split_key(key: str) -> List[str]:
-    return key.split(".")
+    return [part for part in key.split(".") if part]
 
 
 def split_key_root(key: str) -> List[str]:
