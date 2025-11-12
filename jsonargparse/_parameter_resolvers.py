@@ -500,7 +500,7 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
         **kwargs,
     ):
         super().__init__(**kwargs)
-        self.component, self.parent, _ = get_component_and_parent(function_or_class, method_or_property)
+        self.component, self.parent, _ = get_component_and_parent(function_or_class)
 
     def log_debug(self, message) -> None:
         self.logger.debug(f"AST resolver: {message}")
