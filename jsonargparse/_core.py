@@ -462,10 +462,6 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
         actions = filter_default_actions(self._actions)
         for action in actions:
             env_var = get_env_var(self, action)
-            if env_var in env and isinstance(action, ActionConfigFile):
-                ActionConfigFile.apply_config(self, cfg, action.dest, env[env_var])
-        for action in actions:
-            env_var = get_env_var(self, action)
             if env_var in env and isinstance(action, _ActionSubCommands):
                 env_val = env[env_var]
                 if env_val in action.choices:
