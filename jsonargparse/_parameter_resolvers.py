@@ -883,8 +883,6 @@ def get_field_data_pydantic2_dataclass(field, name, doc_params):
         # actual default and default_factory live.
         if field.default.default is not PydanticUndefined:
             default = field.default.default
-        elif field.default.default_factory is not PydanticUndefined:
-            default = field.default.default_factory()
     elif field.default is not dataclasses.MISSING:
         default = field.default
     elif field.default_factory is not dataclasses.MISSING:
