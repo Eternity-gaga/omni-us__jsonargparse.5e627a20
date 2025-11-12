@@ -29,19 +29,24 @@ def import_module_or_none(path: str):
 
 
 class ImportsVisitor(ast.NodeVisitor):
+
     def visit_ImportFrom(self, node: ast.ImportFrom) -> None:
-        if node.level:
-            module_path = self.module_path[: -node.level]
-            if node.module:
-                module_path.append(node.module)
-            node = deepcopy(node)
-            node.module = ".".join(module_path)
-            node.level = 0
+        """Collect information about from-import statements."""
+        module = node.module
         for alias in node.names:
-            self.imports_found[alias.asname or alias.name] = (node.module, alias.name)
+            # Store (source_module, original_name) for each imported name
+            self.imports_found[alias.name] = (module, alias.name if alias.asname is None else alias.asname)
 
     def find(self, node: ast.AST, module_path: str) -> Dict[str, Tuple[Optional[str], str]]:
-        self.module_path = module_path.split(".")
+        """Find all imports in the given AST node and return import information.
+        
+        Args:
+            node: The AST node to search for imports
+            module_path: The module path where the imports are found
+            
+        Returns:
+            A dictionary mapping imported names to tuples of (source_module, original_name)
+        """
         self.imports_found: Dict[str, Tuple[Optional[str], str]] = {}
         self.visit(node)
         return self.imports_found
