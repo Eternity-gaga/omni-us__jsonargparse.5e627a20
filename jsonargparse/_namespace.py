@@ -163,10 +163,6 @@ class Namespace(argparse.Namespace):
             The created nested namespace.
         """
         parent_ns = self
-        for key in split_key(key):
-            if not isinstance(getattr(parent_ns, key, None), Namespace):
-                setattr(parent_ns, key, Namespace())
-            parent_ns = getattr(parent_ns, key)
 
         return parent_ns
 
