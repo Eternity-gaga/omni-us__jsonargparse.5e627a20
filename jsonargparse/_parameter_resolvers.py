@@ -541,6 +541,7 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
             self.visit_Assign(node)
 
     def visit_Call(self, node):
+        self.generic_visit(node)
         for key, value in self.find_values.items():
             value_dump = ast.dump(value)
             if ast_is_call_with_value(node, value_dump):
@@ -552,7 +553,6 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
                 self.add_value(key, node)
             elif ast_is_kwargs_pop_or_get(node, value_dump):
                 self.add_value(key, node)
-        self.generic_visit(node)
 
     def visit_If(self, node):
         is_test_not = ast_is_not(node.test)
