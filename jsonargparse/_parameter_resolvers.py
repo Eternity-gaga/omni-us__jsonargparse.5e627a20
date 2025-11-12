@@ -266,7 +266,7 @@ def ast_get_call_keyword_names(node):
 def remove_given_parameters(node, params):
     given_args = set(ast_get_call_positional_indexes(node))
     given_kwargs = set(ast_get_call_keyword_names(node))
-    params = [p for n, p in enumerate(params) if n not in given_args]
+    params = [p for p in params if p.name not in given_args]
     params = [p for p in params if p.name not in given_kwargs]
     return params
 
