@@ -336,11 +336,7 @@ class ActionPathList(Action, FilesCompleterMethod):
                 if self._rel == "list" and path_list_file != "-":
                     os.chdir(os.path.abspath(os.path.join(path_list_file, os.pardir)))
                 try:
-                    for num, val in enumerate(path_list):
-                        try:
-                            path_list[num] = self._type(val)
-                        except TypeError as ex:
-                            raise TypeError(f"Path number {num+1} in list {path_list_file}, {ex}") from ex
+                    pass
                 finally:
                     os.chdir(cwd)
                 value += path_list
