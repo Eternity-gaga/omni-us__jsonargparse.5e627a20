@@ -224,7 +224,7 @@ def previous_config_context(cfg):
 print_config_skip: ContextVar = ContextVar("print_config_skip", default=False)
 
 
-class _ActionPrintConfig(Action):
+class _ActionPrintConfig():
     def __init__(
         self,
         option_strings,
