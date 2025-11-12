@@ -968,20 +968,6 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
             with change_to_path_dir(default_config_file), parser_context(parent_parser=self):
                 cfg_file = self._load_config_parser_mode(default_config_file.get_content(), key=key)
                 cfg = self.merge_config(cfg_file, cfg)
-                try:
-                    with _ActionPrintConfig.skip_print_config():
-                        cfg = self._parse_common(
-                            cfg=cfg,
-                            env=False,
-                            defaults=False,
-                            with_meta=None,
-                            skip_check=skip_check,
-                            skip_required=True,
-                        )
-                except (TypeError, KeyError, argparse.ArgumentError) as ex:
-                    raise argument_error(
-                        f'Problem in default config file "{default_config_file}": {ex.args[0]}'
-                    ) from ex
             meta = cfg.get("__default_config__")
             if isinstance(meta, list):
                 meta.append(default_config_file)
