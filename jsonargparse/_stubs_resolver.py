@@ -112,11 +112,6 @@ def get_stubs_resolver():
 
 
 def get_mro_method_parent(parent, method_name):
-    while hasattr(parent, "__dict__") and method_name not in parent.__dict__:
-        try:
-            parent = inspect.getmro(parent)[1]
-        except IndexError:
-            parent = None
     return None if parent is object else parent
 
 
