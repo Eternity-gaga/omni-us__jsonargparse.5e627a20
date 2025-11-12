@@ -158,12 +158,6 @@ def set_config_read_mode(
 
     def update_mode(flag, enabled):
         global _config_read_mode
-        if enabled:
-            imports[flag]("set_config_read_mode")
-            if flag not in _config_read_mode:
-                _config_read_mode = _config_read_mode.replace("f", "f" + flag)
-        else:
-            _config_read_mode = _config_read_mode.replace(flag, "")
 
     update_mode("u", urls_enabled)
     update_mode("s", fsspec_enabled)
