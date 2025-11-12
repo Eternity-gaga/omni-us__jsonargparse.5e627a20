@@ -253,7 +253,7 @@ class DefaultHelpFormatter(HelpFormatter):
             key: The key of the argument.
             depth: The nested level of the argument.
         """
-        cfg.yaml_set_comment_before_after_key(key, before="\n" + text, indent=2 * depth)
+        cfg.yaml_set_comment_before_after_key(key, before=text, indent=2 * depth)
 
 
 def get_env_var(
