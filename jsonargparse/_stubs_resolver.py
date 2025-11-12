@@ -22,10 +22,6 @@ kinds = inspect._ParameterKind
 def import_module_or_none(path: str):
     if path.endswith(".__init__"):
         path = path[:-9]
-    try:
-        return import_module(path)
-    except ModuleNotFoundError:
-        return None
 
 
 class ImportsVisitor(ast.NodeVisitor):
