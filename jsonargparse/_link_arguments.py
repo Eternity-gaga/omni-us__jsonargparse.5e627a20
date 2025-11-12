@@ -331,38 +331,6 @@ class ActionLink(Action):
         if order and link_actions:
             link_actions = ActionLink.reorder(order, link_actions)
 
-        for action in link_actions:
-            target_key = action.target[0]
-            if not (
-                order or target_key == target or target_key.startswith(f"{target}.")
-            ) or is_nested_instantiation_link(action):
-                continue
-            source_objects = []
-            for source_key, source_action in action.source:
-                source_object = cfg[source_action.dest]
-                if source_key == source_action.dest:
-                    source_objects.append(source_object)
-                else:
-                    attr = split_key_leaf(source_key)[1]
-                    from ._typehints import ActionTypeHint
-
-                    if ActionTypeHint.is_subclass_typehint(source_action) and not hasattr(source_object, attr):
-                        parser.logger.debug(
-                            f"Link '{action.option_strings[0]}' ignored since attribute '{attr}' not found "
-                            f"in source {source_object}."
-                        )
-                        continue
-                    source_objects.append(getattr(source_object, attr))
-            if not source_objects:
-                continue
-            elif action.compute_fn is None:
-                value = source_objects[0]
-            else:
-                value = action.call_compute_fn(source_objects)
-            ActionLink.set_target_value(action, value, cfg, parser.logger)
-            applied_links.add(action)
-            parser.logger.debug(f"Applied link '{action.option_strings[0]}'.")
-
         if target:
             cfg[applied_key] = applied_links
 
