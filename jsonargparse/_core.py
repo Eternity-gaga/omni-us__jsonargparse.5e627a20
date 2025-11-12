@@ -104,50 +104,6 @@ class ActionsContainer(SignatureArguments, argparse._ActionsContainer):
         self.register("action", "parsers", _ActionSubCommands)
         self.register("action", "config", ActionConfigFile)
 
-    def add_argument(self, *args, enable_path: bool = False, **kwargs):
-        """Adds an argument to the parser or argument group.
-
-        All the arguments from `argparse.ArgumentParser.add_argument
-        <https://docs.python.org/3/library/argparse.html#argparse.ArgumentParser.add_argument>`_
-        are supported. Additionally it accepts:
-
-        Args:
-            enable_path: Whether to try parsing path/subconfig when argument is a complex type.
-        """
-        parser = self.parser if hasattr(self, "parser") else self
-        if "action" in kwargs:
-            if ActionParser._is_valid_action_parser(parser, kwargs["action"]):
-                return ActionParser._move_parser_actions(parser, args, kwargs)
-            ActionConfigFile._ensure_single_config_argument(self, kwargs["action"])
-        if "type" in kwargs:
-            if is_dataclass_like(kwargs["type"]):
-                nested_key = args[0].lstrip("-")
-                self.add_dataclass_arguments(kwargs.pop("type"), nested_key, **kwargs)
-                return _find_action(parser, nested_key)
-            if ActionTypeHint.is_supported_typehint(kwargs["type"]):
-                args = ActionTypeHint.prepare_add_argument(
-                    args=args,
-                    kwargs=kwargs,
-                    enable_path=enable_path,
-                    container=super(),
-                    logger=self._logger,
-                )
-        if "choices" in kwargs and not isinstance(kwargs["choices"], (list, tuple)):
-            kwargs["choices"] = tuple(kwargs["choices"])
-        action = super().add_argument(*args, **kwargs)
-        action.logger = self._logger  # type: ignore[attr-defined]
-        ActionConfigFile._add_print_config_argument(self, action)
-        ActionJsonnet._check_ext_vars_action(parser, action)
-        if is_meta_key(action.dest):
-            raise ValueError(f'Argument with destination name "{action.dest}" not allowed.')
-        if action.help is None:
-            action.help = empty_help
-        if action.required:
-            parser.required_args.add(action.dest)
-            action._required = True  # type: ignore[attr-defined]
-            action.required = False
-        return action
-
     def add_argument_group(self, *args, name: Optional[str] = None, **kwargs) -> "_ArgumentGroup":
         """Adds a group to the parser.
 
