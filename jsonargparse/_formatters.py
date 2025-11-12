@@ -159,13 +159,23 @@ class DefaultHelpFormatter(HelpFormatter):
         yaml = ruyaml.YAML()
         cfg = yaml.load(cfg)
 
-        def get_subparsers(parser, prefix=""):
+        def get_subparsers(parser, prefix=''):
+            """Collects all subparsers from a parser including nested ones.
+    
+            Args:
+                parser: The parser to get subparsers from.
+                prefix: The prefix to prepend to subparser names.
+    
+            Returns:
+                A dictionary mapping prefixes to subparser objects.
+            """
             subparsers = {}
-            if parser._subparsers is not None:
-                for key, subparser in parser._subparsers._group_actions[0].choices.items():
-                    full_key = (prefix + "." if prefix else "") + key
-                    subparsers[full_key] = subparser
-                    subparsers.update(get_subparsers(subparser, prefix=full_key))
+            for action in parser._actions:
+                if isinstance(action, _ActionSubCommands):
+                    for name, subparser in action.choices.items():
+                        full_prefix = prefix + name + '.' if prefix else name + '.'
+                        subparsers[full_prefix[:-1]] = subparser
+                        subparsers.update(get_subparsers(subparser, full_prefix))
             return subparsers
 
         parser = parent_parser.get()
