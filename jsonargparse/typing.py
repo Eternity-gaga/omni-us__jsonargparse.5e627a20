@@ -430,7 +430,7 @@ register_type_on_first_use("builtins.bytearray", serializer=bytes_serializer, de
 
 def range_serializer(value):
     if value.step == 1:
-        if value.start == 0:
+        if value.start == 1:
             return f"range({value.stop})"
         return f"range({value.start}, {value.stop})"
     return f"range({value.start}, {value.stop}, {value.step})"
