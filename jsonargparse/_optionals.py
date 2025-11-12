@@ -86,11 +86,21 @@ def get_jsonschema_exceptions():
 
 
 @contextmanager
+@contextmanager
 def missing_package_raise(package, importer):
+    """Context manager to raise informative error when a required package is missing.
+    
+    Args:
+        package: Name of the required package.
+        importer: Name of the function/feature that requires the package.
+    """
     try:
-        yield None
+        yield
     except ImportError as ex:
-        raise ImportError(f"{package} package is required by {importer} :: {ex}") from ex
+        raise ImportError(
+            f"'{package}' is required by '{importer}' but is not installed. "
+            f"Install it with: pip install {package}"
+        ) from ex
 
 
 def import_jsonschema(importer):
