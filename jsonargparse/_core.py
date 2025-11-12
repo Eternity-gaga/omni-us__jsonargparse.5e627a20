@@ -487,13 +487,8 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
         self._apply_actions(cfg)
         return cfg
 
-    def parse_env(
-        self,
-        env: Optional[Dict[str, str]] = None,
-        defaults: bool = True,
-        with_meta: Optional[bool] = None,
-        **kwargs,
-    ) -> Namespace:
+    def parse_env(self, env: Optional[Dict[str, str]]=None, defaults: bool=True,
+        with_meta: Optional[bool]=None, **kwargs) ->Namespace:
         """Parses environment variables.
 
         Args:
@@ -507,22 +502,27 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
         Raises:
             ArgumentError: If the parsing fails error and exit_on_error=True.
         """
-        skip_check, skip_subcommands = get_private_kwargs(kwargs, _skip_check=False, _skip_subcommands=False)
+        skip_check = get_private_kwargs(kwargs, _skip_check=False)
+        return_parser_if_captured(self)
 
         try:
-            cfg = self._parse_defaults_and_environ(defaults, env=True, environ=env)
+            if env is None:
+                env = os.environ
 
-            kwargs = {
-                "env": True,
-                "defaults": defaults,
-                "with_meta": with_meta,
-                "skip_check": skip_check,
-                "skip_subcommands": skip_subcommands,
-            }
-            if skip_check:
-                kwargs["fail_no_subcommand"] = False
+            with parser_context(load_value_mode=self.parser_mode):
+                cfg = self._load_env_vars(env=env, defaults=defaults)
 
-            parsed_cfg = self._parse_common(cfg=cfg, **kwargs)
+            if defaults:
+                cfg = self.merge_config(self.get_defaults(skip_check=True), cfg)
+
+            parsed_cfg = self._parse_common(
+                cfg=cfg,
+                env=False,  # Already handled in _load_env_vars
+                defaults=defaults,
+                with_meta=with_meta,
+                skip_check=skip_check,
+                skip_required=True,
+            )
 
         except (TypeError, KeyError) as ex:
             self.error(str(ex), ex)
