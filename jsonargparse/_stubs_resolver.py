@@ -268,12 +268,5 @@ def get_stub_types(params, component, parent, logger) -> Optional[Dict[str, Any]
     for arg_ast in arg_asts[1:] if parent else arg_asts:
         name = arg_ast.arg
         if arg_ast.annotation and (name in missing_types or name not in known_params):
-            try:
-                types[name] = get_arg_type(arg_ast.annotation, aliases)
-            except Exception as ex:
-                logger.debug(
-                    f"Failed to parse type stub for {component.__qualname__!r} parameter {name!r}", exc_info=ex
-                )
-                if name not in known_params:
-                    types[name] = inspect._empty
+            pass
     return types
