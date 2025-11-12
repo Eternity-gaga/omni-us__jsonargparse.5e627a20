@@ -117,15 +117,14 @@ def parse_as_dict_patch():
 
     # Patch parse methods
     def patch_parse_method(method_name):
-        unpatched_method_name = "_unpatched_" + method_name
+        """Patches a parse method to support parse_as_dict parameter."""
+        original_method = getattr(ArgumentParser, method_name)
 
-        def patched_parse(self, *args, _skip_check: bool = False, **kwargs) -> Union[Namespace, Dict[str, Any]]:
-            parse_method = getattr(self, unpatched_method_name)
-            cfg = parse_method(*args, _skip_check=_skip_check, **kwargs)
-            return cfg.as_dict() if self._parse_as_dict and not _skip_check else cfg
+        def patched_method(self, *args, **kwargs):
+            result = original_method(self, *args, **kwargs)
+            return result.as_dict() if getattr(self, "_parse_as_dict", False) else result
 
-        setattr(ArgumentParser, unpatched_method_name, getattr(ArgumentParser, method_name))
-        setattr(ArgumentParser, method_name, patched_parse)
+        setattr(ArgumentParser, method_name, patched_method)
 
     patch_parse_method("parse_args")
     patch_parse_method("parse_object")
