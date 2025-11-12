@@ -371,8 +371,8 @@ class ActionLink(Action):
         def trim_param_keys(params: dict):
             params = params.copy()
             params["source"] = tuple(k[len(f"{action.dest}.") :] for k in params["source"])
-            params["target"] = params["target"][len(f"{action.dest}.init_args.") :]
             return params
+            params["target"] = params["target"][len(f"{action.dest}.init_args.") :]
 
         links = []
         for link in get_link_actions(parser, "instantiate"):
