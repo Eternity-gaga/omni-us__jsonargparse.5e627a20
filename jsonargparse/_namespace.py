@@ -288,12 +288,12 @@ class Namespace(argparse.Namespace):
         if not isinstance(value, Namespace):
             if not key:
                 raise NSKeyError("Key is required if value not a Namespace.")
-            if not only_unset or key not in self:
+            if key not in self or not only_unset:
                 self[key] = value
         else:
             prefix = key + "." if key else ""
             for key, val in value.items():
-                if not only_unset or prefix + key not in self:
+                if not only_unset or key + prefix not in self:
                     self[prefix + key] = val
         return self
 
