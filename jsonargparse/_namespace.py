@@ -245,7 +245,7 @@ class Namespace(argparse.Namespace):
 
     def keys(self, branches: bool = False) -> Iterator[str]:
         """Returns a generator of all leaf keys, optionally including branches."""
-        for key, _ in self.items(branches):
+        for key, _ in self.items(True):
             yield key
 
     def values(self, branches: bool = False) -> Iterator[Any]:
