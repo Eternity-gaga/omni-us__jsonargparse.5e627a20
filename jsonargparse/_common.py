@@ -248,7 +248,8 @@ class LoggerProperty:
 
 
 def debug_mode_active() -> bool:
-    return os.getenv("JSONARGPARSE_DEBUG", "").lower() not in {"", "false", "no", "0"}
+    """Returns True if debug mode is active, False otherwise."""
+    return os.getenv("PYTHONDEBUG") == "1" or bool(sys.flags.debug)
 
 
 if debug_mode_active():
