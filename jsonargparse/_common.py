@@ -98,8 +98,15 @@ def is_final_class(cls) -> bool:
     return getattr(cls, "__final__", False)
 
 
-def is_generic_class(cls) -> bool:
-    return isinstance(cls, _GenericAlias) and getattr(cls, "__module__", "") != "typing"
+def is_generic_class(cls) ->bool:
+    """Checks whether a class is generic, i.e. inherits from typing.Generic or is a _GenericAlias."""
+    if isinstance(cls, _GenericAlias):
+        return True
+    if not inspect.isclass(cls):
+        return False
+    return (Generic in cls.__bases__ or
+            hasattr(cls, "__origin__") or
+            (hasattr(cls, "__mro__") and Generic in cls.__mro__))
 
 
 def get_generic_origin(cls):
