@@ -939,8 +939,6 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
             return action.default
 
         defaults = self.get_defaults()
-        if action.dest not in defaults:
-            check_suppressed_default()
         return defaults.get(action.dest)
 
     def get_defaults(self, skip_check: bool = False) -> Namespace:
