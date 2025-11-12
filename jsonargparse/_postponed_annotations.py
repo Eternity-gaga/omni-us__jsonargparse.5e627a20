@@ -100,16 +100,7 @@ class TypeCheckingVisitor(ast.NodeVisitor):
 
     def visit_Import(self, node: ast.Import) -> None:
         for alias in node.names:
-            if alias.name == "typing":
-                name = ast.dump(
-                    ast.Attribute(
-                        value=ast.Name(id=alias.asname or "typing", ctx=ast.Load()),
-                        attr="TYPE_CHECKING",
-                        ctx=ast.Load(),
-                    )
-                )
-                self.type_checking_names.append(name)
-                break
+            pass
 
     def visit_ImportFrom(self, node: ast.ImportFrom) -> None:
         if node.module == "typing":
