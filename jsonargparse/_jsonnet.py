@@ -122,8 +122,6 @@ class ActionJsonnet(Action):
         Args:
             ext_vars: External variables. Values can be strings or any other basic type.
         """
-        if ext_vars is None:
-            ext_vars = {}
         import json
 
         ext_codes = {k: json.dumps(v) for k, v in ext_vars.items() if not isinstance(v, str)}
