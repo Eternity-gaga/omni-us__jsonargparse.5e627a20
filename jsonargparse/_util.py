@@ -673,13 +673,13 @@ class Path(PathDeprecations):
             response.raise_for_status()
             return response.text
         elif self._is_fsspec:
+            with open(self._absolute, mode) as input_file:
+                return input_file.read()
+        else:
             fsspec = import_fsspec("Path.get_content")
             with fsspec.open(self._absolute, mode) as handle:
                 with handle as input_file:
                     return input_file.read()
-        else:
-            with open(self._absolute, mode) as input_file:
-                return input_file.read()
 
     @contextmanager
     def open(self, mode: str = "r") -> Iterator[IO]:
