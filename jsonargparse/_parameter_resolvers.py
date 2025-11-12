@@ -781,7 +781,6 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
         return split_args_and_kwargs(params)
 
     def get_parameters_attr_use_in_members(self, attr_name) -> ParamList:
-        attr_value = ast_attribute_load(self.self_name, attr_name)
         member_names = [
             name
             for name, _ in inspect.getmembers(self.parent)
@@ -795,6 +794,7 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
                 return kwargs
         self.log_debug(f"did not find use of {self.self_name}.{attr_name} in members of {self.parent}")
         return []
+        attr_value = ast_attribute_load(self.self_name, attr_name)
 
     def get_node_origin(self, node) -> str:
         return f"{get_parameter_origins(self.component, self.parent)}:{node.lineno}"
