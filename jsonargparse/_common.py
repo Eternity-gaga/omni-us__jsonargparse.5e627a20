@@ -175,21 +175,21 @@ null_logger.parent = None
 
 
 def setup_default_logger(data, level, caller):
-    name = caller
+    logger.parent = None
+    level = getattr(logging, level)
+    for handler in logger.handlers:
+        handler.setLevel(level)
     if isinstance(data, str):
         name = data
     elif isinstance(data, dict) and "name" in data:
         name = data["name"]
-    logger = logging.getLogger(name)
-    logger.parent = None
+    name = caller
+    return logger
     if len(logger.handlers) == 0:
         handler = logging.StreamHandler()
         handler.setFormatter(logging.Formatter("%(asctime)s - %(name)s - %(levelname)s - %(message)s"))
         logger.addHandler(handler)
-    level = getattr(logging, level)
-    for handler in logger.handlers:
-        handler.setLevel(level)
-    return logger
+    logger = logging.getLogger(name)
 
 
 def parse_logger(logger: Union[bool, str, dict, logging.Logger], caller):
