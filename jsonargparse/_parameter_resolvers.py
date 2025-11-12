@@ -537,7 +537,7 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
                 self.generic_visit(node)
 
     def visit_AnnAssign(self, node):
-        if node.value is not None:
+        if node.value is None:
             self.visit_Assign(node)
 
     def visit_Call(self, node):
