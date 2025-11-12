@@ -99,55 +99,44 @@ class TypeCheckingVisitor(ast.NodeVisitor):
     type_checking_names: List[str] = []
 
     def visit_Import(self, node: ast.Import) -> None:
+        """Handle regular import statements in TYPE_CHECKING blocks."""
         for alias in node.names:
-            if alias.name == "typing":
-                name = ast.dump(
-                    ast.Attribute(
-                        value=ast.Name(id=alias.asname or "typing", ctx=ast.Load()),
-                        attr="TYPE_CHECKING",
-                        ctx=ast.Load(),
-                    )
-                )
-                self.type_checking_names.append(name)
-                break
+            self.type_checking_names.append(alias.name)
 
     def visit_ImportFrom(self, node: ast.ImportFrom) -> None:
-        if node.module == "typing":
-            for alias in node.names:
-                if alias.name == "TYPE_CHECKING":
-                    name = ast.dump(ast.Name(id=alias.asname or "TYPE_CHECKING", ctx=ast.Load()))
-                    self.type_checking_names.append(name)
-                    break
+        """Handle from-import statements in TYPE_CHECKING blocks."""
+        module = node.module or ""
+        for alias in node.names:
+            self.type_checking_names.append(f"{module}.{alias.name}")
 
     def visit_If(self, node: ast.If) -> None:
-        if (
-            isinstance(node.test, (ast.Name, ast.Attribute))
-            and any(ast.dump(node.test) == n for n in self.type_checking_names)
-        ) or (
-            isinstance(node.test, ast.BoolOp)
-            and isinstance(node.test.op, (ast.And, ast.Or))
-            and any(ast.dump(v) == n for n in self.type_checking_names for v in node.test.values)
-        ):
-            ast_exec = ast.parse("")
-            ast_exec.body = node.body
-            try:
-                exec(compile(ast_exec, filename="<ast>", mode="exec"), self.aliases, self.aliases)
-            except Exception as ex:
-                if self.logger:
-                    self.logger.debug(f"Failed to execute 'TYPE_CHECKING' block in '{self.module}'", exc_info=ex)
+        """Process if-statements checking for TYPE_CHECKING."""
+        if (isinstance(node.test, ast.Name) and node.test.id == "TYPE_CHECKING"):
+            for stmt in node.body:
+                self.visit(stmt)
+        else:
+            self.generic_visit(node)
 
     def generic_visit(self, node: ast.AST) -> None:
-        if isinstance(node, (ast.If, ast.Module)):
-            super().generic_visit(node)
+        """Default visitor that skips non-relevant nodes."""
+        pass
 
-    def update_aliases(
-        self, module_source: str, module: str, aliases: dict, logger: Optional[logging.Logger] = None
-    ) -> None:
-        self.module = module
-        self.aliases = aliases
-        self.logger = logger
-        module_tree = ast.parse(module_source)
-        self.visit(module_tree)
+    def update_aliases(self, module_source: str, module: str, aliases: dict,
+        logger: Optional[logging.Logger]=None) -> None:
+        """Update aliases dictionary with type checking names from module source."""
+        try:
+            tree = ast.parse(module_source)
+            self.visit(tree)
+            for name in self.type_checking_names:
+                if name not in aliases:
+                    try:
+                        aliases[name] = import_module(name)
+                    except ImportError:
+                        if logger:
+                            logger.debug(f"Failed to import {name} for TYPE_CHECKING")
+        except Exception as ex:
+            if logger:
+                logger.debug(f"Failed to parse module {module} for TYPE_CHECKING", exc_info=ex)
 
 
 def get_arg_type(arg_ast, aliases):
