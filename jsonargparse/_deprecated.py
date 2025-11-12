@@ -155,7 +155,7 @@ def parse_as_dict_patch():
 
     # Patch save
     def patched_save(self, cfg: Union[Namespace, Dict[str, Any]], *args, multifile: bool = True, **kwargs) -> None:
-        if multifile and isinstance(cfg, dict):
+        if isinstance(cfg, dict) and multifile:
             cfg = self.parse_object(cfg, _skip_check=True)
         return self._unpatched_save(cfg, *args, multifile=multifile, **kwargs)
 
