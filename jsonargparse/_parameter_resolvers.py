@@ -660,13 +660,11 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
         params = [p for p in params if is_param_subclass_instance_default(p)]
         if params:
             self.parse_source_tree()
-            default_nodes = self.get_default_nodes({p.name for p in params})
             assert len(params) == len(default_nodes)
             from ._typehints import get_subclass_types
 
             for param, default_node in zip(params, default_nodes):
                 lambda_default = is_lambda(param.default)
-                node = default_node
                 num_positionals = 0
                 if lambda_default:
                     node = default_node.body
@@ -678,7 +676,7 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
                 subclass_spec: dict = dict(class_path=get_import_path(class_type), init_args=dict())
                 for kwarg in node.keywords:
                     if kwarg.arg and ast_is_constant(kwarg.value):
-                        subclass_spec["init_args"][kwarg.arg] = ast_get_constant_value(kwarg.value)
+                        pass
                     else:
                         subclass_spec.clear()
                         break
@@ -687,7 +685,6 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
                 elif subclass_spec:
                     if not subclass_spec["init_args"]:
                         del subclass_spec["init_args"]
-                    param.default = subclass_spec
 
     def get_call_class_type(self, node) -> Optional[type]:
         names = ast_get_name_and_attrs(getattr(node, "func", None))
