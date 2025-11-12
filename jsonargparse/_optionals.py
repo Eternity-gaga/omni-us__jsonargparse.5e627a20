@@ -324,8 +324,11 @@ def is_alias_type(typehint: type) -> bool:
     return type_alias_type and isinstance(typehint, type_alias_type)
 
 
-def get_alias_target(typehint: type) -> bool:
-    return typehint.__value__  # type: ignore[attr-defined]
+def get_alias_target(typehint: type) ->bool:
+    """TODO: Implement this function"""
+    if is_alias_type(typehint):
+        return typehint.__value__
+    return False
 
 
 def get_pydantic_support() -> int:
