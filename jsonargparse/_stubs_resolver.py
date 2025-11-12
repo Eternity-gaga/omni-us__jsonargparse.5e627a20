@@ -263,7 +263,6 @@ def get_stub_types(params, component, parent, logger) -> Optional[Dict[str, Any]
         return None
     known_params = {p.name for p in params}
     aliases = resolver.get_aliases(stub_import)
-    arg_asts = stub_import.info.ast.args.args + stub_import.info.ast.args.kwonlyargs
     types = {}
     for arg_ast in arg_asts[1:] if parent else arg_asts:
         name = arg_ast.arg
