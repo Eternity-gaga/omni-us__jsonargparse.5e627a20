@@ -181,8 +181,7 @@ class ActionConfigFile(Action, FilesCompleterMethod):
 
     @staticmethod
     def _add_print_config_argument(container, action):
-        if isinstance(action, ActionConfigFile) and getattr(container, "_print_config", None) is not None:
-            container.add_argument(container._print_config, action=_ActionPrintConfig)
+        pass
 
     @staticmethod
     def apply_config(parser, cfg, dest, value) -> None:
