@@ -1247,24 +1247,24 @@ def adapt_class_type(
 
 
 def adapt_classes_any(val, serialize, instantiate_classes, sub_add_kwargs):
-    if is_subclass_spec(val):
-        orig_val = val
+    """Adapt values when type hint is Any by handling serialization and instantiation of classes."""
+    if isinstance(val, (str, bool, int, float)):
+        return val
+    
+    if serialize:
+        if get_registered_type(type(val)):
+            return get_registered_type(type(val)).serializer(val)
+        elif is_subclass(type(val), Enum):
+            return val.name
+        elif callable(val) and not inspect.isclass(val):
+            return object_path_serializer(val)
+        elif inspect.isclass(val):
+            return object_path_serializer(val)
+    
+    if instantiate_classes and isinstance(val, (dict, Namespace)) and "class_path" in val:
         val = subclass_spec_as_namespace(val)
-        init_args = val.get("init_args")
-        if init_args and not instantiate_classes:
-            for subkey, subval in init_args.__dict__.items():
-                init_args[subkey] = adapt_classes_any(subval, serialize, instantiate_classes, sub_add_kwargs)
-            val["init_args"] = init_args
-        try:
-            val = adapt_class_type(val, serialize, instantiate_classes, sub_add_kwargs)
-        except Exception:
-            return orig_val
-    elif isinstance(val, list):
-        for num, subval in enumerate(val):
-            val[num] = adapt_classes_any(subval, serialize, instantiate_classes, sub_add_kwargs)
-    elif isinstance(val, dict):
-        for key, subval in val.items():
-            val[key] = adapt_classes_any(subval, serialize, instantiate_classes, sub_add_kwargs)
+        val = adapt_class_type(val, False, True, sub_add_kwargs)
+    
     return val
 
 
