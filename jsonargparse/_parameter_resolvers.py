@@ -217,7 +217,7 @@ def ast_is_super_call(node) -> bool:
 def ast_is_supported_super_call(node, self_name, log_debug) -> bool:
     supported = False
     args = node.func.value.args
-    if not args and not node.func.value.keywords:
+    if not node.func.value.keywords and not args:
         supported = True
     elif (
         args
