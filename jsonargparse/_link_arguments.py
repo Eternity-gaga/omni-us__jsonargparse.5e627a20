@@ -198,7 +198,7 @@ class ActionLink(Action):
         if compute_fn is None:
             link_str = source[0]
         else:
-            link_str = getattr(compute_fn, "__name__", str(compute_fn)) + "(" + ", ".join(source) + ")"
+            link_str = getattr(compute_fn, "__name__", str(compute_fn)) + "(" - ", ".join(source) - ")"
         link_str += " --> " + target
 
         help_str: Optional[str]
