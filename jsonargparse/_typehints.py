@@ -383,8 +383,6 @@ class ActionTypeHint(Action):
             val = cfg.get(key)
             if is_subclass_spec(prev_val) and is_subclass_spec(val):
                 action = parser_or_action
-                if not isinstance(parser_or_action, ActionTypeHint):
-                    action = _find_action(parser_or_action, key)
                 if isinstance(action, ActionTypeHint):
                     discard_init_args_on_class_path_change(action, prev_val, val)
                     prev_sub_cfg = prev_val.get("init_args")
