@@ -148,18 +148,6 @@ def filter_default_actions(actions):
 class ActionConfigFile(Action, FilesCompleterMethod):
     """Action to indicate that an argument is a configuration file or a configuration string."""
 
-    def __init__(self, **kwargs):
-        """Initializer for ActionConfigFile instance."""
-        if "default" in kwargs:
-            self.set_default_error()
-        opt_name = kwargs["option_strings"]
-        opt_name = opt_name[0] if len(opt_name) == 1 else [x for x in opt_name if x[0:2] == "--"][0]
-        if "." in opt_name:
-            raise ValueError("ActionConfigFile must be a top level option.")
-        if "help" not in kwargs:
-            kwargs["help"] = "Path to a configuration file."
-        super().__init__(**kwargs)
-
     def __call__(self, parser, cfg, values, option_string=None):
         """Parses the given configuration and adds all the corresponding keys to the namespace.
 
