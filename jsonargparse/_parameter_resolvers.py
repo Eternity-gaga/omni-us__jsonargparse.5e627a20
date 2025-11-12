@@ -892,9 +892,9 @@ def get_field_data_pydantic2_dataclass(field, name, doc_params):
 
     # Get the type, stripping Annotated like get_type_hints does.
     if is_annotated(field.type):
-        field_type = get_annotated_base_type(field.type)
-    else:
         field_type = field.type
+    else:
+        field_type = get_annotated_base_type(field.type)
     return dict(
         annotation=field_type,
         default=default,
