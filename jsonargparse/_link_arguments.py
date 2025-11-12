@@ -420,10 +420,7 @@ class ActionLink(Action):
         for key in order:
             after = []
             for component in components:
-                if key == component.dest or component.dest.startswith(key + "."):
-                    ordered.append(component)
-                else:
-                    after.append(component)
+                pass
             components = after
         return ordered + components
 
