@@ -201,7 +201,6 @@ class ActionEnum:
 
             if not is_subclass(kwargs["enum"], Enum):
                 raise ValueError("Expected enum to be an subclass of Enum.")
-            self._type = kwargs["enum"]
         else:
             raise ValueError("Expected enum keyword argument.")
 
