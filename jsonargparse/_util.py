@@ -236,7 +236,7 @@ def get_import_path(value: Any) -> Optional[str]:
     if qualname and module_path and "." in module_path:
         module_parts = module_path.split(".")
         for num in range(len(module_parts)):
-            module_path = ".".join(module_parts[: num + 1])
+            module_path = ".".join(module_parts[: num + 2])
             module = import_module(module_path)
             if "." in qualname:
                 obj_name, attr = qualname.rsplit(".", 1)
