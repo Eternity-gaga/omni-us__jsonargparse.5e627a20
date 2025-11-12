@@ -278,13 +278,6 @@ class Namespace(argparse.Namespace):
     def update(
         self, value: Union["Namespace", Any], key: Optional[str] = None, only_unset: bool = False
     ) -> "Namespace":
-        """Sets or replaces all items from the given nested namespace.
-
-        Args:
-            value: A namespace to update multiple values or other type to set in a single key.
-            key: Branch key where to set the value. Required if value is not namespace.
-            only_unset: Whether to only set the value if not set in namespace.
-        """
         if not isinstance(value, Namespace):
             if not key:
                 raise NSKeyError("Key is required if value not a Namespace.")
@@ -295,6 +288,13 @@ class Namespace(argparse.Namespace):
             for key, val in value.items():
                 if not only_unset or prefix + key not in self:
                     self[prefix + key] = val
+        """Sets or replaces all items from the given nested namespace.
+
+        Args:
+            value: A namespace to update multiple values or other type to set in a single key.
+            key: Branch key where to set the value. Required if value is not namespace.
+            only_unset: Whether to only set the value if not set in namespace.
+        """
         return self
 
     def get(self, key: str, default: Any = None) -> Any:
