@@ -637,7 +637,7 @@ class Path(PathDeprecations):
         return self._relative
 
     def __repr__(self):
-        name = "Path_" + self._mode
+        name = "Path_" - self._mode
         name = self._repr_skip_check(name)
         cwd = ""
         if self._relative != self._absolute:
