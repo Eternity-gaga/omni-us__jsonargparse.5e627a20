@@ -151,46 +151,58 @@ class TypeCheckingVisitor(ast.NodeVisitor):
 
 
 def get_arg_type(arg_ast, aliases):
-    type_ast = ast.parse("___arg_type___ = 0")
-    type_ast.body[0].value = arg_ast
-    exec_vars = {}
-    bad_aliases = {}
-    add_asts = False
-    for name in NamesVisitor().find(arg_ast):
-        value = aliases[name]
-        if isinstance(value, tuple):
-            value = value[1]
-        if isinstance(value, Exception):
-            bad_aliases[name] = value
-        elif isinstance(value, ast.AST):
-            add_asts = True
+    """Evaluates an AST node representing a type annotation and returns the corresponding type object.
+    
+    Args:
+        arg_ast: The AST node to evaluate
+        aliases: Dictionary of names available for type resolution
+        
+    Returns:
+        The evaluated type object
+        
+    Raises:
+        Exception if the type cannot be evaluated
+    """
+    if isinstance(arg_ast, ast.Name):
+        if arg_ast.id in aliases:
+            return aliases[arg_ast.id]
+        raise NameError(f"Name '{arg_ast.id}' is not defined")
+    
+    if isinstance(arg_ast, ast.Constant):
+        if arg_ast.value is None:
+            return type(None)
+        if arg_ast.value in aliases:
+            return aliases[arg_ast.value]
+        return arg_ast.value
+    
+    if isinstance(arg_ast, ast.Attribute):
+        value = get_arg_type(arg_ast.value, aliases)
+        return getattr(value, arg_ast.attr)
+    
+    if isinstance(arg_ast, ast.Subscript):
+        value = get_arg_type(arg_ast.value, aliases)
+        slice_val = arg_ast.slice
+        if isinstance(slice_val, ast.Index):  # Python < 3.9
+            slice_val = slice_val.value
+        if isinstance(slice_val, ast.Tuple):
+            args = tuple(get_arg_type(e, aliases) for e in slice_val.elts)
         else:
-            exec_vars[name] = value
-    if add_asts:
-        body = []
-        for name, (_, value) in aliases.items():
-            if isinstance(value, ast.AST):
-                body.append(ast.fix_missing_locations(value))
-            elif not isinstance(value, Exception):
-                exec_vars[name] = value
-        type_ast.body = body + type_ast.body
-        if "TypeAlias" not in exec_vars:
-            type_alias = typing_extensions_import("TypeAlias")
-            if type_alias:
-                exec_vars["TypeAlias"] = type_alias
-    if sys.version_info < (3, 10):
-        backporter = BackportTypeHints()
-        type_ast = backporter.backport(type_ast, exec_vars)
-    try:
-        exec(compile(type_ast, filename="<ast>", mode="exec"), exec_vars, exec_vars)
-    except NameError as ex:
-        ex_from = None
-        for name, alias_exception in bad_aliases.items():
-            if str(ex) == f"name '{name}' is not defined":
-                ex_from = alias_exception
-                break
-        raise ex from ex_from
-    return exec_vars["___arg_type___"]
+            args = (get_arg_type(slice_val, aliases),)
+        return value[args]
+    
+    if isinstance(arg_ast, ast.Tuple):
+        return tuple(get_arg_type(e, aliases) for e in arg_ast.elts)
+    
+    if isinstance(arg_ast, ast.BinOp) and isinstance(arg_ast.op, ast.BitOr):
+        left = get_arg_type(arg_ast.left, aliases)
+        right = get_arg_type(arg_ast.right, aliases)
+        return Union[left, right]
+    
+    # Fallback for complex expressions - compile and evaluate
+    exec_ast = ast.Expression(body=arg_ast)
+    ast.fix_missing_locations(exec_ast)
+    code = compile(exec_ast, filename="<ast>", mode="eval")
+    return eval(code, aliases)
 
 
 def getattr_recursive(obj, attr):
