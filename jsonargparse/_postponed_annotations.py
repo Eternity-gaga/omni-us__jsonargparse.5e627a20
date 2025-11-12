@@ -27,59 +27,50 @@ pep585_map = {
 
 
 class BackportTypeHints(ast.NodeTransformer):
+
     def visit_Subscript(self, node: ast.Subscript) -> ast.Subscript:
+        """Convert PEP 585 style type hints to typing module equivalents."""
+        node = self.generic_visit(node)
         if isinstance(node.value, ast.Name) and node.value.id in pep585_map:
-            value = self.new_name_load(pep585_map[node.value.id])
-        else:
-            value = node.value  # type: ignore[assignment]
-        return ast.Subscript(
-            value=value,
-            slice=self.visit(node.slice),
-            ctx=ast.Load(),
-        )
+            new_name = self.new_name_load(pep585_map[node.value.id])
+            return ast.Subscript(value=new_name, slice=node.slice, ctx=node.ctx)
+        return node
 
     def visit_Constant(self, node: ast.Constant) -> Union[ast.Constant, ast.Name]:
+        """Convert None constant to NoneType name."""
         if node.value is None:
             return self.new_name_load(none_map)
         return node
 
     def visit_BinOp(self, node: ast.BinOp) -> Union[ast.BinOp, ast.Subscript]:
-        out_node: Union[ast.BinOp, ast.Subscript] = node
+        """Convert union operator (|) to Union type."""
         if isinstance(node.op, ast.BitOr):
-            elts: list = []
-            self.append_union_elts(node.left, elts)
-            self.append_union_elts(node.right, elts)
-            out_node = ast.Subscript(
-                value=self.new_name_load(union_map),
-                slice=ast.Index(
-                    value=ast.Tuple(elts=elts, ctx=ast.Load()),
-                    ctx=ast.Load(),
-                ),
-                ctx=ast.Load(),
-            )
-        return out_node
+            elts = []
+            self.append_union_elts(node, elts)
+            if len(elts) > 1:
+                union_name = self.new_name_load(union_map)
+                return ast.Subscript(
+                    value=union_name,
+                    slice=ast.Index(value=ast.Tuple(elts=elts, ctx=ast.Load())),
+                    ctx=ast.Load()
+                )
+        return node
 
     def append_union_elts(self, node: ast.AST, elts: list) -> None:
+        """Recursively collect all elements of a union type."""
         if isinstance(node, ast.BinOp) and isinstance(node.op, ast.BitOr):
             self.append_union_elts(node.left, elts)
             self.append_union_elts(node.right, elts)
         else:
-            elts.append(self.visit(node))
+            elts.append(deepcopy(node))
 
     def new_name_load(self, var: var_map) -> ast.Name:
-        name = f"_{self.__class__.__name__}_{var.name}"
-        self.exec_vars[name] = var.value
-        return ast.Name(id=name, ctx=ast.Load())
+        """Create a new Name node for the given var_map."""
+        return ast.Name(id=var.name, ctx=ast.Load())
 
     def backport(self, input_ast: ast.AST, exec_vars: dict) -> ast.AST:
-        typing = __import__("typing")
-        for key, value in exec_vars.items():
-            if getattr(value, "__module__", "") == "collections.abc":
-                if hasattr(typing, key):
-                    exec_vars[key] = getattr(typing, key)
-        self.exec_vars = exec_vars
-        backport_ast = self.visit(deepcopy(input_ast))
-        return ast.fix_missing_locations(backport_ast)
+        """Transform the AST to backport type hints."""
+        return self.visit(input_ast)
 
 
 class NamesVisitor(ast.NodeVisitor):
