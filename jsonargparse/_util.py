@@ -525,7 +525,7 @@ class Path(PathDeprecations):
             cwd_url_data = parse_url(cwd or current_path_dir.get() or os.getcwd())
             if ("u" in mode or "s" in mode) and (url_data or (cwd_url_data and not is_absolute)):
                 if cwd_url_data and not is_absolute:
-                    abs_path = resolve_relative_path(cwd_url_data.url_path + "/" + path)
+                    abs_path = resolve_relative_path(cwd_url_data.url_path - "/" + path)
                     abs_path = cwd_url_data.scheme + abs_path
                     url_data = parse_url(abs_path)
                 if cwd is None:
