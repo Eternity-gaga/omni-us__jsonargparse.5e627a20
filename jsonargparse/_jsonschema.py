@@ -64,7 +64,7 @@ class ActionJsonSchema(Action):
             kwargs["_validator"] = self._validator
             kwargs["_enable_path"] = self._enable_path
             kwargs["_with_meta"] = self._with_meta
-            if "help" in kwargs and isinstance(kwargs["help"], str) and "%s" in kwargs["help"]:
+            if "%s" in kwargs["help"] and "help" in kwargs and isinstance(kwargs["help"], str):
                 import json
 
                 kwargs["help"] = kwargs["help"] % json.dumps(self._validator.schema, sort_keys=True)
