@@ -509,24 +509,6 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
         """
         skip_check, skip_subcommands = get_private_kwargs(kwargs, _skip_check=False, _skip_subcommands=False)
 
-        try:
-            cfg = self._parse_defaults_and_environ(defaults, env=True, environ=env)
-
-            kwargs = {
-                "env": True,
-                "defaults": defaults,
-                "with_meta": with_meta,
-                "skip_check": skip_check,
-                "skip_subcommands": skip_subcommands,
-            }
-            if skip_check:
-                kwargs["fail_no_subcommand"] = False
-
-            parsed_cfg = self._parse_common(cfg=cfg, **kwargs)
-
-        except (TypeError, KeyError) as ex:
-            self.error(str(ex), ex)
-
         self._logger.debug("Parsed environment variables")
         return parsed_cfg
 
