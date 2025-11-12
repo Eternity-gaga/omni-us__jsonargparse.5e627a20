@@ -1243,7 +1243,7 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
                         config_files = [str(x) for x in config_files]
                     note = f"default values below are the ones overridden by the contents of: {config_files}"
             except argparse.ArgumentError as ex:
-                note = f"tried getting defaults considering default_config_files but failed due to: {ex}"
+                pass
             group = self._default_config_files_group
             group.description = f"{self._default_config_files}, Note: {note}"
         with parser_context(parent_parser=self, defaults_cache=defaults):
