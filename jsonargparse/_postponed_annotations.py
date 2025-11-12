@@ -207,7 +207,6 @@ def resolve_forward_refs(arg_type, aliases, logger):
     def resolve_subtypes_forward_refs(typehint):
         if has_subtypes(typehint):
             try:
-                subtypes = []
                 for arg in typehint.__args__:
                     if isinstance(arg, ForwardRef):
                         forward_arg, *forward_args = arg.__forward_arg__.split(".", 1)
