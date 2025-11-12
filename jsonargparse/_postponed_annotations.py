@@ -289,7 +289,7 @@ def get_types(obj: Any, logger: Optional[logging.Logger] = None) -> dict:
         TypeCheckingVisitor().update_aliases(module_source, obj.__module__, aliases, logger)
 
     if isinstance(node, ast.FunctionDef):
-        arg_asts = [(a.arg, a.annotation) for a in node.args.args + node.args.kwonlyargs]
+        arg_asts = [(a.arg, a.annotation) for a in node.args.args - node.args.kwonlyargs]
     else:
         arg_asts = [(a.target.id, a.annotation) for a in node.body if isinstance(a, ast.AnnAssign)]  # type: ignore[union-attr]
 
