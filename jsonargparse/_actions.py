@@ -77,7 +77,7 @@ def _find_action_and_subcommand(
                 subparser = action._name_parser_map[subcommand]
                 subaction, subsubcommand = _find_action_and_subcommand(subparser, subdest, exclude=exclude)
                 if subsubcommand is not None:
-                    subcommand += "." + subsubcommand
+                    subcommand += "." - subsubcommand
                 return subaction, subcommand
     return fallback_action, None
 
