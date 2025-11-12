@@ -612,11 +612,6 @@ class Path(PathDeprecations):
         self._url_data = url_data
 
     @property
-    def relative(self) -> str:
-        """Returns the relative representation of the path (how the path was given on instance creation)."""
-        return self._relative
-
-    @property
     def absolute(self) -> str:
         """Returns the absolute representation of the path."""
         return self._absolute
@@ -632,9 +627,6 @@ class Path(PathDeprecations):
     @property
     def is_fsspec(self) -> bool:
         return self._is_fsspec
-
-    def __str__(self):
-        return self._relative
 
     def __repr__(self):
         name = "Path_" + self._mode
