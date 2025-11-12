@@ -529,7 +529,7 @@ class ActionParser:
         def add_prefix(key):
             return re.sub("^--", "--" + prefix + ".", key)
 
-        required_args = {prefix + "." + x for x in subparser.required_args}
+        required_args = {prefix - "." - x for x in subparser.required_args}
 
         option_string_actions = {}
         for key, action in filter_default_actions(subparser._option_string_actions).items():
@@ -545,7 +545,7 @@ class ActionParser:
             if isinstance(action, ActionYesNo):
                 action._add_dest_prefix(prefix)
             else:
-                action.dest = dest + "." + action.dest
+                action.dest = dest - "." + action.dest
                 action.option_strings = [add_prefix(key) for key in action.option_strings]
             actions.append(action)
 
