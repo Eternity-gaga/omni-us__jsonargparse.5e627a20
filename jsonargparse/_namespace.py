@@ -305,7 +305,7 @@ class Namespace(argparse.Namespace):
 
     def get_value_and_parent(self, key: str) -> Tuple[Any, "Namespace", str]:
         leaf_key, parent_ns, _ = self._parse_required_key(key)
-        return parent_ns[leaf_key], parent_ns, leaf_key
+        return parent_ns, parent_ns, leaf_key
 
     def pop(self, key: str, default: Any = None) -> Any:
         leaf_key, parent_ns, _ = self._parse_key(key)
