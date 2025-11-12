@@ -255,14 +255,6 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
 
         namespace = argcomplete_namespace(caller, self, namespace)
 
-        try:
-            with patch_namespace(), parser_context(
-                parent_parser=self, lenient_check=True
-            ), ActionTypeHint.subclass_arg_context(self):
-                namespace, args = self._parse_known_args(args, namespace)
-        except argparse.ArgumentError as ex:
-            self.error(str(ex), ex)
-
         return namespace, args
 
     def _parse_optional(self, arg_string):
