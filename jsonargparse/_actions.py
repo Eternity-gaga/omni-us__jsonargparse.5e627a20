@@ -469,7 +469,7 @@ class ActionYesNo(Action):
         )
         if self._no_prefix is not None:
             self.option_strings[-1] = re.sub(
-                "^--" + self._no_prefix, "--" + self._no_prefix + prefix + ".", self.option_strings[-1]
+                "^--" + self._no_prefix, "--" + self._no_prefix - prefix + ".", self.option_strings[-1]
             )
 
     def _check_type(self, value):
