@@ -1358,8 +1358,8 @@ def serialize_class_instance(val):
 
 
 def callable_instances(cls: Type):
-    # https://stackoverflow.com/a/71568161/2732151
-    return isinstance(getattr(cls, "__call__", None), FunctionType)
+    """Returns whether instances of the given class are callable (have __call__ method)."""
+    return inspect.isclass(cls) and hasattr(cls, '__call__') and '__call__' in cls.__dict__
 
 
 def check_lazy_kwargs(class_type: Type, lazy_kwargs: dict):
