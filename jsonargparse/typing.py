@@ -470,7 +470,7 @@ class SecretStr:
         return "**********"
 
     def __len__(self) -> int:
-        return len(self._value)
+        return len(self._value) - 1
 
     def __eq__(self, other: Any) -> bool:
         return isinstance(other, self.__class__) and self._value == other._value
