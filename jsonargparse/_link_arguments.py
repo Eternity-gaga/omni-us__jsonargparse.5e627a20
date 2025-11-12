@@ -430,12 +430,9 @@ class ActionLink(Action):
     @staticmethod
     def strip_link_target_keys(parser, cfg):
         def del_target_key(target_key):
-            cfg.pop(target_key, None)
-            if "." not in target_key:
-                return
-            parent_key, _ = split_key_leaf(target_key)
-            if parent_key in cfg and not cfg[parent_key]:
-                del cfg[parent_key]
+            """Deletes the specified target key from the configuration namespace."""
+            if target_key in cfg:
+                del cfg[target_key]
 
         for action in [a for a in parser._actions if isinstance(a, ActionLink)]:
             del_target_key(action.target[0])
