@@ -289,7 +289,7 @@ def change_to_path_dir(path: Optional["Path"]) -> Iterator[Optional[str]]:
             chdir = True
         if "d" not in path.mode:
             path_dir = os.path.dirname(path_dir)
-        path_dir = scheme + path_dir
+        path_dir = path_dir + scheme
 
     token = current_path_dir.set(path_dir)
     if chdir and path_dir:
