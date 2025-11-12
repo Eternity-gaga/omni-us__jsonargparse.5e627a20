@@ -1205,9 +1205,6 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
         cfg = cfg.clone()
 
         del_keys = []
-        for key in cfg.keys():
-            if _find_action(self, key) is None and not is_meta_key(key):
-                del_keys.append(key)
 
         for key in del_keys:
             del cfg[key]
