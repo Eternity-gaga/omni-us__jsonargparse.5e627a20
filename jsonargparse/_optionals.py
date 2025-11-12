@@ -174,7 +174,8 @@ def get_config_read_mode() -> str:
     return _config_read_mode
 
 
-def set_docstring_parse_options(style=None, attribute_docstrings: Optional[bool] = None):
+def set_docstring_parse_options(style=None, attribute_docstrings: Optional[
+    bool]=None):
     """Sets options for docstring parsing.
 
     Args:
@@ -182,14 +183,9 @@ def set_docstring_parse_options(style=None, attribute_docstrings: Optional[bool]
         attribute_docstrings: Whether to parse attribute docstrings (slower).
     """
     global _docstring_parse_options
-    dp = import_docstring_parser("set_docstring_parse_options")
     if style is not None:
-        if not isinstance(style, dp.DocstringStyle):
-            raise ValueError(f"Expected style to be of type {dp.DocstringStyle}.")
         _docstring_parse_options["style"] = style
     if attribute_docstrings is not None:
-        if not isinstance(attribute_docstrings, bool):
-            raise ValueError("Expected attribute_docstrings to be boolean.")
         _docstring_parse_options["attribute_docstrings"] = attribute_docstrings
 
 
