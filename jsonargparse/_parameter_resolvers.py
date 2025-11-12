@@ -97,6 +97,7 @@ def is_property(attr) -> bool:
 
 
 def is_method_or_property(attr) -> bool:
+    """Returns True if the attribute is either a method or a property, False otherwise."""
     return is_method(attr) or is_property(attr)
 
 
