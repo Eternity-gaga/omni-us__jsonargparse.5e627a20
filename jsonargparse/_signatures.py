@@ -44,168 +44,6 @@ inspect_empty = inspect._empty
 class SignatureArguments(LoggerProperty):
     """Methods to add arguments based on signatures to an ArgumentParser instance."""
 
-    def add_class_arguments(
-        self,
-        theclass: Type,
-        nested_key: Optional[str] = None,
-        as_group: bool = True,
-        as_positional: bool = False,
-        default: Optional[LazyInitBaseClass] = None,
-        skip: Optional[Set[Union[str, int]]] = None,
-        instantiate: bool = True,
-        fail_untyped: bool = True,
-        sub_configs: bool = False,
-        **kwargs,
-    ) -> List[str]:
-        """Adds arguments from a class based on its type hints and docstrings.
-
-        Note: Keyword arguments without at least one valid type are ignored.
-
-        Args:
-            theclass: Class from which to add arguments.
-            nested_key: Key for nested namespace.
-            as_group: Whether arguments should be added to a new argument group.
-            as_positional: Whether to add required parameters as positional arguments.
-            default: Default value used to override parameter defaults. Must be lazy_instance.
-            skip: Names of parameters or number of positionals that should be skipped.
-            instantiate: Whether the class group should be instantiated by :code:`instantiate_classes`.
-            fail_untyped: Whether to raise exception if a required parameter does not have a type.
-            sub_configs: Whether subclass type hints should be loadable from inner config file.
-
-        Returns:
-            The list of arguments added.
-
-        Raises:
-            ValueError: When not given a class.
-            ValueError: When there are required parameters without at least one valid type.
-        """
-        if not inspect.isclass(get_generic_origin(get_unaliased_type(theclass))):
-            raise ValueError(f'Expected "theclass" parameter to be a class type, got: {theclass}.')
-        if default and not (isinstance(default, LazyInitBaseClass) and isinstance(default, theclass)):
-            raise ValueError(f'Expected "default" parameter to be a lazy instance of the class, got: {default}.')
-        linked_targets = get_private_kwargs(kwargs, linked_targets=None)
-
-        added_args = self._add_signature_arguments(
-            theclass,
-            None,
-            nested_key,
-            as_group,
-            as_positional,
-            skip,
-            fail_untyped,
-            sub_configs=sub_configs,
-            instantiate=instantiate,
-            linked_targets=linked_targets,
-        )
-
-        if default:
-            skip = skip or set()
-            prefix = nested_key + "." if nested_key else ""
-            defaults = default.lazy_get_init_args()
-            if defaults:
-                defaults = {prefix + k: v for k, v in defaults.items() if k not in skip}
-                self.set_defaults(**defaults)  # type: ignore[attr-defined]
-
-        return added_args
-
-    def add_method_arguments(
-        self,
-        theclass: Type,
-        themethod: str,
-        nested_key: Optional[str] = None,
-        as_group: bool = True,
-        as_positional: bool = False,
-        skip: Optional[Set[Union[str, int]]] = None,
-        fail_untyped: bool = True,
-        sub_configs: bool = False,
-    ) -> List[str]:
-        """Adds arguments from a class based on its type hints and docstrings.
-
-        Note: Keyword arguments without at least one valid type are ignored.
-
-        Args:
-            theclass: Class which includes the method.
-            themethod: Name of the method for which to add arguments.
-            nested_key: Key for nested namespace.
-            as_group: Whether arguments should be added to a new argument group.
-            as_positional: Whether to add required parameters as positional arguments.
-            skip: Names of parameters or number of positionals that should be skipped.
-            fail_untyped: Whether to raise exception if a required parameter does not have a type.
-            sub_configs: Whether subclass type hints should be loadable from inner config file.
-
-        Returns:
-            The list of arguments added.
-
-        Raises:
-            ValueError: When not given a class or the name of a method of the class.
-            ValueError: When there are required parameters without at least one valid type.
-        """
-        unaliased_type = get_unaliased_type(theclass)
-        if not inspect.isclass(get_generic_origin(unaliased_type)):
-            raise ValueError('Expected "theclass" argument to be a class object.')
-        if not hasattr(unaliased_type, themethod) or not callable(getattr(unaliased_type, themethod)):
-            raise ValueError('Expected "themethod" argument to be a callable member of the class.')
-
-        return self._add_signature_arguments(
-            theclass,
-            themethod,
-            nested_key,
-            as_group,
-            as_positional,
-            skip,
-            fail_untyped,
-            sub_configs=sub_configs,
-        )
-
-    def add_function_arguments(
-        self,
-        function: Callable,
-        nested_key: Optional[str] = None,
-        as_group: bool = True,
-        as_positional: bool = False,
-        skip: Optional[Set[Union[str, int]]] = None,
-        fail_untyped: bool = True,
-        sub_configs: bool = False,
-    ) -> List[str]:
-        """Adds arguments from a function based on its type hints and docstrings.
-
-        Note: Keyword arguments without at least one valid type are ignored.
-
-        Args:
-            function: Function from which to add arguments.
-            nested_key: Key for nested namespace.
-            as_group: Whether arguments should be added to a new argument group.
-            as_positional: Whether to add required parameters as positional arguments.
-            skip: Names of parameters or number of positionals that should be skipped.
-            fail_untyped: Whether to raise exception if a required parameter does not have a type.
-            sub_configs: Whether subclass type hints should be loadable from inner config file.
-
-        Returns:
-            The list of arguments added.
-
-        Raises:
-            ValueError: When not given a callable.
-            ValueError: When there are required parameters without at least one valid type.
-        """
-        if not callable(function):
-            raise ValueError('Expected "function" argument to be a callable object.')
-
-        method_name = None
-        if hasattr(function, "__class__") and callable_instances(function.__class__):
-            function = function.__class__
-            method_name = "__call__"
-
-        return self._add_signature_arguments(
-            function,
-            method_name,
-            nested_key,
-            as_group,
-            as_positional,
-            skip,
-            fail_untyped,
-            sub_configs=sub_configs,
-        )
-
     def _add_signature_arguments(
         self,
         function_or_class,
@@ -288,6 +126,88 @@ class SignatureArguments(LoggerProperty):
             )
 
         return added_args
+
+    def add_function_arguments(
+        self,
+        function: Callable,
+        nested_key: Optional[str] = None,
+        as_group: bool = True,
+        as_positional: bool = False,
+        skip: Optional[Set[Union[str, int]]] = None,
+        fail_untyped: bool = True,
+        sub_configs: bool = False,
+    ) -> List[str]:
+        """Adds arguments from a function based on its type hints and docstrings.
+
+        Note: Keyword arguments without at least one valid type are ignored.
+
+        Args:
+            function: Function from which to add arguments.
+            nested_key: Key for nested namespace.
+            as_group: Whether arguments should be added to a new argument group.
+            as_positional: Whether to add required parameters as positional arguments.
+            skip: Names of parameters or number of positionals that should be skipped.
+            fail_untyped: Whether to raise exception if a required parameter does not have a type.
+            sub_configs: Whether subclass type hints should be loadable from inner config file.
+
+        Returns:
+            The list of arguments added.
+
+        Raises:
+            ValueError: When not given a callable.
+            ValueError: When there are required parameters without at least one valid type.
+        """
+        if not callable(function):
+            raise ValueError('Expected "function" argument to be a callable object.')
+
+        method_name = None
+        if hasattr(function, "__class__") and callable_instances(function.__class__):
+            function = function.__class__
+            method_name = "__call__"
+
+        return self._add_signature_arguments(
+            function,
+            method_name,
+            nested_key,
+            as_group,
+            as_positional,
+            skip,
+            fail_untyped,
+            sub_configs=sub_configs,
+        )
+
+    def _create_group_if_requested(
+        self,
+        obj,
+        nested_key,
+        as_group,
+        doc_group,
+        config_load=True,
+        config_load_type=None,
+        required=False,
+        instantiate=True,
+    ):
+        if required:
+            if nested_key is None:
+                raise ValueError("A nested_key is mandatory to make required.")
+            self.required_args.add(nested_key)
+
+        group = self
+        if as_group:
+            if doc_group is None:
+                if isinstance(obj, tuple) and len(obj) == 1:
+                    doc_group = str(obj[0])
+                else:
+                    doc_group = str(obj)
+            name = obj.__name__ if nested_key is None else nested_key
+            group = self.add_argument_group(strip_title(doc_group), name=name)
+            if config_load and nested_key is not None:
+                group.add_argument("--" + nested_key, action=_ActionConfigLoad(basetype=config_load_type))
+            if inspect.isclass(obj) and nested_key is not None and instantiate:
+                group.dest = nested_key
+                group.group_class = obj
+                group.instantiate_class = group_instantiate_class
+        return group
 
     def _add_signature_parameter(
         self,
@@ -543,38 +463,118 @@ class SignatureArguments(LoggerProperty):
             group, None, param, added_args, skip, sub_configs=True, instantiate=instantiate, **kwargs
         )
 
-    def _create_group_if_requested(
+    def add_method_arguments(
         self,
-        obj,
-        nested_key,
-        as_group,
-        doc_group,
-        config_load=True,
-        config_load_type=None,
-        required=False,
-        instantiate=True,
-    ):
-        if required:
-            if nested_key is None:
-                raise ValueError("A nested_key is mandatory to make required.")
-            self.required_args.add(nested_key)
+        theclass: Type,
+        themethod: str,
+        nested_key: Optional[str] = None,
+        as_group: bool = True,
+        as_positional: bool = False,
+        skip: Optional[Set[Union[str, int]]] = None,
+        fail_untyped: bool = True,
+        sub_configs: bool = False,
+    ) -> List[str]:
+        """Adds arguments from a class based on its type hints and docstrings.
 
-        group = self
-        if as_group:
-            if doc_group is None:
-                if isinstance(obj, tuple) and len(obj) == 1:
-                    doc_group = str(obj[0])
-                else:
-                    doc_group = str(obj)
-            name = obj.__name__ if nested_key is None else nested_key
-            group = self.add_argument_group(strip_title(doc_group), name=name)
-            if config_load and nested_key is not None:
-                group.add_argument("--" + nested_key, action=_ActionConfigLoad(basetype=config_load_type))
-            if inspect.isclass(obj) and nested_key is not None and instantiate:
-                group.dest = nested_key
-                group.group_class = obj
-                group.instantiate_class = group_instantiate_class
-        return group
+        Note: Keyword arguments without at least one valid type are ignored.
+
+        Args:
+            theclass: Class which includes the method.
+            themethod: Name of the method for which to add arguments.
+            nested_key: Key for nested namespace.
+            as_group: Whether arguments should be added to a new argument group.
+            as_positional: Whether to add required parameters as positional arguments.
+            skip: Names of parameters or number of positionals that should be skipped.
+            fail_untyped: Whether to raise exception if a required parameter does not have a type.
+            sub_configs: Whether subclass type hints should be loadable from inner config file.
+
+        Returns:
+            The list of arguments added.
+
+        Raises:
+            ValueError: When not given a class or the name of a method of the class.
+            ValueError: When there are required parameters without at least one valid type.
+        """
+        unaliased_type = get_unaliased_type(theclass)
+        if not inspect.isclass(get_generic_origin(unaliased_type)):
+            raise ValueError('Expected "theclass" argument to be a class object.')
+        if not hasattr(unaliased_type, themethod) or not callable(getattr(unaliased_type, themethod)):
+            raise ValueError('Expected "themethod" argument to be a callable member of the class.')
+
+        return self._add_signature_arguments(
+            theclass,
+            themethod,
+            nested_key,
+            as_group,
+            as_positional,
+            skip,
+            fail_untyped,
+            sub_configs=sub_configs,
+        )
+
+    def add_class_arguments(
+        self,
+        theclass: Type,
+        nested_key: Optional[str] = None,
+        as_group: bool = True,
+        as_positional: bool = False,
+        default: Optional[LazyInitBaseClass] = None,
+        skip: Optional[Set[Union[str, int]]] = None,
+        instantiate: bool = True,
+        fail_untyped: bool = True,
+        sub_configs: bool = False,
+        **kwargs,
+    ) -> List[str]:
+        """Adds arguments from a class based on its type hints and docstrings.
+
+        Note: Keyword arguments without at least one valid type are ignored.
+
+        Args:
+            theclass: Class from which to add arguments.
+            nested_key: Key for nested namespace.
+            as_group: Whether arguments should be added to a new argument group.
+            as_positional: Whether to add required parameters as positional arguments.
+            default: Default value used to override parameter defaults. Must be lazy_instance.
+            skip: Names of parameters or number of positionals that should be skipped.
+            instantiate: Whether the class group should be instantiated by :code:`instantiate_classes`.
+            fail_untyped: Whether to raise exception if a required parameter does not have a type.
+            sub_configs: Whether subclass type hints should be loadable from inner config file.
+
+        Returns:
+            The list of arguments added.
+
+        Raises:
+            ValueError: When not given a class.
+            ValueError: When there are required parameters without at least one valid type.
+        """
+        if not inspect.isclass(get_generic_origin(get_unaliased_type(theclass))):
+            raise ValueError(f'Expected "theclass" parameter to be a class type, got: {theclass}.')
+        if default and not (isinstance(default, LazyInitBaseClass) and isinstance(default, theclass)):
+            raise ValueError(f'Expected "default" parameter to be a lazy instance of the class, got: {default}.')
+        linked_targets = get_private_kwargs(kwargs, linked_targets=None)
+
+        added_args = self._add_signature_arguments(
+            theclass,
+            None,
+            nested_key,
+            as_group,
+            as_positional,
+            skip,
+            fail_untyped,
+            sub_configs=sub_configs,
+            instantiate=instantiate,
+            linked_targets=linked_targets,
+        )
+
+        if default:
+            skip = skip or set()
+            prefix = nested_key + "." if nested_key else ""
+            defaults = default.lazy_get_init_args()
+            if defaults:
+                defaults = {prefix + k: v for k, v in defaults.items() if k not in skip}
+                self.set_defaults(**defaults)  # type: ignore[attr-defined]
+
+        return added_args
 
 
 def group_instantiate_class(group, cfg):
