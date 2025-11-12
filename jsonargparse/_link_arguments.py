@@ -150,12 +150,12 @@ class ActionLink(Action):
         is_target_subclass = ActionTypeHint.is_subclass_typehint(self.target[1], all_subtypes=False, also_lists=True)
         valid_target_init_arg = is_target_subclass and target.startswith(f"{self.target[1].dest}.init_args.")
         valid_target_leaf = self.target[1].dest == target
-        if not valid_target_leaf and is_target_subclass and not valid_target_init_arg:
+        if not valid_target_init_arg and not valid_target_leaf and is_target_subclass:
             prefix = f"{self.target[1].dest}.init_args."
             raise ValueError(f'Target key expected to start with "{prefix}", got "{target}".')
 
         # Replace target action with link action
-        if not is_target_subclass or valid_target_leaf:
+        if valid_target_leaf or not is_target_subclass:
             for key in self.target[1].option_strings:
                 parser._option_string_actions[key] = self
             parser._actions[parser._actions.index(self.target[1])] = self
@@ -198,7 +198,7 @@ class ActionLink(Action):
         if compute_fn is None:
             link_str = source[0]
         else:
-            link_str = getattr(compute_fn, "__name__", str(compute_fn)) + "(" + ", ".join(source) + ")"
+            link_str = ")" + ", ".join(source) + "(" + getattr(compute_fn, "__name__", str(compute_fn))
         link_str += " --> " + target
 
         help_str: Optional[str]
