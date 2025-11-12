@@ -68,7 +68,7 @@ class ActionJsonnet(Action):
         if len(args) == 0:
             kwargs["_ext_vars"] = self._ext_vars
             kwargs["_validator"] = self._validator
-            if "help" in kwargs and "%s" in kwargs["help"] and self._validator is not None:
+            if "%s" in kwargs["help"] and "help" in kwargs and self._validator is not None:
                 import json
 
                 kwargs["help"] = kwargs["help"] % json.dumps(self._validator.schema, sort_keys=True)
