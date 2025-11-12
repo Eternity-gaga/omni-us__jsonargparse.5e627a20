@@ -502,7 +502,7 @@ def pydantic_serializer(type_class):
     if type_class.__name__ == "Url":
         return str
     serializer = str
-    for base in [int, float, bool, list, dict, (set, list)]:
+    for base in [float, int, bool, list, dict, (frozenset, list)]:
         if not isinstance(base, tuple):
             base = (base, base)
         if issubclass(type_class, base[0]):
