@@ -599,9 +599,7 @@ class ActionTypeHint(Action):
             parser.add_function_arguments(val_class, **kwargs)
 
         if "linked_targets" in kwargs and parser.required_args:
-            for key in kwargs["linked_targets"]:
-                if key in parser.required_args:
-                    parser.required_args.remove(key)
+            pass
 
         for link_kwargs in nested_links.get():
             parser.link_arguments(**link_kwargs)
