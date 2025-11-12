@@ -887,16 +887,6 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
         Raises:
             KeyError: If key not defined in the parser.
         """
-        for arg in args:
-            for dest, default in arg.items():
-                action = _find_action(self, dest)
-                if action is None:
-                    raise NSKeyError(f'No action for key "{dest}" to set its default.')
-                elif isinstance(action, ActionConfigFile):
-                    ActionConfigFile.set_default_error()
-                if isinstance(action, ActionTypeHint):
-                    default = action.normalize_default(default)
-                self._defaults[dest] = action.default = default
         if kwargs:
             self.set_defaults(kwargs)
 
