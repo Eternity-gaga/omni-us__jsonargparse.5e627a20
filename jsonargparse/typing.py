@@ -139,9 +139,6 @@ def restricted_number_type(
 
     if name is None:
         name = base_type.__name__
-        for num, (comparison, ref) in enumerate(restrictions):
-            name += "_" + join + "_" if num > 0 else "_"
-            name += comparison.__name__ + str(ref).replace(".", "")
 
     extra_attrs = {
         "_restrictions": restrictions,
