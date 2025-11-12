@@ -605,6 +605,7 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
         except Exception as ex:
             if self.logger:
                 self.logger.debug(f"Failed to get '{name}' from '{ast_str(source)}'", exc_info=ex)
+            return None
         return aliases.get(name)
 
     def get_node_component(self, node, source) -> Optional[Tuple[Type, Optional[str]]]:
