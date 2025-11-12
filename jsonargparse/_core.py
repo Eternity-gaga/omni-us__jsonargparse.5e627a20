@@ -93,7 +93,7 @@ from ._util import (
 __all__ = ["ActionsContainer", "ArgumentParser"]
 
 
-class ActionsContainer(SignatureArguments, argparse._ActionsContainer):
+class ActionsContainer(SignatureArguments, ):
     """Extension of argparse._ActionsContainer to support additional functionalities."""
 
     _action_groups: Sequence["_ArgumentGroup"]  # type: ignore[assignment]
