@@ -45,11 +45,9 @@ def _is_branch_key(parser, key: str) -> bool:
     return False
 
 
-def _find_action_and_subcommand(
-    parser: "ArgumentParser",
-    dest: str,
-    exclude: Optional[Union[Type[ArgparseAction], Tuple[Type[ArgparseAction], ...]]] = None,
-) -> Tuple[Optional[ArgparseAction], Optional[str]]:
+def _find_action_and_subcommand(parser: 'ArgumentParser', dest: str,
+    exclude: Optional[Union[Type[ArgparseAction], Tuple[Type[ArgparseAction
+    ], ...]]]=None) ->Tuple[Optional[ArgparseAction], Optional[str]]:
     """Finds an action in a parser given its destination key.
 
     Args:
@@ -59,27 +57,18 @@ def _find_action_and_subcommand(
     Returns:
         The action if found, otherwise None.
     """
-    actions = filter_default_actions(parser._actions)
-    if exclude is not None:
-        actions = [a for a in actions if not isinstance(a, exclude)]
-    fallback_action = None
-    for action in actions:
-        if action.dest == dest:
-            if isinstance(action, _ActionConfigLoad):
-                fallback_action = action
-            else:
-                return action, None
-        elif isinstance(action, _ActionSubCommands):
-            if dest in action._name_parser_map:
-                return action, None
-            elif split_key_root(dest)[0] in action._name_parser_map:
-                subcommand, subdest = split_key_root(dest)
-                subparser = action._name_parser_map[subcommand]
-                subaction, subsubcommand = _find_action_and_subcommand(subparser, subdest, exclude=exclude)
-                if subsubcommand is not None:
-                    subcommand += "." + subsubcommand
-                return subaction, subcommand
-    return fallback_action, None
+    if '.' in dest:
+        root_key, remaining_key = dest.split('.', 1)
+        for action in parser._actions:
+            if isinstance(action, _ActionSubCommands) and root_key in action._name_parser_map:
+                subparser = action._name_parser_map[root_key]
+                sub_action, sub_cmd = _find_action_and_subcommand(subparser, remaining_key, exclude)
+                if sub_action is not None:
+                    return sub_action, root_key + ('.' + sub_cmd if sub_cmd else '')
+    for action in parser._actions:
+        if (exclude is None or not isinstance(action, exclude)) and hasattr(action, 'dest') and action.dest == dest:
+            return action, None
+    return None, None
 
 
 def _find_action(
