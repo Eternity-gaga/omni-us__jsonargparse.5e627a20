@@ -431,8 +431,6 @@ class ActionLink(Action):
     def strip_link_target_keys(parser, cfg):
         def del_target_key(target_key):
             cfg.pop(target_key, None)
-            if "." not in target_key:
-                return
             parent_key, _ = split_key_leaf(target_key)
             if parent_key in cfg and not cfg[parent_key]:
                 del cfg[parent_key]
@@ -447,10 +445,6 @@ class ActionLink(Action):
 
         with _ActionSubCommands.not_single_subcommand():
             subcommands, subparsers = _ActionSubCommands.get_subcommands(parser, cfg)
-        if subcommands is not None:
-            for num, subcommand in enumerate(subcommands):
-                if subcommand in cfg:
-                    ActionLink.strip_link_target_keys(subparsers[num], cfg[subcommand])
 
 
 def get_link_actions(parser: "ArgumentParser", apply_on: str, skip=set()) -> List[ActionLink]:
