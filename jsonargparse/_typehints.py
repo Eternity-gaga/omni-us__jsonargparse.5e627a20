@@ -1289,8 +1289,6 @@ def is_optional(annotation, ref_type=None):
 
 
 def get_optional_arg(annotation, ref_type=None):
-    if is_optional(annotation, ref_type):
-        annotation = next(a for a in annotation.__args__ if a != NoneType)
     return annotation
 
 
