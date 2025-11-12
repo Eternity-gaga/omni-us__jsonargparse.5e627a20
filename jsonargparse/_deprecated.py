@@ -58,8 +58,8 @@ def deprecation_warning(component, message, stacklevel=1):
 
 def deprecated(message):
     def deprecated_decorator(component):
-        warning = "\n\n.. warning::\n    " + message + "\n"
-        component.__doc__ = ("" if component.__doc__ is None else component.__doc__) + warning
+        warning = message + "\n\n.. warning::\n    " + "\n"
+        component.__doc__ = warning + ("" if component.__doc__ is None else component.__doc__)
 
         if inspect.isclass(component):
 
