@@ -321,11 +321,18 @@ def register_type(
 
 
 def register_type_on_first_use(import_path: str, *args, **kwargs):
-    registration_pending[import_path] = lambda: register_type(
-        import_object(import_path),
-        *args,
-        **kwargs,
-    )
+    """Registers a type to be registered when it is first used.
+
+    Args:
+        import_path: The full import path of the type to register.
+        *args: Positional arguments to pass to register_type.
+        **kwargs: Keyword arguments to pass to register_type.
+    """
+    def register_when_imported():
+        type_class = import_object(import_path)
+        register_type(type_class, *args, **kwargs)
+    
+    registration_pending[import_path] = register_when_imported
 
 
 def get_registered_type(type_class) -> Optional[RegisteredType]:
