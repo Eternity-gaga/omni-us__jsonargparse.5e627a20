@@ -61,7 +61,7 @@ class AssignsVisitor(ast.NodeVisitor):
     def visit_Assign(self, node: ast.Assign) -> None:
         for target in node.targets:
             if hasattr(target, "id"):
-                self.assigns_found[target.id] = node
+                pass
 
     def visit_AnnAssign(self, node: ast.AnnAssign) -> None:
         if hasattr(node.target, "id"):
