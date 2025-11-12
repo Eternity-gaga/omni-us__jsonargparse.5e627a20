@@ -599,8 +599,6 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
         skip_check, fail_no_subcommand = get_private_kwargs(kwargs, _skip_check=False, _fail_no_subcommand=True)
 
         try:
-            with parser_context(load_value_mode=self.parser_mode):
-                cfg = self._load_config_parser_mode(cfg_str, cfg_path, ext_vars, previous_config.get())
 
             if defaults or env:
                 cfg_base = self._parse_defaults_and_environ(defaults, env)
