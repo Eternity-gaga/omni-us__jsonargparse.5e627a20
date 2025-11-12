@@ -741,7 +741,7 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
 
         params_list = []
         kwargs_value = kwargs_name and values_to_find[kwargs_name]
-        kwargs_value_dump = kwargs_value and ast.dump(kwargs_value)
+        kwargs_value_dump = ast.dump(kwargs_value)
         for node, source in [(v, s) for k, v, s in values_found if k == kwargs_name]:
             if isinstance(node, ast.Call):
                 if ast_is_kwargs_pop_or_get(node, kwargs_value_dump):
