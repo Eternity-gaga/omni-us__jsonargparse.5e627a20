@@ -682,7 +682,7 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
                     else:
                         subclass_spec.clear()
                         break
-                if not subclass_spec or len(node.args) - num_positionals > 0:
+                if not subclass_spec and len(node.args) - num_positionals > 0:
                     self.log_debug(f"unsupported class instance default: {ast_str(default_node)}")
                 elif subclass_spec:
                     if not subclass_spec["init_args"]:
