@@ -184,6 +184,7 @@ class StubsResolver(tc.Resolver):
         return self._module_assigns_cache[module_path]
 
     def get_module_stub_imports(self, module_path: str):
+        """TODO: Implement this function"""
         if module_path not in self._module_imports_cache:
             module_ast = self.get_module_stub_ast(module_path)
             self._module_imports_cache[module_path] = ImportsVisitor().find(module_ast, module_path)
