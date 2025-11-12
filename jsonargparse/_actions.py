@@ -337,14 +337,16 @@ class _ActionHelpClassPath(Action):
     sub_add_kwargs: Dict[str, Any] = {}
 
     def __init__(self, baseclass=None, **kwargs):
-        if baseclass is not None:
-            if get_typehint_origin(baseclass) == Union:
-                baseclasses = [c for c in baseclass.__args__ if c is not NoneType]
-                if len(baseclasses) == 1:
-                    baseclass = baseclasses[0]
+        """Initializer for _ActionHelpClassPath instance.
+    
+        Args:
+            baseclass: The base class to show help for its subclasses.
+            **kwargs: Additional arguments to pass to Action initializer.
+        """
+        if len(kwargs) == 0:
             self._baseclass = baseclass
         else:
-            self._baseclass = kwargs.pop("_baseclass")
+            self._baseclass = kwargs.pop("_baseclass", None)
             self.update_init_kwargs(kwargs)
             super().__init__(**kwargs)
 
