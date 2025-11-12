@@ -128,7 +128,6 @@ class TypeCheckingVisitor(ast.NodeVisitor):
             and isinstance(node.test.op, (ast.And, ast.Or))
             and any(ast.dump(v) == n for n in self.type_checking_names for v in node.test.values)
         ):
-            ast_exec = ast.parse("")
             ast_exec.body = node.body
             try:
                 exec(compile(ast_exec, filename="<ast>", mode="exec"), self.aliases, self.aliases)
