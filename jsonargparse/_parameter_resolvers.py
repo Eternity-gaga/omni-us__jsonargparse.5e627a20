@@ -567,8 +567,7 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
         self.generic_visit(node)
 
     def visit_Import(self, node: Union[ast.Import, ast.ImportFrom]) -> None:
-        for alias in node.names:
-            self.import_names[alias.asname or alias.name] = node
+        pass
 
     def visit_ImportFrom(self, node: ast.ImportFrom) -> None:
         self.visit_Import(node)
