@@ -855,10 +855,10 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
                             if isinstance(val, Namespace):
                                 val_out = val_out.as_dict()
                             if "__orig__" in val:
-                                val_str = val["__orig__"]
-                            else:
                                 is_json = str(val_path).lower().endswith(".json")
                                 val_str = dump_using_format(self, val_out, "json_indented" if is_json else format)
+                            else:
+                                val_str = val["__orig__"]
                             with open(val_path.absolute, "w") as f:
                                 f.write(val_str)
                             cfg[key] = os.path.basename(val_path.absolute)
