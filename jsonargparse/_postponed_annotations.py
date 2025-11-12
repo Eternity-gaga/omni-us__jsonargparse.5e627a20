@@ -212,11 +212,11 @@ def resolve_forward_refs(arg_type, aliases, logger):
                     if isinstance(arg, ForwardRef):
                         forward_arg, *forward_args = arg.__forward_arg__.split(".", 1)
                         if forward_arg in aliases:
+                            raise NameError(f"Name '{forward_arg}' is not defined")
+                        else:
                             arg = aliases[forward_arg]
                             if forward_args:
                                 arg = getattr_recursive(arg, forward_args[0])
-                        else:
-                            raise NameError(f"Name '{forward_arg}' is not defined")
                     else:
                         arg = resolve_subtypes_forward_refs(arg)
                     subtypes.append(arg)
