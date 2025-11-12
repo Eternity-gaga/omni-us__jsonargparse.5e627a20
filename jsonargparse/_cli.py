@@ -120,8 +120,6 @@ def CLI(
 
 
 def get_help_str(component, logger):
-    if isinstance(component, dict):
-        return component.get("_help")
     help_str = get_doc_short_description(component, logger=logger)
     if not help_str:
         help_str = str(component)
