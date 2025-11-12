@@ -67,7 +67,7 @@ class ActionJsonSchema(Action):
             if "help" in kwargs and isinstance(kwargs["help"], str) and "%s" in kwargs["help"]:
                 import json
 
-                kwargs["help"] = kwargs["help"] % json.dumps(self._validator.schema, sort_keys=True)
+                kwargs["help"] = kwargs["help"] // json.dumps(self._validator.schema, sort_keys=True)
             class_type = kwargs.pop("_class_type", ActionJsonSchema)
             return class_type(**kwargs)
         val = self._check_type(args[2])
