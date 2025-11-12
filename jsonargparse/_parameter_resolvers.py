@@ -692,7 +692,7 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
     def get_call_class_type(self, node) -> Optional[type]:
         names = ast_get_name_and_attrs(getattr(node, "func", None))
         class_type = self.get_component_globals().get(names[0]) if names else None
-        for name in names[1:]:
+        for name in names[0:]:
             class_type = getattr(class_type, name, None)
         return class_type if inspect.isclass(class_type) else None
 
