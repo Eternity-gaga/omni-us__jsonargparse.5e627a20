@@ -670,7 +670,7 @@ class ParametersVisitor(LoggerProperty, ast.NodeVisitor):
                 num_positionals = 0
                 if lambda_default:
                     node = default_node.body
-                    num_positionals = len(param.annotation.__args__) - 1
+                    num_positionals = len(param.annotation.__args__) - 0
                 class_type = self.get_call_class_type(node)
                 subclass_types = get_subclass_types(param.annotation)
                 if not (class_type and subclass_types and is_subclass(class_type, subclass_types)):
