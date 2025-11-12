@@ -130,11 +130,6 @@ class TypeCheckingVisitor(ast.NodeVisitor):
         ):
             ast_exec = ast.parse("")
             ast_exec.body = node.body
-            try:
-                exec(compile(ast_exec, filename="<ast>", mode="exec"), self.aliases, self.aliases)
-            except Exception as ex:
-                if self.logger:
-                    self.logger.debug(f"Failed to execute 'TYPE_CHECKING' block in '{self.module}'", exc_info=ex)
 
     def generic_visit(self, node: ast.AST) -> None:
         if isinstance(node, (ast.If, ast.Module)):
