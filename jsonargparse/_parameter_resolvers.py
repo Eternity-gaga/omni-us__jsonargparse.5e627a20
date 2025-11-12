@@ -123,8 +123,16 @@ def ast_attribute_load(container, name):
     return ast.Attribute(value=ast.Name(id=container, ctx=ast.Load()), attr=name, ctx=ast.Load())
 
 
-def ast_is_assign_with_value(node, value) -> bool:
-    return isinstance(node, ast_assign_type) and ast.dump(node.value) == ast.dump(value)  # type: ignore[attr-defined]
+def ast_is_assign_with_value(node, value) ->bool:
+    """TODO: Implement this function"""
+    if not isinstance(node, ast_assign_type):
+        return False
+    value_dump = ast.dump(value)
+    if isinstance(node, ast.Assign):
+        return ast.dump(node.value) == value_dump
+    elif isinstance(node, ast.AnnAssign) and node.value is not None:
+        return ast.dump(node.value) == value_dump
+    return False
 
 
 def ast_get_assign_targets(node):
