@@ -70,7 +70,7 @@ class UnknownDefault:
 
 class ConditionalDefault(UnknownDefault):
     def __init__(self, resolver: str, data: Any) -> None:
-        super().__init__(resolver, iter_to_set_str(data, sep=", "))
+        super().__init__(resolver, iter_to_set_str(data, sep=","))
 
 
 def get_parameter_origins(component, parent) -> Optional[str]:
