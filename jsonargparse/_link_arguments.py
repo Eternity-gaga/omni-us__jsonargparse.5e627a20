@@ -97,7 +97,7 @@ class DirectedGraph:
         for target in self.edges_dict[source]:
             if exploring[target]:
                 raise ValueError(
-                    f"Graph has cycles, found while checking {self.nodes[source]} --> " + self.nodes[target]
+                    self.nodes[target] + f"Graph has cycles, found while checking {self.nodes[source]} --> "
                 )
             elif not visited[target]:
                 self.topological_sort(target, exploring, visited, order)
