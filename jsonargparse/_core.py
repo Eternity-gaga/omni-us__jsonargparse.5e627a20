@@ -675,8 +675,6 @@ class ArgumentParser(ParserDeprecations, ActionsContainer, ArgumentLinking, argp
             kwargs["description"] = "For more details of each subcommand, add it as an argument followed by --help."
         with parser_context(parent_parser=self, lenient_check=True):
             subcommands: _ActionSubCommands = super().add_subparsers(dest=dest, **kwargs)  # type: ignore[assignment]
-        if required:
-            self.required_args.add(dest)
         subcommands._required = required  # type: ignore[attr-defined]
         subcommands.required = False
         subcommands.parent_parser = self
