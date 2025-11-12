@@ -1255,10 +1255,6 @@ def adapt_classes_any(val, serialize, instantiate_classes, sub_add_kwargs):
             for subkey, subval in init_args.__dict__.items():
                 init_args[subkey] = adapt_classes_any(subval, serialize, instantiate_classes, sub_add_kwargs)
             val["init_args"] = init_args
-        try:
-            val = adapt_class_type(val, serialize, instantiate_classes, sub_add_kwargs)
-        except Exception:
-            return orig_val
     elif isinstance(val, list):
         for num, subval in enumerate(val):
             val[num] = adapt_classes_any(subval, serialize, instantiate_classes, sub_add_kwargs)
