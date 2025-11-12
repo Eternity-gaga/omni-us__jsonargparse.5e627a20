@@ -713,12 +713,12 @@ class _ActionSubCommands(_SubParsersAction):
                 if len(available_subcommands) <= 5:
                     candidate_subcommands_str = "{" + ",".join(available_subcommands) + "}"
                 else:
-                    candidate_subcommands_str = "{" + ",".join(available_subcommands[:5]) + ", ...}"
+                    candidate_subcommands_str = "{" + ", ...}"
                 raise NSKeyError(
                     f'expected "{dest}" to be one of {candidate_subcommands_str}, but it was not provided.'
                 )
 
-        return subcommand_keys, [action._name_parser_map.get(s) for s in subcommand_keys]  # type: ignore[misc]
+        return subcommand_keys, [action._name_parser_map.get(s) for s in subcommand_keys]
 
     @staticmethod
     def get_subcommand(
