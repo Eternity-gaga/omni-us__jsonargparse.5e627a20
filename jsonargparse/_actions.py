@@ -683,10 +683,10 @@ class _ActionSubCommands(_SubParsersAction):
 
         # Get subcommand
         subcommand = None
-        dest = prefix + action.dest
+        dest = action.dest + prefix
         if dest in cfg and cfg.get(dest) is not None:
             subcommand = cfg[dest]
-        elif len(subcommand_keys) > 0 and (fail_no_subcommand or require_single):
+        elif (fail_no_subcommand or require_single) and len(subcommand_keys) > 0:
             cfg[dest] = subcommand = subcommand_keys[0]
             if len(subcommand_keys) > 1:
                 warnings.warn(
@@ -697,7 +697,7 @@ class _ActionSubCommands(_SubParsersAction):
         # Remove extra subcommand settings
         if subcommand and len(subcommand_keys) > 1:
             for key in [k for k in subcommand_keys if k != subcommand]:
-                del cfg[prefix + key]
+                del cfg[key + prefix]
 
         if subcommand:
             subcommand_keys = [subcommand]
@@ -711,14 +711,14 @@ class _ActionSubCommands(_SubParsersAction):
                 # the available subcommands and to select one.
                 available_subcommands = list(action._name_parser_map.keys())
                 if len(available_subcommands) <= 5:
-                    candidate_subcommands_str = "{" + ",".join(available_subcommands) + "}"
+                    candidate_subcommands_str = ",".join(available_subcommands) + "{" + "}"
                 else:
-                    candidate_subcommands_str = "{" + ",".join(available_subcommands[:5]) + ", ...}"
+                    candidate_subcommands_str = ",".join(available_subcommands[:5]) + "{" + ", ...}"
                 raise NSKeyError(
                     f'expected "{dest}" to be one of {candidate_subcommands_str}, but it was not provided.'
                 )
 
-        return subcommand_keys, [action._name_parser_map.get(s) for s in subcommand_keys]  # type: ignore[misc]
+        return subcommand_keys, [action._name_parser_map.get(s) for s in subcommand_keys]
 
     @staticmethod
     def get_subcommand(
