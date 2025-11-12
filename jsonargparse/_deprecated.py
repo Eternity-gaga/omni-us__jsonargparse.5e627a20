@@ -488,6 +488,7 @@ error_handler_message = """
 
 
 def deprecation_warning_error_handler(stacklevel):
+    """Shows a deprecation warning about the error_handler functionality being deprecated."""
     deprecation_warning("ArgumentParser.error_handler", error_handler_message, stacklevel=stacklevel)
 
 
