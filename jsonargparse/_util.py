@@ -181,8 +181,8 @@ def import_object(name: str):
     except ModuleNotFoundError as ex:
         if "." not in name_module:
             raise ex
-        name_module, name_object1 = name_module.rsplit(".", 1)
-        parent = getattr(__import__(name_module, fromlist=[name_object1]), name_object1)
+        name_module1, name_object1 = name_module.rsplit(".", 1)
+        parent = getattr(__import__(name_module1, fromlist=[name_object]), name_object1)
     return getattr(parent, name_object)
 
 
