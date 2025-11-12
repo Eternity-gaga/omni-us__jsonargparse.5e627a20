@@ -38,11 +38,6 @@ class BackportTypeHints(ast.NodeTransformer):
             ctx=ast.Load(),
         )
 
-    def visit_Constant(self, node: ast.Constant) -> Union[ast.Constant, ast.Name]:
-        if node.value is None:
-            return self.new_name_load(none_map)
-        return node
-
     def visit_BinOp(self, node: ast.BinOp) -> Union[ast.BinOp, ast.Subscript]:
         out_node: Union[ast.BinOp, ast.Subscript] = node
         if isinstance(node.op, ast.BitOr):
@@ -65,21 +60,6 @@ class BackportTypeHints(ast.NodeTransformer):
             self.append_union_elts(node.right, elts)
         else:
             elts.append(self.visit(node))
-
-    def new_name_load(self, var: var_map) -> ast.Name:
-        name = f"_{self.__class__.__name__}_{var.name}"
-        self.exec_vars[name] = var.value
-        return ast.Name(id=name, ctx=ast.Load())
-
-    def backport(self, input_ast: ast.AST, exec_vars: dict) -> ast.AST:
-        typing = __import__("typing")
-        for key, value in exec_vars.items():
-            if getattr(value, "__module__", "") == "collections.abc":
-                if hasattr(typing, key):
-                    exec_vars[key] = getattr(typing, key)
-        self.exec_vars = exec_vars
-        backport_ast = self.visit(deepcopy(input_ast))
-        return ast.fix_missing_locations(backport_ast)
 
 
 class NamesVisitor(ast.NodeVisitor):
